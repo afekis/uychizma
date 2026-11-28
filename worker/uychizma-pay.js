@@ -26,7 +26,7 @@ async function ipLimit(env, key, max, ttl) { const n = +(await env.PAYKV.get(key
 async function notify(env, title, text) {
   const jobs = [];
   /* ntfy ochiq xizmat: shaxsiy ma'lumot (ism, telefon) va admin havolasi YUBORILMAYDI — faqat "nima bo'ldi" */
-  if (env.NTFY_TOPIC) jobs.push(fetch('https://ntfy.sh/', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ topic: env.NTFY_TOPIC, title: 'UyChizma', message: title + ' — admin sahifani oching', tags: ['house'] }) }).catch(() => {}));
+  if (env.NTFY_TOPIC) jobs.push(fetch('https://ntfy.sh/', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ topic: env.NTFY_TOPIC, title: 'UyChizma', message: title + ' — admin sahifani oching', tags: ['house'] }) }).then(async r => { if (!r.ok) await env.PAYKV.put('dbg:ntfy', r.status + ' ' + (await r.text()).slice(0, 300), { expirationTtl: 86400 }); }).catch(async e => { await env.PAYKV.put('dbg:ntfy', 'ERR ' + e.message, { expirationTtl: 86400 }); }));
   if (env.BOT_TOKEN && env.ADMIN_CHAT_ID) jobs.push(fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/sendMessage`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: env.ADMIN_CHAT_ID, text: title + '\n' + text, disable_web_page_preview: true }) }).catch(() => {}));
   await Promise.all(jobs);
 }
