@@ -22,6 +22,17 @@ async function pwHash(pass, salt) { const k = await crypto.subtle.importKey('raw
 const pubUser = a => ({ id: a.id, name: a.name, phone: a.phone, city: a.city, email: a.email || '' });
 async function ipLimit(env, key, max, ttl) { const n = +(await env.PAYKV.get(key) || 0); if (n >= max) return false; await env.PAYKV.put(key, String(n + 1), { expirationTtl: ttl }); return true; }
 
+/* ===== Adminga bildirishnoma: ntfy (telefon ilovasi) va/yoki Telegram ===== */
+async function notify(env, title, text) {
+  const jobs = [];
+  /* ntfy ochiq xizmat: shaxsiy ma'lumot (ism, telefon) va admin havolasi YUBORILMAYDI — faqat "nima bo'ldi" */
+  if (env.NTFY_TOPIC) jobs.push(fetch('https://ntfy.sh/', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ topic: env.NTFY_TOPIC, title: 'UyChizma', message: title + ' — admin sahifani oching', tags: ['house'] }) }).catch(() => {}));
+  if (env.BOT_TOKEN && env.ADMIN_CHAT_ID) jobs.push(fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/sendMessage`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: env.ADMIN_CHAT_ID, text: title + '\n' + text, disable_web_page_preview: true }) }).catch(() => {}));
+  await Promise.all(jobs);
+}
+const NOTE = { regs: '🆕 Yangi ro\'yxatdan o\'tish', feedback: '💬 Yangi fikr', orders: '📐 Yangi buyurtma', leads: '📩 Yangi so\'rov (usta/biznes)', ustalar: '👷 Yangi usta ro\'yxatdan o\'tdi', resets: '🔑 Parol tiklash so\'rovi' };
+const line = o => ['name', 'phone', 'city', 'email', 'company', 'plan', 'region', 'text', 'note', 'login'].filter(k => o[k]).map(k => `${k}: ${String(o[k]).slice(0, 200)}`).join('\n');
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -46,6 +57,7 @@ export default {
         const salt = crypto.randomUUID(), a = { id: 'u' + crypto.randomUUID().replace(/-/g, '').slice(0, 15), login, name: String(b.name || '').slice(0, 60), phone: String(b.phone || '').slice(0, 20), city: String(b.city || '').slice(0, 40), email: String(b.email || '').slice(0, 80), salt, hash: await pwHash(pass, salt), at: Date.now() };
         await env.PAYKV.put('acc:' + login, JSON.stringify(a));
         await env.PAYKV.put('d:regs:' + tsKey(), JSON.stringify({ name: a.name, phone: a.phone, city: a.city, email: a.email, login, via: 'server', at: a.at }));
+        await notify(env, 'Yangi ro\'yxatdan o\'tish', line({ name: a.name, phone: a.phone, city: a.city, email: a.email }) || login);
         return J(req, { ok: true, user: pubUser(a) });
       }
       if (url.pathname === '/acc/login') {
@@ -58,6 +70,7 @@ export default {
         if (!(await ipLimit(env, 'rlrst:' + ip, 5, 3600))) return J(req, { ok: false, error: 'too_many' }, 429);
         const a = JSON.parse(await env.PAYKV.get('acc:' + login) || 'null'); if (!a) return J(req, { ok: false, error: 'nouser' }, 404);
         await env.PAYKV.put('d:resets:' + tsKey(), JSON.stringify({ login, name: a.name, phone: a.phone, email: a.email, status: 'new', at: Date.now() }));
+        await notify(env, 'Parol tiklash so\'rovi', line({ name: a.name, phone: a.phone, login }));
         return J(req, { ok: true });
       }
       return J(req, { ok: false }, 404);
@@ -72,7 +85,9 @@ export default {
       if (col === 'refs') { const ref = String(doc.ref || '').slice(0, 40), cid = String(doc.cid || '').slice(0, 40); if (!ref || !cid || ref === cid) return J(req, { ok: false, error: 'bad' }, 400);
         const rr = 'rlref:' + ip, rn = +(await env.PAYKV.get(rr) || 0); if (rn >= 2) return J(req, { ok: false, error: 'too_many' }, 429); await env.PAYKV.put(rr, String(rn + 1), { expirationTtl: 86400 }); /* bitta IP'dan kuniga 2 ta taklif — soxta referal ko'paytirishga qarshi */
         await env.PAYKV.put('rf:' + ref + ':' + cid, '1'); }
-      const id = 'd:' + col + ':' + tsKey(); await env.PAYKV.put(id, JSON.stringify(doc)); return J(req, { ok: true, id });
+      const id = 'd:' + col + ':' + tsKey(); await env.PAYKV.put(id, JSON.stringify(doc));
+      if (NOTE[col]) await notify(env, NOTE[col].replace(/^\S+ /, ''), line(doc) || '—');
+      return J(req, { ok: true, id });
     }
     if (url.pathname === '/db/reviews') { const rs = (await listCol(env, 'reviews', 80)).filter(r => !r.hidden).map(r => ({ name: String(r.name || 'Mehmon').slice(0, 40), rating: Math.max(1, Math.min(5, +r.rating || 5)), text: String(r.text || '').slice(0, 600), at: r.at })); return J(req, { ok: true, items: rs }); }
     if (url.pathname === '/db/ustalar') { const rs = (await listCol(env, 'ustalar', 500)).filter(r => r.status === 'ok').map(r => ({ id: r._id, name: r.name, work: r.work, region: r.region, city: r.city, phone: r.phone, tg: r.tg, exp: r.exp, team: r.team, about: r.about, top: r.top || 0, at: r.at })); return J(req, { ok: true, items: rs }); }
@@ -89,6 +104,7 @@ export default {
       const o = { id, cid, name: String(b.name || '').slice(0, 60), phone: String(b.phone || '').slice(0, 20), n: Math.max(1, Math.min(10, +b.n || 1)), at: Date.now(), status: 'wait' };
       await env.PAYKV.put('ord:' + id, JSON.stringify(o), { expirationTtl: 30 * 86400 });
       await env.PAYKV.put('img:' + id, img, { expirationTtl: 30 * 86400 });
+      await notify(env, 'Yangi chek', line({ name: o.name, phone: o.phone }) + '\nAdmin sahifada tasdiqlang.');
       if (!env.BOT_TOKEN || !env.ADMIN_CHAT_ID) return J(req, { ok: true, id });
       const base = url.origin + '/pay/act?id=' + id;
       const okU = base + '&a=ok&s=' + await sign(env, id + '|ok'), noU = base + '&a=no&s=' + await sign(env, id + '|no');
