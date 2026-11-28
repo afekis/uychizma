@@ -28,6 +28,14 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors(req) });
     if (!env.PAYKV) return J(req, { ok: false, error: 'no_kv' }, 500);
 
+    /* Saytdagi admin kodi bilan kirish → admin sahifa havolasi (kod hash'i saytdagi bilan bir xil) */
+    if (url.pathname === '/admin/enter' && req.method === 'POST') {
+      const b = await req.json().catch(() => ({})); const ip = req.headers.get('CF-Connecting-IP') || '';
+      if (!(await ipLimit(env, 'rladm:' + ip, 8, 3600))) return J(req, { ok: false, error: 'too_many' }, 429);
+      const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('uychizma-admin:' + String(b.code || '').trim())))].map(x => x.toString(16).padStart(2, '0')).join('');
+      if (!env.ADMIN_KEY || h !== '182217fabbb6ecdaa667c8b6625cfa7be651fe3f76de042c6f7396d4fcf2bbdf') return J(req, { ok: false, error: 'bad' }, 401);
+      return J(req, { ok: true, url: url.origin + '/admin?k=' + encodeURIComponent(env.ADMIN_KEY) });
+    }
     if (url.pathname.startsWith('/acc/') && req.method === 'POST') {
       const b = await req.json().catch(() => ({})); const ip = req.headers.get('CF-Connecting-IP') || ''; const login = normLogin(b.login);
       if (!login || login.length < 5) return J(req, { ok: false, error: 'login' }, 400);
