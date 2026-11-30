@@ -4406,14 +4406,18 @@ $('#aiPhoto').onclick=()=>aiPhoto(false); $('#aiPhotoN').onclick=()=>aiPhoto(tru
 const FREE_AI=!!(location.protocol.startsWith('http')&&!/claude\.ai|claudeusercontent|anthropic/.test(location.hostname));
 /* Asosiy bepul AI: Cloudflare Workers AI (Flux) — tez (3–5 soniya); limit tugasa Pollinations'ga o'tadi */
 const CF_AI='https://uychizma-ai.macbookmmacbook.workers.dev/';
-async function polliAi(PR,w,h){ const ctl=('AbortController' in window)?new AbortController():null; const tm=setTimeout(()=>ctl&&ctl.abort(),90000); let r;
+/* Bepul Cloudflare AI ikki hisobda: kunlik limit birida tugasa, ikkinchisi chizadi */
+const CF_AIS=['https://uychizma-ai.uychizma.workers.dev/',CF_AI];
+let POLLI_T=0; async function polliAi(PR,w,h,_re){ const wait=POLLI_T-Date.now(); if(wait>0) await new Promise(r=>setTimeout(r,wait)); POLLI_T=Date.now()+46000; const ctl=('AbortController' in window)?new AbortController():null; const tm=setTimeout(()=>ctl&&ctl.abort(),90000); let r;
   const u='https://image.pollinations.ai/prompt/'+encodeURIComponent(String(PR).replace(/\s+/g,' ').slice(0,1500))+`?width=${w||1280}&height=${h||720}&nologo=true&model=flux&seed=${Math.floor(Math.random()*1e6)}`;
   try{ r=await fetch(u,{signal:ctl?ctl.signal:undefined}); } finally{ clearTimeout(tm); }
+  if(r.status===402||r.status===429){ if(_re) throw {code:'pl_limit'}; let sec=46; try{ const m=String((await r.json()).error.message).match(/after (\d+)s/); if(m) sec=+m[1]+1; }catch(_){} POLLI_T=Date.now()+sec*1000; return polliAi(PR,w,h,1); }
   if(!r.ok) throw {code:'pl_http',status:r.status}; const b=await r.blob(); if(!/^image\//.test(b.type)||b.size<5000) throw {code:'pl_type'};
   return await new Promise((res,rej)=>{ const fr=new FileReader(); fr.onload=()=>res(fr.result); fr.onerror=()=>rej({code:'pl_read'}); fr.readAsDataURL(b); }); }
 async function cfAi(PR){ try{ return await cfAi0(PR); }catch(e){ console.warn('CF AI', e); return await polliAi(PR); } }
-async function cfAi0(PR){ const ctl=('AbortController' in window)?new AbortController():null; const tm=setTimeout(()=>ctl&&ctl.abort(),45000); let r;
-  try{ r=await fetch(CF_AI,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:String(PR).replace(/\s+/g,' ').slice(0,1800),steps:6}),signal:ctl?ctl.signal:undefined}); } finally{ clearTimeout(tm); }
+async function cfAi0(PR){ let last; for(const u of CF_AIS){ try{ return await cfAi1(PR,u); }catch(e){ last=e; } } throw last; }
+async function cfAi1(PR,URL){ const ctl=('AbortController' in window)?new AbortController():null; const tm=setTimeout(()=>ctl&&ctl.abort(),45000); let r;
+  try{ r=await fetch(URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:String(PR).replace(/\s+/g,' ').slice(0,1800),steps:6}),signal:ctl?ctl.signal:undefined}); } finally{ clearTimeout(tm); }
   if(!r.ok) throw {code:'cf_http',status:r.status}; const b=await r.blob(); if(!/^image\//.test(b.type)||b.size<5000) throw {code:'cf_type'};
   return await new Promise((res,rej)=>{ const fr=new FileReader(); fr.onload=()=>res(fr.result); fr.onerror=()=>rej({code:'cf_read'}); fr.readAsDataURL(b); }); }
 const aiAvail=async()=>!!(await getMcp())||FREE_AI;
@@ -4526,10 +4530,17 @@ function renderRooms(){
       await new Promise(rs=>setTimeout(rs,80)); if(job!==roomJob||!resV||!resV.ok) return; let url=null; try{ url=resV.shot({kind:'int',k,r,w:1280,h:720}); }catch(e){ console.error(e); } if(!url) continue; url=await postPhoto(url); S.roomImgs[key]={url,ai:false};
       const box=el.querySelector(`.rp-img[data-key="${CSS.escape(key)}"]`); if(box) box.innerHTML=`<img alt="${esc(r.n)}" src="${url}">`; } })();
 }
+/* Xona rasmi: shu xonaning 3D ko'rinishidan foto qilinadi, shunda o'lcham, deraza va mebel joyi aynan saqlanadi */
+async function roomRender(v,A,it){ if(await getMcp()) throw {code:'mcp'}; if(!(resV&&resV.ok)) throw {code:'no_3d'}; let shot=null; try{ shot=resV.shot({kind:'int',k:it.k,r:it.r,w:1024,h:576}); }catch(e){} if(!shot||!/^data:image\//.test(shot)) throw {code:'no_shot'};
+  if(!/^data:image\/jpeg/.test(shot)){ shot=await new Promise(res=>{ const im=new Image(); im.onload=()=>{ const c=document.createElement('canvas'); c.width=im.width; c.height=im.height; c.getContext('2d').drawImage(im,0,0); res(c.toDataURL('image/jpeg',0.88)); }; im.onerror=()=>res(shot); im.src=shot; }); }
+  const PR="Turn this 3D render into a photorealistic interior photo. Keep EXACTLY the same room shape, proportions, camera angle, walls, window and door positions and furniture placement as in the reference image; only make materials, light and furniture look real. "+roomPrompt(v,A,it.k,it.r);
+  let last; for(const u of CF_AIS){ const ctl=('AbortController' in window)?new AbortController():null; const tm=setTimeout(()=>ctl&&ctl.abort(),90000);
+    try{ const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'render',q:'lite',image:shot,prompt:PR.slice(0,2900)}),signal:ctl?ctl.signal:undefined}); const j=await r.json().catch(()=>({})); if(r.ok&&j.image) return j.image; last={code:'rr_http',status:r.status,err:j.error}; }catch(e){ last=e; } finally{ clearTimeout(tm); } }
+  throw last||{code:'rr_fail'}; }
 async function roomAi(i){ const v=S.variants[S.active], A=S.A, list=roomList(v), it=list[i]; if(!it) return; const key=roomKey(v,it.k,it.r,i);
   const box=document.querySelector(`.rp-img[data-key="${CSS.escape(key)}"]`); const prev=box&&box.innerHTML; if(box) box.insertAdjacentHTML('beforeend','<div class="aig-over"><i></i>AI chizmoqda…</div>');
-  try{ const url=await aiGen(roomPrompt(v,A,it.k,it.r)); S.roomImgs[key]={url,ai:true}; if(box){ box.innerHTML=`<img alt="${esc(it.r.n)}" src="${url}">`; const cap=box.parentElement.querySelector('figcaption'); if(cap&&!cap.querySelector('.aitag')) cap.insertAdjacentHTML('beforeend','<span class="aitag">AI</span>'); } }
-  catch(e){ console.error(e); if(box){ box.innerHTML=prev; box.insertAdjacentHTML('beforeend','<div class="aig-over">AI chizib bo\'lmadi</div>'); } } }
+  try{ const url=await roomRender(v,A,it).catch(e=>{ console.warn('room render',e); return aiGen(roomPrompt(v,A,it.k,it.r)); }); S.roomImgs[key]={url,ai:true}; if(box){ box.innerHTML=`<img alt="${esc(it.r.n)}" src="${url}">`; const cap=box.parentElement.querySelector('figcaption'); if(cap&&!cap.querySelector('.aitag')) cap.insertAdjacentHTML('beforeend','<span class="aitag">AI</span>'); } }
+  catch(e){ console.error(e); if(box){ box.innerHTML=prev; box.insertAdjacentHTML('beforeend','<div class="aig-over">AI hozir band. 1 daqiqadan keyin qayta bosing</div>'); } } }
 document.addEventListener('click',e=>{ const b=e.target.closest('.rp-ai'); if(b){ b.disabled=true; roomAi(+b.dataset.i).finally(()=>b.disabled=false); } });
 $('#roomsAllAi').onclick=async()=>{ const b=$('#roomsAllAi'); b.disabled=true; const n=roomList(S.variants[S.active]).length; for(let i=0;i<n;i++){ $('#roomsInfo').textContent=`AI chizmoqda: ${i+1}/${n}…`; await roomAi(i); } b.disabled=false; renderRoomsInfo(); };
 function renderRoomsInfo(){ const v=S.variants[S.active]; if(v) $('#roomsInfo').textContent=`${roomList(v).length} ta xona · interyer: ${INT_STYLE[intStyleOf(v,S.A)]}`; }
