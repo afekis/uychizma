@@ -109,6 +109,9 @@ main.wrap{padding-bottom:6px!important}[data-screen=home] .hero{padding-bottom:0
 @media (min-width:2500px){body{zoom:1.8}:root{--z:1.8}}
 @media (min-width:3100px){body{zoom:2.2}:root{--z:2.2}}
 @media (min-width:3800px){body{zoom:2.7}:root{--z:2.7}}
+
+/* Telefonda blur effektlari o'chiriladi — 3D ustida har kadrda qayta hisoblanib, qotishga sabab bo'ladi */
+@media (pointer:coarse),(max-width:820px){ *,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important} }
 </style><script>try{if(/[?&]app=1/.test(location.search))sessionStorage.setItem('uc_app','1');if(sessionStorage.getItem('uc_app')||matchMedia('(display-mode: standalone)').matches||navigator.standalone)document.documentElement.classList.add('inapp');}catch(e){}</script>
 <style>html.inapp #seoInfo,html.inapp #installBtn{display:none!important}html.inapp body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}html.inapp input,html.inapp textarea,html.inapp [contenteditable]{-webkit-user-select:text;user-select:text}</style>
 <script>try{var t=localStorage.getItem('uychizma:theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
@@ -2137,7 +2140,7 @@ class Viewer{
     this.ok=!!window.THREE;
     if(!this.ok){ const p=document.createElement('p'); p.className='vhint'; p.textContent="3D ko'rinishni yuklab bo'lmadi. Internetni tekshirib, sahifani yangilang."; el.appendChild(p); return; }
     const R=this.renderer=new THREE.WebGLRenderer({antialias:true});
-    R.setPixelRatio(Math.min(2,window.devicePixelRatio||1)); R.shadowMap.enabled=true; R.shadowMap.type=THREE.PCFSoftShadowMap;
+    R.setPixelRatio(UC_PR()); R.shadowMap.enabled=true; R.shadowMap.type=UC_MOB()?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
     R.outputEncoding=THREE.sRGBEncoding; R.toneMapping=THREE.ACESFilmicToneMapping; R.toneMappingExposure=1.05;
     R.domElement.tabIndex=0;
     el.prepend(R.domElement);
@@ -2153,16 +2156,22 @@ class Viewer{
     this.cam=new THREE.PerspectiveCamera(35,1,0.05,800);
     this.hemi=new THREE.HemisphereLight(0xDCEBFF,0x7F8A6E,0.35); sc.add(this.hemi);
     const sun=this.sun=new THREE.DirectionalLight(0xFFF1DC,2.1); sun.position.set(-22,34,26); sun.castShadow=true;
-    sun.shadow.mapSize.set(2048,2048); const sh=sun.shadow.camera; sh.left=-36;sh.right=36;sh.top=36;sh.bottom=-36;sh.near=1;sh.far=150; sun.shadow.bias=-0.0004; sun.shadow.normalBias=0.03;
+    sun.shadow.mapSize.set(UC_MOB()?1024:2048,UC_MOB()?1024:2048); const sh=sun.shadow.camera; sh.left=-36;sh.right=36;sh.top=36;sh.bottom=-36;sh.near=1;sh.far=150; sun.shadow.bias=-0.0004; sun.shadow.normalBias=0.03;
     sc.add(sun); sc.add(sun.target);
     this.th=Math.PI*0.18; this.ph=1.2; this.r=34; this.t=new THREE.Vector3(); this.auto=!!this.opts.auto;
     this.clock=new THREE.Clock();
     this._bind(); this._resize(); new ResizeObserver(()=>this._resize()).observe(el);
-    const loop=()=>{ requestAnimationFrame(loop); const dt=Math.min(0.05,this.clock.getDelta());
+    /* Ko'rinmayotgan 3D oyna chizilmaydi — telefon qotmasligi uchun */
+    this._vis=true; try{ new IntersectionObserver(es=>{ this._vis=es[0].isIntersecting; },{rootMargin:'100px'}).observe(this.el); }catch(_){}
+    const loop=()=>{ requestAnimationFrame(loop); if(!this.rec&&(document.hidden||!this._vis||!this.el.offsetParent)){ this.clock.getDelta(); return; } const dt=Math.min(0.05,this.clock.getDelta());
       if(this.walking) this._walkStep(dt);
       else if(this.building) this._buildStep(dt);
       else if(this.intro) this._introStep(dt);
       else { if(this.auto&&!this.drag) this.th+=0.0016; this._cam(); }
+      /* Harakat bo'lmasa (aylanmayapti, surilmayapti) — sekundiga 2 marta chiziladi, protsessor bo'shaydi */
+      const now=performance.now(), key=[this.th,this.ph,this.r,this.t&&this.t.x,this.t&&this.t.y,this.t&&this.t.z,this.cam.aspect].join('|');
+      const moving=this.walking||this.building||this.intro||this.rec||(this.auto&&!this.drag)||key!==this._lk;
+      if(!moving&&now-(this._lr||0)<500) return; this._lk=key; this._lr=now;
       R.render(sc,this.cam); if(this.rec) this._recFrame(); }; loop();
     if(this.opts.controls) this._controls();
   }
@@ -2300,7 +2309,7 @@ class Viewer{
     const c=document.createElement('canvas'); c.width=W; c.height=H; const ctx=c.getContext('2d');
     let stream=null; try{ stream=c.captureStream(30); }catch(e){}
     const types=['video/mp4;codecs=avc1','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm']; const type=types.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));
-    if(!stream||!type){ this._recPrev=null; R.setPixelRatio(this._recPrev?this._recPrev.pr:Math.min(2,window.devicePixelRatio||1)); this._resize(); if(this.onVideoError) this.onVideoError(); return; }
+    if(!stream||!type){ this._recPrev=null; R.setPixelRatio(this._recPrev?this._recPrev.pr:UC_PR()); this._resize(); if(this.onVideoError) this.onVideoError(); return; }
     const mr=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:6000000}); const chunks=[]; mr.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); };
     mr.onstop=()=>{ const blob=new Blob(chunks,{type:type.split(';')[0]}); if(!this.rec||!this.rec.cancel) this.onVideo&&this.onVideo(blob,type.indexOf('mp4')>=0?'mp4':'webm'); this.rec=null; };
     mr.start(250); this.rec={mr,c,ctx,W,H,cancel:false};
@@ -2317,7 +2326,7 @@ class Viewer{
   }
   _recStop(cancel){
     const r=this.rec; if(!r) return; r.cancel=!!cancel; try{ r.mr.stop(); }catch(e){}
-    const R=this.renderer; R.setPixelRatio(Math.min(2,window.devicePixelRatio||1)); this._resize();
+    const R=this.renderer; R.setPixelRatio(UC_PR()); this._resize();
   }
   walkStart(k){
     if(!this.G) return; this.walking=true; this.auto=false; this.saved={th:this.th,ph:this.ph,r:this.r};
@@ -3979,6 +3988,9 @@ $('#catGrid').addEventListener('click',e=>{ const b=e.target.closest('.maket'); 
   syncInputs(); syncMakets(); $$('#catGrid .maket').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); toast(`Model #${c.no} tanlandi: ${c.n}`); });
 /* ===== SketchUp uslubidagi maket rasmlari (haqiqiy 3D) ===== */
 let MKR=null; const MKCACHE={};
+/* Telefonlarda yengilroq grafika */
+function UC_MOB(){ return (window.matchMedia&&matchMedia('(pointer:coarse)').matches)||innerWidth<820; }
+function UC_PR(){ return Math.min(UC_MOB()?1.5:2, window.devicePixelRatio||1); }
 function mkRenderer(){ if(MKR!==null) return MKR; try{ if(typeof THREE==='undefined') throw 0; const R=new THREE.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:true}); R.setPixelRatio(1); R.setSize(560,420,false); R.outputEncoding=THREE.sRGBEncoding; R.shadowMap.enabled=true; R.shadowMap.type=THREE.PCFSoftShadowMap; MKR=R; }catch(e){ MKR=false; } return MKR; }
 function mkEdges(g){ const lm=new THREE.LineBasicMaterial({color:0x1b1b1b,transparent:true,opacity:0.85}); const add=[]; g.traverse(o=>{ if(o.isMesh&&!o.userData.noEdge){ const e=new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry,28),lm); e.position.copy(o.position); e.rotation.copy(o.rotation); e.scale.copy(o.scale); add.push([o.parent,e]); } }); add.forEach(([p,e])=>p.add(e)); }
 function mkScene(m,roof,wc,pf){ wc=wc||'#D9C07C'; pf=pf||{st:'',sub:''}; const ST=pf.st, SB=pf.sub||'';
@@ -5196,7 +5208,7 @@ function normCheck(v,A){ const out=[], g=rxGeom(v,A), add=(s,t,d)=>out.push({s,t
   function askType(){ bot("Bu yangi qurilishmi yoki eski uyni qayta qurish (rekonstruksiya)?",'Hujjat agenti'); chips([["Yangi qurilish",()=>{ D.type='Yangi qurilish'; LS.set('rx',D); askSig(); },1],["Rekonstruksiya",()=>{ D.type='Rekonstruksiya'; LS.set('rx',D); askSig(); }]]); }
   function askSig(){ bot("Endi <b>imzoingizni</b> chizing (barmog'ingiz yoki sichqoncha bilan). Bu imzo hujjatlarda «Buyurtmachi» qatoriga qo'yiladi va buyurtmaga roziligingizni bildiradi. Davlat uchun asosiy imzoni arxitektor qo'yadi.",'Hujjat agenti');
     inp.innerHTML=`<div style="background:#fff;border:2px dashed var(--line,#C9D3E2);border-radius:14px;touch-action:none"><canvas id="rxSig" style="display:block;width:100%;height:170px;cursor:crosshair"></canvas></div><div class="rxchips" style="margin-top:8px"><button type="button" id="rxSigC">🧽 Tozalash</button><button type="button" class="pri" id="rxSigOk">✅ Imzoni tasdiqlash</button></div>`;
-    const c=$r('rxSig'), dpr=Math.min(2,window.devicePixelRatio||1); c.width=c.clientWidth*dpr; c.height=170*dpr; const g=c.getContext('2d'); g.scale(dpr,dpr); g.lineWidth=2.4; g.lineCap='round'; g.lineJoin='round'; g.strokeStyle='#0A1F5C'; let dn=false, used=false, last=null;
+    const c=$r('rxSig'), dpr=UC_PR(); c.width=c.clientWidth*dpr; c.height=170*dpr; const g=c.getContext('2d'); g.scale(dpr,dpr); g.lineWidth=2.4; g.lineCap='round'; g.lineJoin='round'; g.strokeStyle='#0A1F5C'; let dn=false, used=false, last=null;
     const pos=e=>{ const r=c.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top]; };
     c.addEventListener('pointerdown',e=>{ dn=true; last=pos(e); c.setPointerCapture(e.pointerId); }); c.addEventListener('pointermove',e=>{ if(!dn) return; const p2=pos(e); g.beginPath(); g.moveTo(last[0],last[1]); g.lineTo(p2[0],p2[1]); g.stroke(); last=p2; used=true; }); ['pointerup','pointercancel'].forEach(t=>c.addEventListener(t,()=>{ dn=false; }));
     $r('rxSigC').onclick=()=>{ g.clearRect(0,0,c.width,c.height); used=false; };
