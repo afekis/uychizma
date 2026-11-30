@@ -741,8 +741,7 @@ html[lang=ru] .hlang .lz{background:none;color:var(--head-muted)}
   <!-- REGISTER -->
   <section data-screen="register" hidden>
     <div class="panel narrow" id="regForm" role="form">
-      <div class="eyebrow">Ro'yxatdan o'tish</div>
-      <h2 style="font-size:24px">Kim uchun loyiha qilamiz?</h2>
+      <h2 style="font-size:24px">Ro'yxatdan o'tish</h2>
       <div class="gwrap">
         <button type="button" class="btn google" id="gBtn"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"></path><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"></path><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"></path><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"></path></svg>Google bilan kirish</button>
         <div id="gBtnHost" style="display:flex;justify-content:center"></div>
@@ -753,7 +752,7 @@ html[lang=ru] .hlang .lz{background:none;color:var(--head-muted)}
       <div id="regPane">
         <div class="field"><label for="regName">Ism va familiya</label><input id="regName" autocomplete="name" placeholder="Masalan: Amirhon Karimov"><small class="ferr" data-for="regName"></small></div>
         <div class="field"><label for="regEmail">Gmail yoki telefon raqam</label><input id="regEmail" type="text" autocomplete="username" placeholder="ism@gmail.com yoki 90 123 45 67"><small class="ferr" data-for="regEmail"></small></div>
-        <div class="field"><label for="regPass">Parol o'ylab toping</label><div class="pwrow"><input id="regPass" type="password" autocomplete="new-password" placeholder="Masalan: uy2026"><button type="button" class="pweye" data-for="regPass" aria-label="Parolni ko'rsatish">👁</button></div><small class="note" style="display:block;margin-top:4px">Istalgan harf va raqamlar, kamida 6 ta belgi.</small><small class="ferr" data-for="regPass"></small></div>
+        <div class="field"><label for="regPass">Parol o'ylab toping</label><div class="pwrow"><input id="regPass" type="password" autocomplete="new-password" placeholder="Masalan: uy2026"><button type="button" class="pweye" data-for="regPass" aria-label="Parolni ko'rsatish">👁</button></div><small class="note" style="display:block;margin-top:4px">Kamida 6 ta belgi.</small><small class="ferr" data-for="regPass"></small></div>
         <select id="regCity" hidden><option></option></select>
         <p class="err" id="regErr" role="alert"></p>
         <button class="btn primary" type="button" id="regGo">Ro'yxatdan o'tish</button>
@@ -765,7 +764,6 @@ html[lang=ru] .hlang .lz{background:none;color:var(--head-muted)}
         <button class="btn primary" type="button" id="logGo">Kirish</button>
         <div class="acclinks"><button type="button" class="linkbtn" id="logForgot">Parolni unutdingizmi?</button><button type="button" class="linkbtn" id="logNew">Yangi akkaunt ochish</button></div>
       </div>
-      <p class="note">Parolingizni eslab qoling. Boshqa telefon yoki kompyuterdan ham shu Gmail (yoki telefon raqam) va parol bilan kirasiz.</p>
     </div>
   </section>
 
@@ -1136,15 +1134,16 @@ html[lang=ru] .hlang .lz{background:none;color:var(--head-muted)}
 </main>
 <div class="toast" id="toast" role="status" hidden></div>
 <a class="callfab" id="callFab" hidden href="#" aria-label="Qo'ng'iroq qilish">📞 <span class="cf-num"></span></a>
-<section class="revs" id="revs"><div class="wrap"><details class="revsmore"><summary>💬 Fikrlarni o'qish</summary>
-  <div class="revs-h"><div class="revs-avg" id="revsAvg"></div><button class="btn primary small" id="revsAdd" type="button">✍️ Fikr qoldirish</button></div>
-  <div class="revs-list" id="revsList"><p class="note">Fikrlar yuklanmoqda…</p></div></details></div></section>
+
 <section class="seo" id="seoInfo"><div class="wrap"><details class="seomore"><summary>Ko'proq ma'lumot</summary>
   <h2>Uy chizma, uy dizayni va uy loyihasi onlayn</h2>
   <p><b>UyChizma</b> O'zbekistonda uy qurmoqchi bo'lganlar uchun bepul onlayn xizmat. Yer o'lchamini yozing yoki qo'lda chizilgan <b>uy chizmasini</b> yuklang, sayt 1 daqiqada <b>uy loyihasi</b>, <b>uy rejasi</b>, <b>3D uy dizayni</b>, qurilish narxi va smetani tayyorlaydi. Bir qavatli va ikki qavatli uylar, hovli, ayvon va ichki dizayn.</p>
   <div class="seoq"><details><summary>Uy chizmasini qanday qilish mumkin?</summary><p>UyChizma saytida yer o'lchamini (masalan 12 × 20 m) yozing yoki qo'lda chizilgan chizmangizni yuklang. Sayt 1 daqiqada 3 xil uy loyihasini chizadi: reja, 3D ko'rinish va narx.</p></details><details><summary>Uy loyihasi qancha turadi?</summary><p>Hozircha UyChizma to'liq bepul: reja, 3D ko'rinish, smeta va PDF uchun pul olinmaydi.</p></details><details><summary>Uy dizaynini 3D-da ko'rsa bo'ladimi?</summary><p>Ha. Har bir loyiha 3D-da aylantirib ko'riladi, telefonda AR orqali uyni o'z hovlingizda turgandek ko'rish mumkin.</p></details><details><summary>Qurilish narxini hisoblab beradimi?</summary><p>Ha, sayt materiallar va ishlar bo'yicha taxminiy qurilish smetasini O'zbekiston narxlarida chiqaradi va PDF qilib beradi.</p></details><details><summary>Bo'sh xona dizaynini qilib beradimi?</summary><p>Ha. «Bo'sh joy dizayni» bo'limida xona yoki hovli rasmini yuklasangiz, AI uni jihozlab, chiroyli dizayn rasmini va mebel narxlarini ko'rsatadi.</p></details></div>
   <p class="note">Проект дома, план дома и 3D дизайн онлайн — сайт работает на узбекском и русском языках.</p>
 </details></div></section>
+<section class="revs" id="revs"><div class="wrap"><details class="revsmore"><summary>💬 Fikrlarni o'qish</summary>
+  <div class="revs-h"><div class="revs-avg" id="revsAvg"></div><button class="btn primary small" id="revsAdd" type="button">✍️ Fikr qoldirish</button></div>
+  <div class="revs-list" id="revsList"><p class="note">Fikrlar yuklanmoqda…</p></div></details></div></section>
 <footer class="ctbar" id="ctBar" hidden><div class="wrap" style="display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:14px 16px">
   <span>Savol bo'lsa:</span><a class="ct-phone" href="#"><b class="cf-num"></b></a><a class="ct-tg" href="#" target="_blank" rel="noopener" hidden>Telegram</a><a class="ct-bot" href="https://t.me/uychzma_bot?start=sayt" target="_blank" rel="noopener">🤖 Bot: @uychzma_bot</a></div></footer>
 
@@ -3336,7 +3335,7 @@ function toast(t){ const el=$('#toast'); el.textContent=t; el.hidden=false; clea
 function show(name){
   $$('section[data-screen]').forEach(s=>s.hidden=s.dataset.screen!==name);
   $$('.nav button').forEach(b=>b.setAttribute('aria-current', (b.dataset.go===name||(b.dataset.go==='start'&&['register','wizard'].includes(name)))?'page':'false'));
-  window.scrollTo(0,0); const rv=document.getElementById('revs'); if(rv) rv.hidden=name!=='home'; /* fikrlar faqat bosh sahifada */
+  window.scrollTo(0,0); const rv=document.getElementById('revs'); if(rv) rv.hidden=name!=='home'; const so=document.getElementById('seoInfo'); if(so) so.hidden=name!=='home'; /* fikrlar faqat bosh sahifada */
   if(name==='projects') renderProjects();
   if(name==='result' && resV && resV.ok) setTimeout(()=>resV._resize(),30);
 }
@@ -5713,6 +5712,11 @@ a{color:var(--accent)}
 #editAnswers,.btn.back{background:transparent!important;border:1.5px solid var(--ink)!important;color:var(--ink)!important}
 :root{--f-mono:'Golos Text',system-ui,sans-serif}
 .ftg,footer a[href*="t.me/amirhonsh"]{background:var(--ink)!important;color:var(--paper)!important}
+#regForm #regGo,#regForm #logGo{display:flex;margin:6px auto 0;width:100%;max-width:340px}
+#regForm .acclinks{justify-content:center}
+#regForm h2{text-align:center;margin-bottom:6px}
+a.ct-bot,.ctbar a.ct-bot{color:var(--accent)!important;background:none!important}
+.ctbar,.ctbar span{color:var(--ink)!important}
 #callFab,#tgFab{background:var(--accent)!important;color:var(--on-accent)!important;box-shadow:none!important}
 @media (max-width:820px){ #heroViewer{outline-width:4px} .shtamp{font-size:10px} .shtamp span:nth-child(n+3){display:none} .shtamp span:nth-child(2){border-right:0} .shtamp span{border-bottom:0!important} .dimtx{font-size:11px} }
 </style>
