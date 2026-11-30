@@ -78,7 +78,7 @@ textarea{min-height:84px;resize:vertical}
   <div class="top"><a href="./">← UyChizma</a><span class="badge">YANGI</span></div>
   <nav class="svtabs" aria-label="Xizmatlar"><a href="bosh-joy.html">🛋 Bo'sh joy</a><a href="restoran.html">🍽 Kafe / Restoran</a><a href="ustalar.html" aria-current="page">👷 Ustalar</a><a href="biznes.html">🏢 Biznes</a></nav>
   <h1>Ustalar va brigadalar</h1>
-  <p class="lead">O'zbekiston bo'ylab qurilish va remont ustalari bir joyda. Ish turi va shaharni tanlang — mos ustalar chiqadi.</p>
+  <p class="lead">O'zbekiston bo'ylab qurilish va remont ustalari bir joyda. Ish turi va shaharni tanlang, mos ustalar chiqadi.</p>
 </div></header>
 
 <main class="wrap">
@@ -106,13 +106,13 @@ textarea{min-height:84px;resize:vertical}
 
     <div class="card">
       <h2>Boshqa saytlarda qidirish</h2>
-      <p class="sub" id="oSub">Tanlagan ish turi va hududingiz bo'yicha tayyor havolalar — bosing, sayt shu filtr bilan ochiladi.</p>
+      <p class="sub" id="oSub">Tanlagan ish turi va hududingiz bo'yicha tayyor havolalar. Bossangiz, sayt shu filtr bilan ochiladi.</p>
       <div class="links" id="oLinks"></div>
     </div>
 
     <div class="card" id="cForm">
       <h2>Topa olmadingizmi? So'rov qoldiring</h2>
-      <p class="sub">So'rovingizni hududingizdagi UyChizma ustalariga yuboramiz — ular o'zlari qo'ng'iroq qiladi.</p>
+      <p class="sub">So'rovingizni hududingizdagi UyChizma ustalariga yuboramiz, ular o'zlari qo'ng'iroq qiladi.</p>
       <div class="plink" id="cProj" hidden>📐 <span>Loyihangiz biriktirildi: <b id="cProjName"></b></span></div>
       <div class="plink" id="cPicked" hidden>👷 <span>Tanlangan ustalar: <b id="cPickedN">0</b></span></div>
       <div class="row2">
@@ -139,7 +139,7 @@ textarea{min-height:84px;resize:vertical}
     <div class="perks">
       <div><b>⚡ Darhol ro'yxatda</b>Ro'yxatdan o'tishingiz bilan mijozlar sizni qidiruvda ko'radi</div>
       <div><b>📞 To'g'ridan-to'g'ri</b>Mijoz sizga o'zi qo'ng'iroq qiladi yoki Telegramda yozadi</div>
-      <div><b>📐 Chizma tayyor</b>Mijozda reja, smeta va 3D bor — tushuntirish shart emas</div>
+      <div><b>📐 Chizma tayyor</b>Mijozda reja, smeta va 3D bor, tushuntirish shart emas</div>
     </div>
     <div class="card" id="uForm">
       <h2>Usta sifatida qo'shilish</h2>
@@ -159,7 +159,7 @@ textarea{min-height:84px;resize:vertical}
         <div><label for="uTeam">Brigadada necha kishi?</label><select id="uTeam"><option>Yolg'iz ishlayman</option><option>2–5 kishi</option><option>6–10 kishi</option><option>10 dan ko'p</option></select></div>
       </div>
       <label for="uAbout">O'zingiz haqingizda <small>(qilgan ishlaringiz, narxlar)</small></label>
-      <textarea id="uAbout" placeholder="Masalan: 12 yildan beri uy quramiz, 40 dan ortiq uy topshirganmiz. Karobka 1 m² — 1,2 mln so'mdan."></textarea>
+      <textarea id="uAbout" placeholder="Masalan: 12 yildan beri uy quramiz, 40 dan ortiq uy topshirganmiz. Karobka 1 m² uchun 1,2 mln so'mdan."></textarea>
       <label for="uTg">Telegram <small>(ixtiyoriy)</small></label>
       <input id="uTg" placeholder="@username">
       <button type="button" class="btn" id="uSend">👷 Ro'yxatga qo'shilish</button>
@@ -241,11 +241,11 @@ function renderLinks(){ const w=curW(), r=$('fReg').value, rs=OLXREG[r]||'';
   const ub='https://www.ustabor.uz/ru/catalog'+(UBCAT[w]?'/'+UBCAT[w]:'');
   const where=(r||"Butun O'zbekiston")+(w?' · '+WORK[w]:'');
   const L=[
-    {ic:'OLX',bg:'#002F34',t:'OLX.uz — xizmat e\'lonlari',s:where+' bo\'yicha filtrlangan',u:olx},
-    {ic:'UB',bg:'#F25C05',t:'Ustabor.uz — usta profillari, sharhlar',s:(UBCAT[w]?WORK[w]+' bo\'limi':'Barcha bo\'limlar')+(r&&r!=='Toshkent shahri'?' · shaharni saytda tanlang':''),u:ub},
-    {ic:'TOP',bg:'#1F5FE0',t:'Top.uz — usta va firmalar katalogi',s:'Uy ustasi, ta\'mirlash firmalari',u:'https://top.uz/uslugi/domashniy-master'}];
-  if(w==='elektr') L.push({ic:'GP',bg:'#C9A100',t:'GoldenPages.uz — elektr ishlari firmalari',s:'Firmalar katalogi',u:'https://www.goldenpages.uz/rubrics/?Id=1859'});
-  if(w==='santex') L.push({ic:'GP',bg:'#C9A100',t:'GoldenPages.uz — santexnika firmalari',s:'Firmalar katalogi',u:'https://www.goldenpages.uz/rubrics/?Id=102983'});
+    {ic:'OLX',bg:'#002F34',t:'OLX.uz: xizmat e\'lonlari',s:where+' bo\'yicha filtrlangan',u:olx},
+    {ic:'UB',bg:'#F25C05',t:'Ustabor.uz: usta profillari, sharhlar',s:(UBCAT[w]?WORK[w]+' bo\'limi':'Barcha bo\'limlar')+(r&&r!=='Toshkent shahri'?' · shaharni saytda tanlang':''),u:ub},
+    {ic:'TOP',bg:'#1F5FE0',t:'Top.uz: usta va firmalar katalogi',s:'Uy ustasi, ta\'mirlash firmalari',u:'https://top.uz/uslugi/domashniy-master'}];
+  if(w==='elektr') L.push({ic:'GP',bg:'#C9A100',t:'GoldenPages.uz: elektr ishlari firmalari',s:'Firmalar katalogi',u:'https://www.goldenpages.uz/rubrics/?Id=1859'});
+  if(w==='santex') L.push({ic:'GP',bg:'#C9A100',t:'GoldenPages.uz: santexnika firmalari',s:'Firmalar katalogi',u:'https://www.goldenpages.uz/rubrics/?Id=102983'});
   $('oLinks').innerHTML=L.map(x=>`<a href="${esc(x.u)}" target="_blank" rel="noopener nofollow"><span class="ic" style="background:${x.bg}">${x.ic}</span><span><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span><span class="ar">↗</span></a>`).join(''); }
 const rerender=()=>{ shown=20; render(); };
 $('fWork').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; [...$('fWork').children].forEach(x=>x.setAttribute('aria-pressed',String(x===b))); rerender(); });
