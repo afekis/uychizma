@@ -814,6 +814,8 @@ html[lang=ru] .hlang .lz{background:none;color:var(--head-muted)}
         <div class="quick" id="quick">
           <h2 style="font-size:22px">Uyingiz haqida bir necha savol</h2><p style="margin:-4px 0 6px"><a href="#vguide" id="qVid" style="font-weight:600">📹 Qanday ishlaydi? Video qo'llanmani ko'rish</a></p>
           <div class="row2"><div class="field"><label for="qW">1. Yer eni (ko'cha tomoni), m</label><input id="qW" type="number" inputmode="decimal" min="9" max="60" step="0.5" value="18"></div><div class="field"><label for="qL">Yer uzunligi, m</label><input id="qL" type="number" inputmode="decimal" min="15" max="80" step="0.5" value="30"></div></div>
+          <div class="row2"><div class="field"><label for="qHW">Uyning o'zi (hovlisiz) eni, m</label><input id="qHW" class="hsz" data-k="houseW" type="number" inputmode="decimal" min="6" max="40" step="0.1" placeholder="ixtiyoriy, masalan 12"></div><div class="field"><label for="qHL">Uyning o'zi chuqurligi, m</label><input id="qHL" class="hsz" data-k="houseL" type="number" inputmode="decimal" min="6" max="40" step="0.1" placeholder="ixtiyoriy, masalan 10"></div></div>
+          <p class="note" style="margin:-6px 0 4px;font-size:13px">Yer — butun hovli bilan. Uy — faqat yashaydigan bino. Bilmasangiz bo'sh qoldiring, sayt o'zi tanlaydi.</p>
           <div class="field"><span class="flabel">2. Necha qavat?</span><div class="seg" id="qFloors"><button type="button" data-v="1">1 qavat</button><button type="button" data-v="2">2 qavat</button></div></div>
           <div class="field"><span class="flabel">3. Nechta yotoqxona?</span><div class="seg" id="qBeds"><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button><button type="button" data-v="6">6</button></div></div>
           <div class="field"><span class="flabel">4. Qaysi uslub yoqadi?</span><div class="seg" id="qStyle"><button type="button" data-v="zamonaviy">Zamonaviy</button><button type="button" data-v="klassik">Klassik</button><button type="button" data-v="milliy">Milliy</button></div></div>
@@ -834,6 +836,7 @@ html[lang=ru] .hlang .lz{background:none;color:var(--head-muted)}
           <div class="field"><label for="plotW">Ko'cha tomoni eni, m</label><input id="plotW" type="number" min="9" max="60" step="0.5" value="18"><small>Odatda 12–25 m</small></div>
           <div class="field"><label for="plotL">Chuqurligi (uzunligi), m</label><input id="plotL" type="number" min="15" max="80" step="0.5" value="30"><small>Odatda 20–40 m</small></div>
         </div>
+        <div class="row2"><div class="field"><label for="houseW">Uyning o'zi (hovlisiz) eni, m</label><input id="houseW" class="hsz" data-k="houseW" type="number" inputmode="decimal" min="6" max="40" step="0.1" placeholder="ixtiyoriy"><small>Faqat yashaydigan bino</small></div><div class="field"><label for="houseL">Uyning o'zi chuqurligi, m</label><input id="houseL" class="hsz" data-k="houseL" type="number" inputmode="decimal" min="6" max="40" step="0.1" placeholder="ixtiyoriy"><small>Bo'sh qoldirsangiz, o'zi tanlaydi</small></div></div>
         <div class="field" id="backWrap" hidden><label for="plotBackW">Orqa tomoni eni, m</label><input id="plotBackW" type="number" min="2" max="60" step="0.5" value="12"><small>Ko'chadagi enidan tor yoki keng bo'lishi mumkin</small></div>
         <p class="note" id="plotInfo"></p>
       </div></div>
@@ -1139,7 +1142,7 @@ html[lang=ru] .hlang .lz{background:none;color:var(--head-muted)}
 /* ================== CORE: plan generator (pure) ================== */
 const FH = 3.3, WT = 0.38, SB = 3; let PL = 0.45;
 const cpPL=A=>{ PL=(A&&A.layout==='custom'&&A.custom&&+A.custom.bh>0)?Math.max(0.3,Math.min(1.5,+A.custom.bh)):0.45; return PL; };
-const DEF = {plotShape:'rect', plotW:18, plotL:30, plotBackW:12, floors:2, family:5, beds:4, targetArea:0,
+const DEF = {plotShape:'rect', plotW:18, plotL:30, plotBackW:12, houseW:0, houseL:0, floors:2, family:5, beds:4, targetArea:0,
   bigZal:true, darvoza:true, garage:false, ayvon:true, sauna:false, lux:'auto',
   pool:false, trees:6, gulzor:true, gazebo:false, tandir:true, playground:false, fountain:false, supa:true,
   style:'klassik', sub:'', fence:'gisht', gatePat:'oddiy', gateCol:'qora', wall:'oq', roofShape:'auto', roofMat:'auto', roofCol:'auto', seed:0, layout:'auto', massing:'auto', plan:'auto', styleFixed:false, wallFixed:false, winSize:'auto', winCount:'orta', winFrame:'auto', doorType:'bir', doorMat:'auto', intDoorH:2.1, gateW:4, gateH:2.4, gateType:'ochiladigan', kalitka:true, facade:'auto', intStyle:'auto', paint:'#E6D8C3', floorType:'auto', ceiling:'oddiy', furnZal:'tv,divan,stol', furnBed:'garderob,tv', furnKit:'orol,stol', street:'mahalla', neighbors:'ikki', view:'shahar', facing:'janub', budget:120000, rate:380, rateManual:false};
@@ -1490,7 +1493,7 @@ function srand(seed){ let s=(Math.abs(Math.floor(seed))%2147483646)+1; return ()
 const WALL_PAL=['#EDEAE3','#E0CCA9','#C8BFAE','#B4624A','#D9D4CA','#CDB79A','#A8A39A','#8F6B55','#E8DCC8','#BFB2A0','#6F6A64','#D6C2A4','#9C4E3A','#F3EFE6','#C9A27E','#7E8A86'];
 const LAYOUTS={auto:'Farqi yo\'q',ochiq:'Ochiq zalli (tor yer)',ixcham:'Ixcham',erker:'Erkerli',L:'L-shakl (oldda hovli)',U:'U-shakl (oldda hovli)',orqaL:'L-shakl (orqada hovli)',orqaU:'U-shakl (orqada hovli)',darvoza:'Darvozaxonali'};
 function buildRandom(A){
-  const mw = depth => Math.max(7.5, widthAt(A,SB+depth)-1.2);
+  const mw = depth => Math.min(houseCap(A), Math.max(7.5, widthAt(A,SB+depth)-1.2));
   const MH=[...String(A.massing||'auto')].reduce((h,c)=>(h*31+c.charCodeAt(0))%100003,7);
   const R=srand(A.seed*7919+A.plotW*31+A.plotL+MH*131), pick=a=>a[Math.floor(R()*a.length)], ch=p=>R()<p;
   let fams = A.layout&&A.layout!=='auto' ? [A.layout] : ['ixcham','erker','L','U','orqaL','orqaU'].concat(A.darvoza&&A.floors===2?['darvoza','darvoza']:[]);
@@ -1541,13 +1544,20 @@ function cpLook(v,k){ const L=CP_LOOK[k];
   if(SUBS[k]){ v.style=SUBS[k].b; v.sub=k; } else { v.style=k; v.sub=''; }
   if(L){ v.wall=L.wall; v.facade=L.fac; v.rv=Object.assign({},L.rv); }
   else if(SUBS[k]){ v.wall=SUBS[k].wall; v.facade=SUBS[k].fac; v.rv=Object.assign({},SUBS[k].rv); } }
+/* Uyning o'zi (hovlisiz) so'ralgan o'lchami: eni — kenglik chegarasi, eni×chuqurligi — maydon maqsadi */
+function houseCap(A){ return A&&A.houseW>=6 ? A.houseW : 1e9; }
 function buildVariants(A){
   cpPL(A);
   if(A.layout==='custom'){ const C=cpClean(A.custom); if(C) A.floors=C.fl.length; else A.layout='auto'; }
+  if(A.houseW>=6&&A.houseL>=6&&!A._hs){ const want=A.houseW*A.houseL*(A.floors===2?2:1); let ta=want, vs=null, A2=null;
+    for(let it=0;it<4;it++){ A2=Object.assign({},A,{_hs:1,targetArea:Math.round(ta)}); vs=buildVariants(A2); const fit=v=>Math.max(v.W/A.houseW, v.D/A.houseL); const worst=Math.max(...vs.map(fit)), best=Math.min(...vs.map(v=>Math.min(v.W/A.houseW,v.D/A.houseL)));
+      if(worst<=1.03&&best>=0.88) break; if(worst>1.03) ta=ta/Math.pow(worst,1.6); else ta=ta*1.08; if(ta<40) break; }
+    A=A2; vs.forEach(v=>{ if(v&&v.notes&&v.W<=A.plotW-1.2) v.notes=v.notes.filter(n=>!/chiqib ketishi/.test(n)); });
+    vs.forEach(v=>{ if(v&&(v.W>A.houseW+0.3||v.D>A.houseL+0.6)) (v.notes=v.notes||[]).push(`Siz so'ragan uy o'lchami ${fmt1(A.houseW)} × ${fmt1(A.houseL)} m edi — xonalar sig'ishi uchun bu variant ${fmt1(v.W)} × ${fmt1(v.D)} m chiqdi.`); }); return vs; }
   if(A.seed>0 || (A.layout&&A.layout!=='auto')){ const r=buildRandom(A);
     if(r.length<3){ const d=buildVariants(Object.assign({},A,{seed:0,layout:'auto'})); for(const v of d){ if(r.length>=3) break; if(!r.some(x=>x.name===v.name)) r.push(v); } r.forEach((v,i)=>v.key='ABC'[i]); }
     if(r.length) return r.slice(0,3); }
-  const mw = depth => Math.max(7.5, widthAt(A,SB+depth)-1.2);
+  const mw = depth => Math.min(houseCap(A), Math.max(7.5, widthAt(A,SB+depth)-1.2));
   const out=[];
   const nm=(v,name,desc)=>v?Object.assign(v,{name,desc}):null;
   const bays=()=>nm(sized(A,k=>genCompact(A,mw,{bays:true,porch:true,k,extraDepth:4.2,plan:'klassik'})),'Erkerli',"Old tomonda erker oynalar, ustunli kirish, orqada ayvon");
@@ -3477,7 +3487,7 @@ $('#regForm').addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.tagNa
 const STEP_NAMES=['Yer uchastkasi','Uy kattaligi',"Xonalar va hashamat",'Hovli','Uslub','Fasad va atrof','Uy ichi','Eshik va derazalar','Byudjet'];
 const NSTEP=9;
 function plotInfo(){ const A=S.A; const ar=plotArea(A); $('#plotInfo').textContent=`Yer maydoni: ${fmt1(ar)} m² ≈ ${fmt1(ar/100)} sotix`; $('#backWrap').hidden=A.plotShape!=='trap'; }
-function syncInputs(){
+function syncInputs(){ document.querySelectorAll('.hsz').forEach(o=>{ if(document.activeElement!==o) o.value=S.A[o.dataset.k]?S.A[o.dataset.k]:''; });
   const A=S.A;
   $$('#shapeSeg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===A.plotShape)));
   $('#plotW').value=A.plotW; $('#plotL').value=A.plotL; $('#plotBackW').value=A.plotBackW;
@@ -4096,14 +4106,15 @@ $('#wizNext').onclick=()=>{
   generate(); show('result');
 };
 /* Uy yer chegarasidan chiqib ketmasligi uchun tekshiruv */
-function overPlot(A){ try{ return buildVariants(Object.assign({},A)).some(v=>(v.notes||[]).some(n=>/chiqib ketishi/.test(n))); }catch(_){ return false; } }
-function fitGuard(){ const A=S.A; if(!overPlot(A)) return true;
+function overPlot(A){ try{ return buildVariants(Object.assign({},A,{houseW:0,houseL:0})).some(v=>(v.notes||[]).some(n=>/chiqib ketishi/.test(n))); }catch(_){ return false; } }
+function fitGuardQ(){ return fitGuard('#qErr',quickGo); }
+function fitGuard(eSel,retry){ const A=S.A; { const he=houseSizeErr(A); if(he){ const e0=$(eSel||'#wizErr'); e0.innerHTML='<b>⚠️ '+he+'</b>'; e0.scrollIntoView({block:'center',behavior:'smooth'}); return false; } } if(!overPlot(A)) return true;
   const fl=+A.floors||1, bd=+A.beds||1, opts=[];
   if(fl<2&&!overPlot(Object.assign({},A,{floors:2}))) opts.push({t:'🏢 2 qavatli qilish',p:{floors:2}});
   for(let b=bd-1;b>=1;b--){ if(!overPlot(Object.assign({},A,{beds:b}))){ opts.push({t:`🛏 Yotoqxonani ${b} ta qilish`,p:{beds:b}}); break; } }
-  const e=$('#wizErr'); e.innerHTML=`<b>⚠️ Bu uy yeringizga sig'maydi.</b><br>Yeringiz eni ${fmt1(A.plotW)} m — ${fl} qavatda ${bd} ta yotoqxona joylashsa, uy yer chegarasidan chiqib ketadi. Uy chiroyli va to'g'ri chiqishi uchun quyidagilardan birini tanlang:`+
+  const e=$(eSel||'#wizErr'); e.innerHTML=`<b>⚠️ Bu uy yeringizga sig'maydi.</b><br>Yeringiz eni ${fmt1(A.plotW)} m — ${fl} qavatda ${bd} ta yotoqxona joylashsa, uy yer chegarasidan chiqib ketadi. Uy chiroyli va to'g'ri chiqishi uchun quyidagilardan birini tanlang:`+
     (opts.length?`<span style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">${opts.map((o,i)=>`<button type="button" class="btn ghost" data-fit="${i}" style="border-color:var(--danger);color:var(--danger)">${o.t}</button>`).join('')}</span>`:'<br>Yer kattaroq bo\'lishi kerak yoki xonalar sonini kamaytiring.');
-  e.style.fontSize='14px'; e.querySelectorAll('[data-fit]').forEach(b=>b.onclick=()=>{ Object.assign(S.A,opts[+b.dataset.fit].p); saveDraft(); try{ syncInputs(); syncQuick(); }catch(_){} e.textContent=''; $('#wizNext').click(); });
+  e.style.fontSize='14px'; e.querySelectorAll('[data-fit]').forEach(b=>b.onclick=()=>{ Object.assign(S.A,opts[+b.dataset.fit].p); saveDraft(); try{ syncInputs(); syncQuick(); }catch(_){} e.textContent=''; if(retry) retry(); else $('#wizNext').click(); });
   e.scrollIntoView({block:'center',behavior:'smooth'}); return false; }
 $('#editAnswers').onclick=()=>{ S.qmode='toliq'; S.step=0; renderStep(); show('wizard'); };
 
@@ -4164,7 +4175,7 @@ const CONTACT_TG=TG_USER;
   document.querySelectorAll('.cf-tel').forEach(a=>{ a.href=tel||tg; if(!tel){ a.target='_blank'; a.innerHTML='✈️ Yoki hoziroq Telegramda yozing: @'+CONTACT_TG; } a.hidden=false; });
   if(tg){ const t=b.querySelector('.ct-tg'); t.href=tg; t.textContent='✈️ Telegram: @'+CONTACT_TG; t.hidden=false; } })();
 /* ===== Tez rejim: 4 savol ===== */
-function syncQuick(){ const A=S.A; if(S.qmode!=='toliq'&&S.qmode!=='chizma') S.qmode='tez'; const m=S.qmode; $$('.qm').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));
+function syncQuick(){ const A=S.A; document.querySelectorAll('.hsz').forEach(o=>{ if(document.activeElement!==o) o.value=A[o.dataset.k]?A[o.dataset.k]:''; }); if(S.qmode!=='toliq'&&S.qmode!=='chizma') S.qmode='tez'; const m=S.qmode; $$('.qm').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));
   const q=$('#quick'), f=$('#fullStart'); if(q) q.hidden=m!=='tez'; if(f) f.hidden=m!=='toliq'; const cpn=$('#cplan'); if(cpn){ const was=cpn.hidden; cpn.hidden=m!=='chizma'; if(was&&!cpn.hidden&&S.cp) try{ cpOpen(); }catch(e){ console.error(e); } try{ cpNeedSync(); }catch(e){} } const nr=document.querySelector('[data-screen="wizard"] .navrow'); if(nr) nr.hidden=(m!=='toliq'&&S.step===0); const qz=(m!=='toliq'&&S.step===0); $('#prog').hidden=qz; $('#stepLabel').hidden=qz;
   if(document.activeElement!==$('#qW')) $('#qW').value=A.plotW; if(document.activeElement!==$('#qL')) $('#qL').value=A.plotL;
   $$('#qFloors button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===A.floors))); $$('#qBeds button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===A.beds))); $$('#qStyle button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===A.style&&!A.sub)));
@@ -4173,8 +4184,17 @@ document.addEventListener('click',e=>{ const m=e.target.closest('.qm'); if(m){ S
   const b=e.target.closest('#qFloors button,#qBeds button,#qStyle button'); if(!b) return; const A=S.A, p=b.parentElement.id;
   if(p==='qFloors') A.floors=+b.dataset.v; else if(p==='qBeds') A.beds=+b.dataset.v; else { A.style=b.dataset.v; A.sub=''; A.rateManual=false; } syncInputs(); syncQuick(); });
 ['qW','qL'].forEach(id=>$('#'+id).addEventListener('input',e=>{ const v=parseFloat(String(e.target.value).replace(',','.')); if(!isNaN(v)){ if(id==='qW') S.A.plotW=v; else S.A.plotL=v; } }));
+/* Uy o'lchami maydonlari (ikkala formada) */
+document.querySelectorAll('.hsz').forEach(inp=>{ inp.addEventListener('input',()=>{ const v=parseFloat(String(inp.value).replace(',','.')); S.A[inp.dataset.k]=isNaN(v)?0:v; document.querySelectorAll('.hsz[data-k="'+inp.dataset.k+'"]').forEach(o=>{ if(o!==inp) o.value=inp.value; }); try{ saveDraft(); }catch(_){} }); });
+function houseSizeErr(A){ const hw=+A.houseW||0, hl=+A.houseL||0; if(!hw&&!hl) return '';
+  if((hw&&hw<6)||(hl&&hl<6)) return "Uyning o'zi eni va chuqurligi kamida 6 m bo'lishi kerak.";
+  if((hw&&!hl)||(hl&&!hw)) return "Uyning o'zi uchun ham enini, ham chuqurligini yozing (yoki ikkalasini bo'sh qoldiring).";
+  if(hw>A.plotW-1.2) return `Uy eni (${fmt1(hw)} m) yer enidan (${fmt1(A.plotW)} m) katta — uy yerga sig'maydi. Uy enini ${fmt1(Math.max(6,A.plotW-1.2))} m gacha qiling.`;
+  if(hl>A.plotL-4) return `Uy chuqurligi (${fmt1(hl)} m) yer uzunligiga (${fmt1(A.plotL)} m) sig'maydi — oldida kamida 4 m hovli kerak. ${fmt1(Math.max(6,A.plotL-4))} m gacha qiling.`;
+  return ''; }
 function quickGo(){ const A=S.A; if(S.yerBusy){ toast("Chizma o'qilyapti — bir necha soniya kuting, keyin «Uyimni ko'rsat» ni bosing."); return; } A.plotW=parseFloat(String($('#qW').value).replace(',','.')); A.plotL=parseFloat(String($('#qL').value).replace(',','.'));
-  if(!(A.plotW>=9&&A.plotW<=60)||!(A.plotL>=15&&A.plotL<=80)){ $('#qErr').textContent="Yer eni 9–60 m, uzunligi 15–80 m bo'lsin."; return; } $('#qErr').textContent='';
+  if(!(A.plotW>=9&&A.plotW<=60)||!(A.plotL>=15&&A.plotL<=80)){ $('#qErr').textContent="Yer eni 9–60 m, uzunligi 15–80 m bo'lsin."; return; } { const he=houseSizeErr(A); if(he){ $('#qErr').textContent=he; $('#qHW').focus(); return; } } $('#qErr').textContent='';
+  if(!fitGuardQ()) return;
   A.plotShape=A.plotShape||'rect'; A.rateManual=false; if(!A.seed) A.seed=1+Math.floor(Math.random()*90000); try{ saveDraft(); }catch(e){} if(!payGate(()=>{ generate(); show('result'); })) return; generate(); show('result'); }
 $('#qGo').onclick=quickGo;
 $('#wizSkip').onclick=()=>{ if(!S.A.seed) S.A.seed=1+Math.floor(Math.random()*90000); try{ saveDraft(); }catch(e){} if(!payGate(()=>{ generate(); show('result'); })) return; generate(); show('result'); };
