@@ -4695,8 +4695,8 @@ setTimeout(()=>{ makePromoImages(); },2600);
   $a('admCsv').onclick=()=>{ const cols=COLS[tab], list=filtered(); const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
     const csv='﻿'+[cols.map(c=>q(c[1])).join(';')].concat(list.map(r=>cols.map(([k])=>q(k==='at'?dt(r[k]):(typeof r[k]==='object'&&r[k]?JSON.stringify(r[k]):r[k]))).join(';'))).join('\r\n');
     const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})); a.download='uychizma-'+tab+'.csv'; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500); };
-  window.openAdmin=open; addEventListener('hashchange',()=>{ if(location.hash==='#admin') open(); }); if(location.hash==='#admin') setTimeout(open,800);
-  const bar=document.getElementById('ctBar'); if(bar){ const w=bar.querySelector('.wrap')||bar; const l=document.createElement('a'); l.href='#admin'; l.textContent='⚙️ Admin'; l.style.cssText='font-size:12px;opacity:.55;margin-left:8px'; w.appendChild(l); }
+  /* Admin panel endi saytdan ochilmaydi — alohida manzil: https://panel.uychizma.workers.dev */
+  if(location.hash==='#admin') history.replaceState(null,'',location.pathname+location.search);
 })();
 /* Saytga har bir kirishni yozish (bir sessiyada 1 marta; faqat admin o'qiy oladi) */
 async function logVisit(){ try{ if(sessionStorage.getItem('uvis')) return; sessionStorage.setItem('uvis','1'); }catch(_){}

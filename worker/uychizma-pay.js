@@ -31,6 +31,7 @@ async function notify(env, title, text) {
   await Promise.all(jobs);
 }
 const NOTE = { regs: '🆕 Yangi ro\'yxatdan o\'tish', feedback: '💬 Yangi fikr', orders: '📐 Yangi buyurtma', leads: '📩 Yangi so\'rov (usta/biznes)', ustalar: '👷 Yangi usta ro\'yxatdan o\'tdi', resets: '🔑 Parol tiklash so\'rovi' };
+const loginPage = err => `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>UyChizma — admin</title><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:linear-gradient(115deg,#061A55,#11358F);font:16px system-ui;color:#0E1626"><form method="post" action="/login" style="background:#fff;padding:28px 24px;border-radius:18px;width:min(340px,90vw);display:grid;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.3)"><div style="font-size:22px;font-weight:800">⚙️ UyChizma admin</div><label style="font-size:14px;color:#566275">Admin kodi</label><input name="code" type="password" autocomplete="current-password" required autofocus style="font:inherit;padding:12px;border:1px solid #D6DEEA;border-radius:10px"><button style="font:inherit;font-weight:700;padding:12px;border:0;border-radius:10px;background:#1F5FE0;color:#fff;cursor:pointer">Kirish</button>${err ? `<div style="color:#C62828;font-size:14px">${err}</div>` : ''}</form>`;
 const line = o => ['name', 'phone', 'city', 'email', 'company', 'plan', 'region', 'text', 'note', 'login'].filter(k => o[k]).map(k => `${k}: ${String(o[k]).slice(0, 200)}`).join('\n');
 
 export default {
@@ -125,10 +126,25 @@ export default {
       return a === 'ok' ? H(`✅ Tasdiqlandi<br><small>${esc(o.name)} — Premium ochildi</small>`, true) : H(`❌ Rad etildi<br><small>${esc(o.name)}</small>`, false);
     }
 
+    /* ===== Admin panel faqat alohida manzilda: panel.uychizma.workers.dev (kod bilan kirish, cookie) ===== */
+    const PANEL = url.hostname.startsWith('panel.');
+    const ck = PANEL ? (req.headers.get('Cookie') || '').match(/(?:^|;\s*)uca=([^;]+)/) : null; const okC = !!(ck && env.ADMIN_KEY && ck[1] === await sign({ BOT_TOKEN: env.ADMIN_KEY }, 'panel'));
+    if (PANEL && (url.pathname === '/' || url.pathname === '/login')) {
+      if (url.pathname === '/login' && req.method === 'POST') {
+        const ip = req.headers.get('CF-Connecting-IP') || ''; if (!(await ipLimit(env, 'rladm:' + ip, 8, 3600))) return H('Juda ko\'p urinish. 1 soatdan keyin qayta urinib ko\'ring.', false);
+        const f = await req.formData(); const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('uychizma-admin:' + String(f.get('code') || '').trim())))].map(x => x.toString(16).padStart(2, '0')).join('');
+        if (h !== '182217fabbb6ecdaa667c8b6625cfa7be651fe3f76de042c6f7396d4fcf2bbdf') return new Response(loginPage("Kod noto'g'ri."), { status: 401, headers: { 'content-type': 'text/html; charset=utf-8' } });
+        return new Response(null, { status: 303, headers: { 'Location': '/admin', 'Set-Cookie': `uca=${await sign({ BOT_TOKEN: env.ADMIN_KEY }, 'panel')}; Path=/; Max-Age=2592000; HttpOnly; Secure; SameSite=Strict` } });
+      }
+      if (okC) return Response.redirect(url.origin + '/admin', 303);
+      return new Response(loginPage(''), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+    }
+    if (PANEL && url.pathname === '/logout') return new Response(null, { status: 303, headers: { 'Location': '/', 'Set-Cookie': 'uca=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict' } });
+    if (!PANEL && (url.pathname === '/admin' || url.pathname === '/admin/act')) return Response.redirect('https://panel.uychizma.workers.dev/', 302);
     /* Admin sahifasi: /admin?k=ADMIN_KEY — cheklar ro'yxati, ✅/❌ */
     if (url.pathname === '/admin' || url.pathname === '/admin/act') {
-      if (!env.ADMIN_KEY || url.searchParams.get('k') !== env.ADMIN_KEY) return H('⛔ Ruxsat yo\'q', false);
-      const k = encodeURIComponent(env.ADMIN_KEY);
+      if (!env.ADMIN_KEY || !(okC || url.searchParams.get('k') === env.ADMIN_KEY)) return PANEL ? Response.redirect(url.origin + '/', 303) : H('⛔ Ruxsat yo\'q', false);
+      const k = okC ? '' : encodeURIComponent(env.ADMIN_KEY); /* cookie bilan kirilganda kalit havolalarda ko'rinmaydi */
       const tab = url.searchParams.get('t') || 'chek';
       if (url.pathname === '/admin/act' && req.method === 'POST' && url.searchParams.get('t')) {
         const f = await req.formData(); const id = String(f.get('id') || ''), a = String(f.get('a') || '');
@@ -136,7 +152,7 @@ export default {
         if (/^d:(ustalar|leads|orders|reviews):/.test(id)) { const o = JSON.parse(await env.PAYKV.get(id) || 'null'); if (o) { if (a === 'del') await env.PAYKV.delete(id); else { if (a === 'hide') o.hidden = !o.hidden; else o.status = a === 'ok' ? 'ok' : a === 'no' ? 'no' : a === 'done' ? 'done' : o.status; await env.PAYKV.put(id, JSON.stringify(o)); } } }
         return Response.redirect(url.origin + '/admin?k=' + k + '&t=' + encodeURIComponent(tab), 303);
       }
-      const NAV = `<nav>${[['chek', '🧾 Cheklar'], ...Object.entries(COLS).filter(([c]) => c !== 'refs')].map(([c, t]) => `<a href="/admin?k=${k}&t=${c}" ${c === tab ? 'class="on"' : ''}>${t}</a>`).join('')}</nav>`;
+      const NAV = `<nav><a href="/logout">🚪 Chiqish</a>${[['chek', '🧾 Cheklar'], ...Object.entries(COLS).filter(([c]) => c !== 'refs')].map(([c, t]) => `<a href="/admin?k=${k}&t=${c}" ${c === tab ? 'class="on"' : ''}>${t}</a>`).join('')}</nav>`;
       const STYLE = `<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><style>body{font:15px system-ui;margin:0;background:#F3F6FB;color:#0E1626}h1{font-size:20px;margin:0;padding:14px 16px;background:#061A55;color:#fff}nav{display:flex;gap:6px;overflow:auto;padding:10px 12px;background:#0A2672}nav a{flex:none;color:#fff;text-decoration:none;padding:7px 12px;border-radius:99px;background:rgba(255,255,255,.12);font-weight:600;font-size:14px}nav a.on{background:#fff;color:#0A2672}.w{padding:12px;display:grid;gap:12px;max-width:820px;margin:0 auto}.c{background:#fff;border:1px solid #D6DEEA;border-radius:14px;padding:10px;display:flex;gap:12px}.c img{width:120px;height:160px;object-fit:cover;border-radius:10px;background:#eee}.i{display:grid;gap:4px;flex:1;word-break:break-word}form{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}button{flex:1;border:0;border-radius:10px;padding:10px;font:inherit;font-weight:700;cursor:pointer;background:#E6EDF8}.ok{background:#1F7A4D;color:#fff}.no{background:#FDECEC;color:#C62828}small{color:#566275}</style>`;
       if (tab !== 'chek' && COLS[tab]) {
         const rows = await listCol(env, tab, 300); const fmtT = t => t ? new Date(t + 5 * 3600e3).toISOString().slice(0, 16).replace('T', ' ') : '';
