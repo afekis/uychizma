@@ -7,7 +7,7 @@
 <title>Bo'sh joy dizayni — xona va hovli dizayni AI bilan | UyChizma</title>
 <link rel="canonical" href="https://uychzma.uz/bosh-joy.html">
 <meta property="og:title" content="Bo'sh joy dizayni — xona va hovli dizayni AI bilan | UyChizma"><meta property="og:url" content="https://uychzma.uz/bosh-joy.html"><meta property="og:image" content="https://uychzma.uz/img/namuna-1.webp"><meta property="og:type" content="website">
-<meta name="description" content="Bo'sh xona yoki hovlining rasmini oling — AI uni nimalar bilan to'ldirish kerakligini aytadi va tayyor dizayn rasmini chizib beradi.">
+<meta name="description" content="Bo'sh xona yoki hovlining rasmini oling. AI uni nimalar bilan to'ldirish kerakligini aytadi va tayyor dizayn rasmini chizib beradi.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Golos+Text:wght@400;500;600;700&display=swap">
 <style>
@@ -115,7 +115,7 @@ h2{font-family:var(--fd);font-size:18px;margin:0 0 10px}
   <section id="res">
     <div class="card">
       <div class="ba" id="ba"><img id="imgB" alt="Oldin"><img id="imgA" class="aft" alt="Keyin"><div class="bar"></div><div class="knob">⇆</div><span class="tg l">OLDIN</span><span class="tg r">KEYIN</span></div>
-      <p class="hint">Chiziqni suring — oldin va keyin</p>
+      <p class="hint">Chiziqni surib, oldin va keyinni solishtiring</p>
       <div class="row"><button type="button" class="btn sec" id="again">🔄 Boshqa variant</button><button type="button" class="btn sec" id="dl">⬇️ Saqlash</button></div>
     </div>
     <div class="card" id="plan">
@@ -197,7 +197,7 @@ function show(){ $('load').classList.remove('on'); $('res').classList.add('on');
   $('imgB').src=S.img; $('imgA').src=S.out; $('ba').style.setProperty('--x','50%');
   const p=S.plan; $('pDesc').textContent=p.joy||'';
   const it=(p.tavsiyalar||[]).slice(0,10); $('plan').hidden=!it.length&&!p.joy;
-  $('pItems').innerHTML=it.map((x,i)=>`<div class="it"><span class="n">${i+1}</span><div><b>${esc(x.nom)}</b><p>${esc(x.joy)}${x.nega?' — '+esc(x.nega):''}</p>${x.narx?`<div class="pr">${esc(x.narx)}</div>`:''}</div></div>`).join('');
+  $('pItems').innerHTML=it.map((x,i)=>`<div class="it"><span class="n">${i+1}</span><div><b>${esc(x.nom)}</b><p>${esc(x.joy)}${x.nega?'. '+esc(x.nega):''}</p>${x.narx?`<div class="pr">${esc(x.narx)}</div>`:''}</div></div>`).join('');
   const lo=it.reduce((s,x)=>s+(+x.min||0),0), hi=it.reduce((s,x)=>s+(+x.max||0),0);
   $('pTotal').hidden=!(lo&&hi); if(lo&&hi) $('pSum').textContent=money(lo)+' – '+money(hi);
   const pal=(p.ranglar||[]).filter(c=>/^#[0-9a-f]{6}$/i.test(c)); $('palCard').hidden=!pal.length; $('pPal').innerHTML=pal.map(c=>`<span style="background:${c}" title="${c}"></span>`).join('');
