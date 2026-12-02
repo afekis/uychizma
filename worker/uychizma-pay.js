@@ -92,6 +92,9 @@ export default {
     }
     if (url.pathname === '/db/reviews') { const rs = (await listCol(env, 'reviews', 80)).filter(r => !r.hidden).map(r => ({ name: String(r.name || 'Mehmon').slice(0, 40), rating: Math.max(1, Math.min(5, +r.rating || 5)), text: String(r.text || '').slice(0, 600), at: r.at })); return J(req, { ok: true, items: rs }); }
     if (url.pathname === '/db/ustalar') { const rs = (await listCol(env, 'ustalar', 500)).filter(r => r.status === 'ok').map(r => ({ id: r._id, name: r.name, work: r.work, region: r.region, city: r.city, phone: r.phone, tg: r.tg, exp: r.exp, team: r.team, about: r.about, top: r.top || 0, at: r.at })); return J(req, { ok: true, items: rs }); }
+    /* Boshqa saytlardagi ustalar (OLX) ro'yxati: KV 'ustalar_ext' kalitida, ixcham massiv [nom, ishlar, viloyat, shahar, olx yo'li] */
+    if (url.pathname === '/db/ext/put' && req.method === 'POST') { const t = url.searchParams.get('t') || ''; if (!env.EXT_TOKEN || t !== env.EXT_TOKEN) return J(req, { ok: false }, 403); const txt = await req.text(); let a; try { a = JSON.parse(txt); } catch (e) { return J(req, { ok: false, error: 'json' }, 400); } if (!Array.isArray(a) || a.length < 50 || txt.length > 3000000) return J(req, { ok: false, error: 'size' }, 400); await env.PAYKV.put('ustalar_ext', JSON.stringify({ at: Date.now(), items: a })); return J(req, { ok: true, n: a.length }); }
+    if (url.pathname === '/db/ext') { const v = await env.PAYKV.get('ustalar_ext'); return new Response(v || '{"at":0,"items":[]}', { headers: { ...cors(req), 'content-type': 'application/json', 'cache-control': 'public, max-age=1800' } }); }
     if (url.pathname === '/db/refcount') { const ref = String(url.searchParams.get('ref') || '').slice(0, 40); if (!ref) return J(req, { ok: false }); const ls = await env.PAYKV.list({ prefix: 'rf:' + ref + ':', limit: 500 }); return J(req, { ok: true, n: ls.keys.length }); }
 
     if (url.pathname === '/pay/chek' && req.method === 'POST') {
