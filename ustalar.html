@@ -108,11 +108,10 @@ main{margin-top:16px!important}
 </head>
 <body>
 <header><div class="wrap">
-  <div class="top"><a href="./" style="color:#D32F2F;font-weight:700">← UyChizma</a><span class="badge">YANGI</span></div>
+  <div class="top"><a href="./" style="color:#D32F2F;font-weight:700">← UyChizma</a></div>
   <nav class="svtabs" aria-label="Xizmatlar"><a href="bosh-joy.html">🛋 Bo'sh joy</a><a href="restoran.html">🍽 Kafe / Restoran</a><a href="ustalar.html" aria-current="page">👷 Ustalar</a><a href="biznes.html">🏢 Biznes</a></nav>
   <h1>Ustalar va brigadalar</h1>
-  <p class="lead">O'zbekiston bo'ylab qurilish va remont ustalari bir joyda. Ish turi va shaharni tanlang, mos ustalar chiqadi.</p>
-</div></header>
+  </div></header>
 
 <main class="wrap">
   <div class="tabs" role="tablist">
@@ -124,7 +123,6 @@ main{margin-top:16px!important}
   <section id="pC">
     <div class="card">
       <h2>Usta qidirish</h2>
-      <p class="sub">UyChizma'da ro'yxatdan o'tgan ustalar va OLX.uz, Ustabor.uz saytlaridagi e'lonlar.</p>
       <div class="search"><span aria-hidden="true">🔎</span><input id="fQ" type="search" placeholder="Masalan: kafel, elektrik, Chilonzor" aria-label="Qidirish"></div>
       <label>Qanday ish kerak?</label>
       <div class="chips" id="fWork"></div>
@@ -139,7 +137,6 @@ main{margin-top:16px!important}
 
     <div class="card">
       <h2>Boshqa saytlarda qidirish</h2>
-      <p class="sub" id="oSub">Tanlagan ish turi va hududingiz bo'yicha tayyor havolalar. Bossangiz, sayt shu filtr bilan ochiladi.</p>
       <div class="links" id="oLinks"></div>
     </div>
 
@@ -176,7 +173,6 @@ main{margin-top:16px!important}
     </div>
     <div class="card" id="uForm">
       <h2>Usta sifatida qo'shilish</h2>
-      <p class="sub">Bepul. Ma'lumotlaringiz usta qidirayotgan mijozlarga ko'rinadi.</p>
       <div class="row2">
         <div><label for="uName">Ism yoki brigada nomi</label><input id="uName"></div>
         <div><label for="uPhone">Telefon <small>(mijozlarga ko'rinadi)</small></label><input id="uPhone" type="tel" inputmode="tel" placeholder="+998 90 123 45 67"></div>
@@ -197,8 +193,7 @@ main{margin-top:16px!important}
       <input id="uTg" placeholder="@username">
       <button type="button" class="btn" id="uSend">👷 Ro'yxatga qo'shilish</button>
       <p class="msg" id="uMsg" role="status"></p>
-      <p class="note">Qoidaga zid yoki yolg'on e'lonlar o'chiriladi.</p>
-    </div>
+      </div>
     <div class="card done" id="uDone" hidden>
       <div class="big">👷</div><h2>Siz ro'yxatdasiz!</h2>
       <p class="sub">Mijozlar endi sizni "Usta qidirish" bo'limida ko'radi. Savol bo'lsa: <a href="https://t.me/amirhonsh">@amirhonsh</a></p>
@@ -266,8 +261,8 @@ function card(u){ const tags=(Array.isArray(u.work)?u.work:[]).map(k=>`<span>${e
     <div class="acts"><a href="${esc(u.url)}" target="_blank" rel="noopener nofollow">${u.src==='Ustabor.uz'?'Profilni ochish':'E\'lonni ochish'} ↗</a></div></div></div>`; }
 function render(){ const list=filtered(), own=list.filter(u=>u.own).length;
   $('fCount').textContent=list.length?`${list.length} ta usta topildi`:'Usta topilmadi';
-  $('fSrc').textContent=list.length?`UyChizma: ${own} · boshqa saytlar: ${list.length-own}`:'';
-  $('fList').innerHTML=list.length?list.slice(0,shown).map(card).join(''):'<p class="empty">Bu filtr bo\'yicha usta topilmadi. Pastdagi "Boshqa saytlarda qidirish" havolalarini oching yoki so\'rov qoldiring.</p>';
+  $('fSrc').textContent='';
+  $('fList').innerHTML=list.length?list.slice(0,shown).map(card).join(''):'<p class="empty">Usta topilmadi. Boshqa filtrni tanlang.</p>';
   $('fMore').hidden=list.length<=shown; renderLinks(); }
 function renderLinks(){ const w=curW(), r=$('fReg').value, rs=OLXREG[r]||'';
   const olx='https://www.olx.uz/uslugi/stroitelstvo-otdelka-remont/'+(w?OLXSUB[w]+'/':'')+(rs?rs+'/':'')+(w&&OLXQ[w]?'q-'+encodeURIComponent(OLXQ[w])+'/':'');
