@@ -236,9 +236,17 @@ const wq=qs.get('w'); if(wq&&WORK[wq]) [...$('fWork').children].forEach(x=>x.set
 if(qs.get('r')&&REG.includes(qs.get('r'))) $('fReg').value=qs.get('r');
 
 /* ma'lumotlar */
-const EXT=(window.USTA_EXT||[]).map((x,i)=>({id:'x'+i,own:false,name:x.n,work:x.w,region:x.r,city:x.c,src:x.s,url:x.u,about:x.d||''}));
+let EXT=(window.USTA_EXT||[]).map((x,i)=>({id:'x'+i,own:false,name:x.n,work:x.w,region:x.r,city:x.c,src:x.s,url:x.u,about:x.d||''}));
 let OWN=[], picked=new Set(), shown=20;
 const normW=w=>[...new Set((w||[]).flatMap(k=>WORK[k]&&!OLDW[k]?[k]:(OLDW[k]||[k])))];
+/* Yangilangan OLX ro'yxati serverdan (KV): [nom, ishlar, viloyat raqami, shahar, olx yo'li] */
+async function loadExt(){
+  try{ const j=await (await fetch('https://uychizma-pay.uychizma.workers.dev/db/ext')).json(); const it=j.items||[]; if(!it.length) return;
+    const seen=new Set(EXT.map(u=>u.url)); const add=[];
+    it.forEach((x,i)=>{ const url='https://www.olx.uz/d/obyavlenie/'+x[4]; if(seen.has(url)) return; seen.add(url);
+      add.push({id:'k'+i,own:false,name:x[0],work:String(x[1]).split(',').filter(Boolean),region:REG[x[2]]||'',city:x[3]||'',src:'OLX.uz',url,about:''}); });
+    EXT=EXT.concat(add);
+  }catch(e){ console.warn(e); } }
 async function loadOwn(){
   try{ const j=await (await fetch('https://uychizma-pay.uychizma.workers.dev/db/ustalar',{cache:'no-store'})).json();
     OWN=(j.items||[]).map(u=>{ return {id:u.id,own:true,name:u.name,work:normW(u.work),region:u.region,city:u.city||'',phone:u.phone||'',tg:u.tg||'',exp:u.exp||'',team:u.team||'',about:u.about||'',top:u.top||0,at:u.at||0}; })
@@ -282,7 +290,7 @@ let qt; $('fQ').oninput=()=>{ clearTimeout(qt); qt=setTimeout(rerender,200); };
 $('fMore').onclick=()=>{ shown+=20; render(); };
 $('fList').addEventListener('click',e=>{ const b=e.target.closest('.pick'); if(!b) return; const id=b.dataset.id; picked.has(id)?picked.delete(id):picked.add(id); b.setAttribute('aria-pressed',String(picked.has(id))); b.textContent=picked.has(id)?'✓ Tanlandi':'So\'rovga qo\'shish'; $('cPicked').hidden=!picked.size; $('cPickedN').textContent=picked.size; });
 $('uWork').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true')); });
-fillCities(); render(); loadOwn().then(()=>{ fillCities(); render(); });
+fillCities(); render(); Promise.all([loadOwn(),loadExt()]).then(()=>{ fillCities(); render(); });
 
 /* yuborish */
 const okPhone=p=>String(p).replace(/\D/g,'').length>=9;
