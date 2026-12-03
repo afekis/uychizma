@@ -1,7 +1,7 @@
 /* UyChizma — chek (to'lov skrinshoti) qabul qilish xizmati.
    Sayt chekni shu yerga yuboradi → admin Telegramda rasmni oladi → "✅ Tasdiqlash" / "❌ Rad etish" havolasini bosadi.
    Kerakli sozlamalar: PAYKV (KV), BOT_TOKEN (secret), ADMIN_CHAT_ID (oddiy o'zgaruvchi). */
-const ORIGINS = [/^https?:\/\/(www\.)?uychzma\.uz$/, /^https:\/\/afekis\.github\.io$/, /^https?:\/\/localhost(:\d+)?$/];
+const ORIGINS = [/^https?:\/\/(www\.)?uychzma\.uz$/, /^https:\/\/afekis\.github\.io$/, /^https?:\/\/localhost(:\d+)?$/, /^capacitor:\/\/localhost$/];
 const cors = req => { const o = req.headers.get('Origin') || ''; return { 'Access-Control-Allow-Origin': ORIGINS.some(r => r.test(o)) ? o : 'https://uychzma.uz', 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Vary': 'Origin' }; };
 const J = (req, o, st) => new Response(JSON.stringify(o), { status: st || 200, headers: { ...cors(req), 'content-type': 'application/json' } });
 const H = (t, ok) => new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font:20px system-ui;display:grid;place-items:center;height:90vh;text-align:center;background:${ok ? '#E9F7EF' : '#FDECEC'}"><div>${t}</div>`, { headers: { 'content-type': 'text/html; charset=utf-8' } });
@@ -66,6 +66,15 @@ export default {
         const a = JSON.parse(await env.PAYKV.get('acc:' + login) || 'null'); if (!a) return J(req, { ok: false, error: 'nouser' }, 404);
         if (await pwHash(String(b.pass || ''), a.salt) !== a.hash) return J(req, { ok: false, error: 'badpass' }, 401);
         return J(req, { ok: true, user: pubUser(a) });
+      }
+      /* Akkauntni butunlay o'chirish (App Store talabi): login + parol bilan */
+      if (url.pathname === '/acc/delete') {
+        if (!(await ipLimit(env, 'rldel:' + ip, 10, 3600))) return J(req, { ok: false, error: 'too_many' }, 429);
+        const a = JSON.parse(await env.PAYKV.get('acc:' + login) || 'null'); if (!a) return J(req, { ok: false, error: 'nouser' }, 404);
+        if (await pwHash(String(b.pass || ''), a.salt) !== a.hash) return J(req, { ok: false, error: 'badpass' }, 401);
+        await env.PAYKV.delete('acc:' + login);
+        await env.PAYKV.put('d:deletes:' + tsKey(), JSON.stringify({ id: a.id, at: Date.now() }));
+        return J(req, { ok: true });
       }
       if (url.pathname === '/acc/reset') {
         if (!(await ipLimit(env, 'rlrst:' + ip, 5, 3600))) return J(req, { ok: false, error: 'too_many' }, 429);

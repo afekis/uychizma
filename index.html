@@ -114,6 +114,7 @@ main.wrap{padding-bottom:6px!important}[data-screen=home] .hero{padding-bottom:0
 @media (pointer:coarse),(max-width:820px){ *,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important} }
 </style><script>try{if(/[?&]app=1/.test(location.search))sessionStorage.setItem('uc_app','1');if(sessionStorage.getItem('uc_app')||matchMedia('(display-mode: standalone)').matches||navigator.standalone)document.documentElement.classList.add('inapp');}catch(e){}</script>
 <style>html.inapp #seoInfo,html.inapp #installBtn{display:none!important}html.inapp body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}html.inapp input,html.inapp textarea,html.inapp [contenteditable]{-webkit-user-select:text;user-select:text}</style>
+<script>/* iPhone/Android ilova ichida: "ilovani yuklab oling" oynalari kerak emas */try{if(window.Capacitor||/UyChizmaApp/.test(navigator.userAgent))document.documentElement.classList.add('capapp');}catch(e){}</script><style>html.capapp #appDl,html.capapp #installBtn,html.capapp #iosDl,html.capapp #appSplash{display:none!important}</style>
 <script>try{var t=localStorage.getItem('uychizma:theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0A1120"><link rel="apple-touch-icon" href="/img/apple-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="UyChizma">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/img/icon-192.png">
@@ -775,6 +776,7 @@ main.wrap{min-height:calc(100vh - var(--hdrH,104px) - 84px)} /* "Fikrlarni o'qis
   <button type="button" class="btn ghost" data-go="projects" id="accProj">📁 Mening loyihalarim</button>
   <button type="button" class="btn ghost" id="accFirm" hidden>🏢 Firma kabineti</button>
   <button type="button" class="btn danger" id="accOut">🚪 Akkauntdan chiqish</button>
+  <button type="button" class="btn ghost" id="accDel" style="margin-top:8px;color:#D32F2F">🗑 Akkauntni o'chirish</button>
 </div></div>
 <header class="top">
   <div class="wrap">
@@ -881,7 +883,8 @@ main.wrap{min-height:calc(100vh - var(--hdrH,104px) - 84px)} /* "Fikrlarni o'qis
   <section data-screen="aloqa" hidden>
     <div class="ctbar" id="ctBar" hidden><div class="wrap ctin">
   <h3 class="ctttl">Savolingiz bormi? Telegramda yozing</h3>
-  <div class="ctbtns"><a class="ct-phone" href="#"><b class="cf-num"></b></a><a class="ct-tg" href="#" target="_blank" rel="noopener" hidden>Telegram</a><a class="ct-bot" href="https://t.me/uychzma_bot?start=sayt" target="_blank" rel="noopener">🤖 Bot: @uychzma_bot</a></div></div></div>
+  <div class="ctbtns"><a class="ct-phone" href="#"><b class="cf-num"></b></a><a class="ct-tg" href="#" target="_blank" rel="noopener" hidden>Telegram</a><a class="ct-bot" href="https://t.me/uychzma_bot?start=sayt" target="_blank" rel="noopener">🤖 Bot: @uychzma_bot</a></div>
+    <p style="text-align:center;margin:12px 0 0;font-size:13px"><a href="privacy.html" style="color:var(--muted)">Maxfiylik siyosati</a></p></div></div>
   </section>
 
   <!-- REGISTER -->
@@ -3467,8 +3470,18 @@ function renderUser(){ const n=$('#userName'); if(n) n.textContent=S.user&&S.use
 function accOpen(){ if(!S.user){ accTab(false); show('register'); return; } const u=S.user; $('#accAv').textContent=((u.name||'U').trim()[0]||'U').toUpperCase(); $('#accH').textContent=u.name||'';
   $('#accInfo').innerHTML=[u.phone,u.email,u.city].filter(Boolean).map(esc).join('<br>')+(u.uid?'':'<br><span style="color:#B26A00">Parolsiz akkaunt, faqat shu qurilmada ishlaydi.</span>'); $('#accBox').hidden=false; }
 function accClose(){ boxClose('#accBox'); }
+/* Akkauntni butunlay o'chirish: serverdagi akkaunt + shu qurilmadagi ma'lumotlar */
+async function accDelete(){ if(!S.user) return;
+  if(!confirm("Akkauntingiz va loyihalaringiz butunlay o'chiriladi. Davom etasizmi?")) return;
+  let ok=true;
+  if(S.user.via==='server'){ const id=prompt("Ro'yxatdan o'tgandagi telefon raqam yoki Gmail:",S.user.email||S.user.phone||''); if(id===null) return; const pass=prompt('Parolingiz:'); if(pass===null) return;
+    const r=await accApi('delete',{login:id,pass}); if(!r.ok){ ok=false; toast(r.error==='badpass'?"Parol noto'g'ri":r.error==='nouser'?'Bunday akkaunt topilmadi':"O'chirib bo'lmadi, internetni tekshiring"); } }
+  if(!ok) return;
+  try{ const acc=LS.get('localAcc',{})||{}; Object.keys(acc).forEach(k=>{ if(acc[k]&&acc[k].id===S.user.uid) delete acc[k]; }); LS.set('localAcc',acc); }catch(_){}
+  ['projects','houses','draft','regSent','refSent','refBy','refN','fpMail'].forEach(k=>{ try{ localStorage.removeItem('uychizma:'+k); }catch(_){} });
+  await accLogout(); toast("Akkaunt o'chirildi"); }
 async function accLogout(){ try{ if(window.firebase&&firebase.auth) await firebase.auth().signOut(); }catch(_){} S.user=null; S.gEmail=''; LS.set('user',null); LS.set('regSent',''); accClose(); renderUser(); try{ window.payBadge&&window.payBadge(); }catch(_){} show('home'); toast('Akkauntdan chiqdingiz'); }
-$('#userChip').onclick=accOpen; $('#accX').onclick=accClose; $('#accOut').onclick=accLogout; $('#accBox').addEventListener('click',e=>{ if(e.target.id==='accBox'||e.target.closest('#accProj')) accClose(); });
+$('#userChip').onclick=accOpen; $('#accX').onclick=accClose; $('#accOut').onclick=accLogout; $('#accDel').onclick=accDelete; $('#accBox').addEventListener('click',e=>{ if(e.target.id==='accBox'||e.target.closest('#accProj')) accClose(); });
 
 
 /* ===== Bulut (Firebase): Google bilan kirish + loyihalarni serverda saqlash =====
