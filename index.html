@@ -981,6 +981,8 @@ main.wrap{min-height:calc(100vh - var(--hdrH,104px) - 84px)} /* "Fikrlarni o'qis
                     <div class="field"><span class="flabel">2. Necha qavat?</span><div class="seg" id="qFloors"><button type="button" data-v="1">1 qavat</button><button type="button" data-v="2">2 qavat</button></div></div>
           <div class="field"><span class="flabel">3. Nechta yotoqxona?</span><div class="seg" id="qBeds"><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button><button type="button" data-v="6">6</button></div></div>
           <div class="field"><span class="flabel">Yana qanday xonalar kerak? <small class="note" style="font-weight:400">(avto — sayt o'zi tanlaydi)</small></span><div class="qcnt" id="qCnt"></div></div>
+          <div class="field"><span class="flabel">Derazalar soni</span><div class="seg optseg" data-key="winCount"><button type="button" data-v="kam">Kamroq</button><button type="button" data-v="orta">O'rtacha</button><button type="button" data-v="kop">Ko'proq</button></div></div>
+          <div class="field"><span class="flabel">Yana nimalar bo'lsin?</span><div class="checks" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:8px"><label class="check"><input type="checkbox" data-key="garage"><span><b>Garaj</b><small>Uyga yopishgan</small></span></label><label class="check"><input type="checkbox" data-key="ayvon"><span><b>Ayvon</b><small>Ustunli, tomi bor</small></span></label><label class="check"><input type="checkbox" data-key="podval"><span><b>Podval (yerto'la)</b><small>Uy ostida</small></span></label><label class="check"><input type="checkbox" data-key="sauna"><span><b>Sauna</b><small>Bug' hammomi</small></span></label></div></div>
           <div class="field"><span class="flabel">4. Qaysi uslub yoqadi?</span><div class="seg" id="qStyle"><button type="button" data-v="zamonaviy">Zamonaviy</button><button type="button" data-v="klassik">Klassik</button><button type="button" data-v="milliy">Milliy</button></div></div>
           <div class="field"><span class="flabel">5. Uy ichida xonalar qanday joylashsin?</span><div class="seg optseg" data-key="plan"><button type="button" data-v="auto">Har xil (avto)</button><button type="button" data-v="klassik">Klassik: old qator + yo'lak</button><button type="button" data-v="markaz">Markaziy hol</button><button type="button" data-v="orqa">Zal bog' tomonda</button></div></div>
           <div class="field"><span class="flabel">6. Uy shakli (maket), ixtiyoriy</span><div class="makets" id="qMaketGrid"></div></div>
@@ -1390,6 +1392,8 @@ function genCompact(A,mw,opt){
       i.a*=j; i._j=((used[i.t]||[]).length*0.11+RJ()*0.06)%0.42; (used[i.t]=used[i.t]||[]).push(i.a); })));
     const dj=0.93+RJ()*0.14; dF*=dj; dB*=(2-dj)*0.5+0.5; D=dF+C+dB; }
   if(A.tight) applyCounts(A,floorsSpec,K,dF,dB);
+  /* Tez rejim: uy o'lchami qat'iy, shuning uchun garaj uy ichida, old qatorda (ko'cha tomonda) */
+  if(A.tight&&A.garage&&!opt.noGarage) floorsSpec[0].front[(opt.mirror?'unshift':'push')]({n:'Garaj',t:'garage',m:3.8,entry:{nx:0,ny:-1}});
   applyEdits(A,floorsSpec,dF,dB);
   if(plan==='orqa'){ floorsSpec.forEach(f=>{ const st=f.back.filter(i=>i.t==='stair'), circ=f.front.filter(i=>i.t==='circ'), o2=f.back.filter(i=>i.t!=='stair'), h=Math.ceil(o2.length/2);
       const nf=o2.slice(0,h).concat(circ,o2.slice(h)), nb=st.concat(f.front.filter(i=>i.t!=='circ')); f.front=nf; f.back=nb; ensureFlex(f.front); ensureFlex(f.back); });
@@ -1429,8 +1433,11 @@ function genCompact(A,mw,opt){
     floors[0].open.push({type:'ayvon',x:0,y:-2.4,w:W,h:2.4,roofed:true,cols:colsAlong(0,W,-2.1)});
     if(floors.length>1) floors[1].open.push({type:'balcony',x:0,y:-2.4,w:W,h:2.4});
   }
+  if(A.tight&&A.garage){ const g=floors[0].rooms.find(r=>r.t==='garage'&&Math.abs(r.y)<1e-6); if(g) floors[0].open.forEach(b=>{ if(b.y>=0||b.type==='columns') return; const gx0=g.x-0.05, gx1=g.x+g.w+0.05; if(b.x+b.w<=gx0||b.x>=gx1) return;
+      if(gx0-b.x>=b.x+b.w-gx1){ b.w=gx0-b.x; } else { const e=b.x+b.w; b.x=gx1; b.w=e-gx1; }
+      if(b.cols) b.cols=b.cols.filter(([cx])=>cx>b.x&&cx<b.x+b.w).length?colsAlong(b.x,b.w,b.cols[0][1]):[]; }); }
   let Wtot=W, car=null;
-  if(A.garage && !opt.noGarage){
+  if(A.garage && !opt.noGarage && !A.tight){
     if(W+4.0<=maxW){ floors[0].blocks.push({x:W,y:0,w:4.0,h:6.5,roof:true,low:true}); floors[0].rooms.push(room('Garaj','garage',W,0,4.0,6.5,{entry:{nx:0,ny:-1}})); Wtot=W+4.0; car={x:W+2.0,y:3.2,rot:0}; }
     else notes.push("Garaj uchun yon tomonda joy yetmadi, uni hovlida alohida qurish mumkin.");
   }
@@ -1506,6 +1513,7 @@ function markazFloors(A,spec,big,mw,opt,D0){
 }
 /* Tez rejim: odam o'zi aytgan xonalar soni (hojatxona, vanna, oshxona...). Yo'q bo'lsa avto. */
 const CNT={
+  esh:{n:'',lb:'Tashqi eshik (kirish)',re:/^$/,min:1,max:3,door:1},
   hoj:{n:'Hojatxona',lb:'Hojatxona (tualet)',t:'wet',m:2.0,re:/^Hojatxona/,min:1,max:5},
   van:{n:'Vanna',lb:'Vanna / hammom',t:'wet',m:2.4,re:/^(Vanna|Shaxsiy hammom|Hammom)/,min:0,max:4},
   osh:{n:'Oshxona',lb:'Oshxona',t:'kitchen',a:14,re:/^Oshxona/,min:1,max:2,g:1},
@@ -1516,7 +1524,7 @@ const CNT={
   gar:{n:'Garderob',lb:'Garderob',t:'util',m:2.2,re:/^Garderob/,min:0,max:4}
 };
 function applyCounts(A,spec,K,dF,dB){ const C=A.cnt; if(!C) return;
-  Object.keys(CNT).forEach(key=>{ const want=C[key]; if(want==null||isNaN(want)) return; const T=CNT[key];
+  Object.keys(CNT).forEach(key=>{ const want=C[key]; if(want==null||isNaN(want)) return; const T=CNT[key]; if(T.door) return;
     const all=[]; spec.forEach((f,k)=>['front','back'].forEach(row=>f[row].forEach(i=>{ if(T.re.test(i.n)) all.push({k,row,i}); })));
     let have=all.length;
     /* ortiqchasini olib tashlash: avval yuqori qavat, oxiridan */
@@ -1819,6 +1827,11 @@ function computeOpenings(f,style,A){ A=A||DEF;
       for(let i=0;i<n;i++) f.openings.push({si,c:o0+len*(i+0.5)/n,w:sp.w,h:sp.h,sill:sp.sill,kind:'win',room:r});
     });
   });
+  /* Tez rejim: odam aytgan tashqi eshiklar soni (asosiy kirishdan tashqari: hovliga, oshxonadan) */
+  const want=A.tight&&A.cnt&&A.cnt.esh; if(want>1){ const main=f.openings.filter(o=>o.kind==='door'||o.kind==='gdoor'); if(main.length){ let have=f.openings.filter(o=>o.kind==='door').length; const mainSi=new Set(main.map(o=>o.si));
+    const pr=o=>({kitchen:0,circ:1,zal:2,util:3}[o.room.t]??9)+(mainSi.has(o.si)?5:0)-(f.segs[o.si].ny>0?0.5:0);
+    const cands=f.openings.filter(o=>o.kind==='win'&&o.room&&['kitchen','circ','zal','util'].includes(o.room.t)).sort((a,b)=>pr(a)-pr(b)); const usedR=new Set(main.map(o=>o.room));
+    for(const o of cands){ if(have>=want) break; if(usedR.has(o.room)) continue; usedR.add(o.room); o.kind='door'; o.w=Math.max(0.9,Math.min(1.0,o.w)); o.h=2.3; o.sill=0; o.back=true; have++; } } }
 }
 function sharedEdge(r,q){
   const e=1e-3;
@@ -2146,6 +2159,7 @@ function planSVG(v,k,opt){
   if(!opt.furn) mainRooms(f).forEach(r=>{
     const small=r.w<2.3||r.h<2.0; const ra=roomA(r,f); const fs=small?0.3:0.42, fa=small?0.27:0.34;
     let nm=r.n; if(small && nm.length>10) nm=nm.split(/[ ,]/)[0];
+    { const room=(r.w<1.8&&r.h>r.w*1.6?r.h:r.w)-0.3; if(nm.length*fs*0.55>room) nm=nm.split(/[ ,(\-]/)[0]; }
     const cx=r.x+r.w/2, cy=Y(r.y+r.h/2);
     const vertical = r.w<1.8 && r.h>r.w*1.6;
     if(r.t==='stair'){ o.push(`<text x="${cx}" y="${Y(r.y+0.6)}" font-size="0.3" text-anchor="middle" fill="#2B2B2B">Zina</text>`); return; }
@@ -3298,7 +3312,7 @@ function decProject(s){ const p=s.split('-'); if(p[0]!=='q'||p.length<18) return
   { const r=p[17]||''; A.roofShape={a:'auto',t:'tekis',i:'ikki',r:'tort',s:'mansard'}[r[1]]||'auto'; A.roofMat={m:'metall',k:'keramik',y:'yumshoq',p:'profnastil'}[r[2]]||'auto'; A.roofCol={a:'auto',g:'grafit',j:'jigar',q:'qizil',y:'yashil',k:'kok'}[r[3]]||'auto';
     const ex=r.split('.'); A.seed=parseInt(ex[1]||'0',36)||0; if(r[3]==='x'&&/^[0-9a-fA-F]{6}$/.test(ex[2]||'')) A.roofCol='#'+ex[2].toLowerCase(); const lc=ex[3]||''; A.layout={a:'auto',c:'ixcham',e:'erker',l:'L',u:'U',m:'orqaL',n:'orqaU',d:'darvoza',o:'ochiq',k:'custom'}[lc[0]]||'auto'; A.styleFixed=lc[1]==='1'; A.wallFixed=lc[2]==='1'; A.massing=MK_IDS()[Math.max(0,MK_ALPH.indexOf(lc[3]||'0'))]||'auto'; A.plan=['auto','klassik','markaz','orqa'][+(lc[9]||0)]||'auto'; A.sub=SUB_K[parseInt(lc[4]||'0',36)]||''; A.gatePat=GATE_PAT_K[parseInt(lc[5]||'0',36)]||'oddiy'; A.gateCol=GATE_COL_K[parseInt(lc[6]||'0',36)]||'qora'; A.fence=['gisht','panjara','yaxlit','yoq'][+(lc[7]||0)]||'gisht'; if(lc[8]) A.region=Object.keys(REGK)[parseInt(lc[8],36)]||undefined; if(A.sub&&SUBS[A.sub]) A.style=SUBS[A.sub].b; decOpen(A,ex[4]); decFurn(A,ex[5]); }
   { const hi=p.findIndex((x,i)=>i>=18&&/^H\d+x\d+$/.test(x)); if(hi>=0){ const m=p[hi].match(/^H(\d+)x(\d+)$/); A.houseW=Math.min(40,Math.max(6,+m[1]/10)); A.houseL=Math.min(40,Math.max(6,+m[2]/10)); p.splice(hi,1); } }
-  { const ci=p.findIndex((x,i)=>i>=18&&/^C[0-9a]{8}$/.test(x)); if(ci>=0){ const c={}; Object.keys(CNT).forEach((k,j)=>{ const ch=p[ci][j+1]; if(ch!=='a') c[k]=Math.max(CNT[k].min,Math.min(CNT[k].max,+ch)); }); A.cnt=c; p.splice(ci,1); } }
+  { const ci=p.findIndex((x,i)=>i>=18&&/^C[0-9a]{9}$/.test(x)); if(ci>=0){ const c={}; Object.keys(CNT).forEach((k,j)=>{ const ch=p[ci][j+1]; if(ch!=='a') c[k]=Math.max(CNT[k].min,Math.min(CNT[k].max,+ch)); }); A.cnt=c; p.splice(ci,1); } }
   { const ki=p.findIndex((x,i)=>i>=18&&x[0]==='K'); if(ki>=0){ try{ A.custom=cpClean(JSON.parse(ub64(p[ki].slice(1)))); }catch(e){} p.splice(ki,1); } if(A.layout==='custom'&&!A.custom) A.layout='auto'; }
   if(p[18]){ try{ const R=JSON.parse(ub64(p.slice(18).join('-'))); if(R&&typeof R==='object') A.rooms={adj:R.adj||{},base:R.base||{},del:Array.isArray(R.del)?R.del:[],add:Array.isArray(R.add)?R.add.filter(r=>r&&typeof r.n==='string'&&r.a>0).slice(0,12):[]}; }catch(e){} }
   if(A.tight&&A.layout!=='custom'){ if(!(A.plotW>=7&&A.plotW<=60&&A.plotL>=7&&A.plotL<=80)) return null; return {A,vi:Math.min(2,Math.max(0,+p[16]||0)),st:sty((p[17]||'')[0])}; }
@@ -4381,7 +4395,7 @@ function renderCnt(){ const box=$('#qCnt'); if(!box) return; const C=S.A.cnt||{}
   box.innerHTML=Object.keys(CNT).map(k=>{ const T=CNT[k], v=C[k], a=v==null; return `<div class="ci" data-k="${k}"><span>${T.lb}</span><div style="display:flex;align-items:center;gap:4px"><button type="button" data-d="-1" aria-label="${T.lb}: kamaytirish" ${a?'disabled':''}>−</button><b class="cv${a?' auto':''}" aria-live="polite">${a?'avto':v}</b><button type="button" data-d="1" aria-label="${T.lb}: ko'paytirish" ${!a&&v>=T.max?'disabled':''}>+</button></div></div>`; }).join(''); }
 document.addEventListener('click',e=>{ const b=e.target.closest('#qCnt button'); if(!b) return; const k=b.closest('.ci').dataset.k, T=CNT[k], A=S.A; A.cnt=Object.assign({},A.cnt);
   const cur=A.cnt[k], d=+b.dataset.d; let v;
-  if(cur==null) v=d>0?(k==='hoj'||k==='osh'||k==='zal'?2:1):T.min; else v=cur+d;
+  if(cur==null) v=d>0?(k==='hoj'||k==='osh'||k==='zal'||k==='esh'?2:1):T.min; else v=cur+d;
   /* minimumdan pastga bossa yana "avto"ga qaytadi */
   if(cur!=null&&cur<=T.min&&d<0) delete A.cnt[k]; else A.cnt[k]=Math.max(T.min,Math.min(T.max,v));
   try{ saveDraft(); }catch(_){} renderCnt(); });
@@ -4407,12 +4421,15 @@ function buildTight(A){
   /* uy aynan to'g'ri to'rtburchak bo'lishi uchun ixcham (L/U qanotsiz) shakl */
   const Av=Object.assign({},A,NOYARD,{layout:(!A.layout||A.layout==='auto')?'ixcham':A.layout,plotShape:'rect',plotW:Math.max(hw+8,18),plotL:Math.max(hl+SB+16,30)});
   const vs=buildVariants(Av);
+  /* qat'iy o'lchamda ba'zi rejalar (markaziy hol) xonalarni 1 m lik ensiz qilib qo'yadi: bunday variant o'rniga boshqa reja olinadi */
+  const narrow=v=>v.floors.some(f=>f.rooms.some(r=>!r.part&&r.t!=='circ'&&r.t!=='stair'&&Math.min(r.w,r.h)<1.15));
+  if(!A.plan||A.plan==='auto') for(let i=0;i<vs.length;i++){ if(!narrow(vs[i])) continue; for(const pl of ['klassik','orqa']){ const alt=buildVariants(Object.assign({},Av,{plan:pl,seed:(Av.seed|0)+31*(i+1)})); const ok=alt.find(v=>!narrow(v)); if(ok){ ok.key=vs[i].key; ok.label=vs[i].label||ok.label; vs[i]=ok; break; } } }
   /* zabor uydan har tomonga 1 m: yer = uy (ayvon bilan) + 2 m */
   const span=v=>{ let x0=1e9,x1=-1e9; v.floors.forEach(f=>f.blocks.concat(f.open).forEach(b=>{ x0=Math.min(x0,b.x); x1=Math.max(x1,b.x+b.w); })); return [x0,x1]; };
   const q=n=>Math.round(n*100)/100;
   const pw=q(hw+2), pl=q(hl+2);
   Object.assign(A,NOYARD,{plotShape:'rect',plotW:pw,plotL:pl});
-  vs.forEach(v=>{ const s=span(v); v.pos={x:q(1-s[0]),y:q(1-v.minY)}; v.notes=(v.notes||[]).filter(n=>!/\byer|chegara|chiqib ketishi|qo'shni|Siz so'ragan uy o'lchami/i.test(n)); if(A.cnt&&Object.keys(A.cnt).length&&v.floors.some(f=>f.rooms.some(r=>!r.part&&r.t!=='circ'&&r.t!=='stair'&&Math.min(r.w,r.h)<1.15))) v.notes.push("Shu o'lchamdagi uyga xonalar ko'p: ba'zi xonalar tor (1 m atrofida) chiqdi. Xonalar sonini kamaytiring yoki uyni kattaroq yozing."); v.yard=placeYard(v,A); v.total=v.cost+v.yard.cost+v.podCost; });
+  vs.forEach(v=>{ const s=span(v); v.pos={x:q(1-s[0]),y:q(1-v.minY)}; v.notes=(v.notes||[]).filter(n=>!/\byer|chegara|chiqib ketishi|qo'shni|Siz so'ragan uy o'lchami/i.test(n)); { const g=v.floors[0].rooms.find(r=>r.t==='garage'); if(g&&Math.max(g.w,g.h)<5.2) v.notes.push("Garaj chuqurligi "+fmt2(Math.max(g.w,g.h))+" m: kichik yengil mashina sig'adi. Kattaroq mashina uchun uy uzunligini oshiring."); } if(A.cnt&&Object.keys(A.cnt).length&&v.floors.some(f=>f.rooms.some(r=>!r.part&&r.t!=='circ'&&r.t!=='stair'&&Math.min(r.w,r.h)<1.15))) v.notes.push("Shu o'lchamdagi uyga xonalar ko'p: ba'zi xonalar tor (1 m atrofida) chiqdi. Xonalar sonini kamaytiring yoki uyni kattaroq yozing."); v.yard=placeYard(v,A); v.total=v.cost+v.yard.cost+v.podCost; });
   return vs; }
 function generate(keep){ S.introSeen={};
   S.variants=(S.A.tight&&S.A.layout!=='custom')?buildTight(S.A):buildVariants(S.A); S.active=Math.min(keep||0,S.variants.length-1); S.edit=cloneEdits(S.A.rooms);
