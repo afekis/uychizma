@@ -1829,7 +1829,17 @@ function snapCm(v){ const q=n=>Math.round(n*100)/100;
   const rect=r=>{ if(!r||typeof r!=='object'||typeof r.x!=='number'||typeof r.y!=='number'||typeof r.w!=='number'||typeof r.h!=='number') return; const x0=q(r.x), y0=q(r.y), x1=q(r.x+r.w), y1=q(r.y+r.h); r.x=x0; r.y=y0; r.w=q(x1-x0); r.h=q(y1-y0); if(typeof r.area==='number') r.area=q(r.w*r.h); };
   if(typeof v.W==='number') v.W=q(v.W); if(typeof v.D==='number') v.D=q(v.D);
   (v.floors||[]).forEach(f=>{ Object.keys(f).forEach(k=>{ const a=f[k]; if(Array.isArray(a)) a.forEach(rect); }); }); }
+/* Egasining so'rovi: tez rejimda uy (ayvoni bilan) aynan yozilgan eni x uzunligida bo'ladi.
+   Reja shu o'lchamga cho'ziladi/qisqaradi; uslub, maket yoki variant almashsa ham o'lcham o'zgarmaydi. */
+function exactFit(v,W,L){ let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+  (v.floors||[]).forEach(f=>(f.blocks||[]).concat(f.open||[]).forEach(b=>{ x0=Math.min(x0,b.x); x1=Math.max(x1,b.x+b.w); y0=Math.min(y0,b.y); y1=Math.max(y1,b.y+b.h); }));
+  if(!(x1>x0&&y1>y0)) return; const sx=W/(x1-x0), sy=L/(y1-y0); if(Math.abs(sx-1)<1e-6&&Math.abs(sy-1)<1e-6) return;
+  const sc=r=>{ if(!r||typeof r!=='object'||typeof r.x!=='number'||typeof r.y!=='number'||typeof r.w!=='number'||typeof r.h!=='number') return;
+    r.x=x0+(r.x-x0)*sx; r.y=y0+(r.y-y0)*sy; r.w*=sx; r.h*=sy; if(typeof r.lw==='number') r.lw*=sx; if(typeof r.lh==='number') r.lh*=sy; };
+  (v.floors||[]).forEach(f=>{ Object.keys(f).forEach(k=>{ const a=f[k]; if(Array.isArray(a)) a.forEach(sc); }); });
+  if(typeof v.W==='number') v.W=x0+(v.W-x0)*sx; if(typeof v.D==='number') v.D=y0+(v.D-y0)*sy; }
 function finalize(v,A){
+  if(A.tight&&A.layout!=='custom'&&+A.houseW>=6&&+A.houseL>=6) exactFit(v,+A.houseW,+A.houseL);
   snapCm(v);
   v.lux=luxOf(A); v.roof=roofOf(v.style||A.style,v.forceRoof?Object.assign({},A,{roofShape:'auto',roofMat:'auto',roofCol:'auto'}):A,v.rv);
   const AW=(v.sub&&SUBS[v.sub]&&(!A.winSize||A.winSize==='auto'))?Object.assign({},A,{winSize:SUBS[v.sub].win}):A;
@@ -2152,7 +2162,7 @@ function siteSVG(v,A){
   v.floors[0].blocks.forEach(b=>o.push(`<rect x="${b.x+hx}" y="${Y(b.y+hy+b.h)}" width="${b.w}" height="${b.h}" fill="#C9CED4" stroke="#3B4047" stroke-width="0.12"></rect>`));
   if(v.floors[1]) v.floors[1].blocks.forEach(b=>o.push(`<rect x="${b.x+hx}" y="${Y(b.y+hy+b.h)}" width="${b.w}" height="${b.h}" fill="none" stroke="#3B4047" stroke-width="0.06" stroke-dasharray="0.4 0.25"></rect>`));
   const cx=v.W/2+hx, cy=Y((v.minY+v.D)/2+hy);
-  o.push(`<text x="${cx}" y="${cy}" font-size="0.7" text-anchor="middle" font-weight="600" fill="#1A2330">UY · ${v.floors.length} qavat</text><text x="${cx}" y="${cy+0.85}" font-size="0.5" text-anchor="middle" fill="#3B4047" font-family="JetBrains Mono, monospace">${fmt1(v.W)} × ${fmt1(v.D)} m</text>`);
+  o.push(`<text x="${cx}" y="${cy}" font-size="0.7" text-anchor="middle" font-weight="600" fill="#1A2330">UY · ${v.floors.length} qavat</text><text x="${cx}" y="${cy+0.85}" font-size="0.5" text-anchor="middle" fill="#3B4047" font-family="JetBrains Mono, monospace">${A.tight&&+A.houseW>=6?fmt1(A.houseW)+' × '+fmt1(A.houseL):fmt1(v.W)+' × '+fmt1(v.D)} m</text>`);
   const lab=(i,t)=>`<text x="${i.x+i.w/2}" y="${Y(i.y+i.h/2)+0.18}" font-size="0.45" text-anchor="middle" fill="#1A2330">${t}</text>`;
   Y0.items.forEach(i=>{
     const r=`x="${i.x}" y="${Y(i.y+i.h)}" width="${i.w}" height="${i.h}"`;
@@ -4354,11 +4364,15 @@ $('#wizSkip').onclick=()=>{ S.A.tight=false; if(!S.A.seed) S.A.seed=1+Math.floor
    (har tomondan 0,5 m) bo'ladi va zabor shu chegaradan tortiladi. Uyning o'zi o'zgarmaydi. */
 function buildTight(A){
   const hw=+A.houseW||0, hl=+A.houseL||0, NOYARD={pool:false,gazebo:false,supa:false,trees:0,playground:false,fountain:false,tandir:false,gulzor:false};
-  const Av=Object.assign({},A,NOYARD,{plotShape:'rect',plotW:Math.max(hw+8,18),plotL:Math.max(hl+SB+16,30)});
+  /* uy aynan to'g'ri to'rtburchak bo'lishi uchun ixcham (L/U qanotsiz) shakl */
+  const Av=Object.assign({},A,NOYARD,{layout:(!A.layout||A.layout==='auto')?'ixcham':A.layout,plotShape:'rect',plotW:Math.max(hw+8,18),plotL:Math.max(hl+SB+16,30)});
   const vs=buildVariants(Av);
-  const pw=Math.round((Math.max(hw,...vs.map(v=>v.W))+1)*10)/10, pl=Math.round((Math.max(hl,...vs.map(v=>v.maxY-v.minY))+1)*10)/10;
+  /* zabor uydan har tomonga 1 m: yer = uy (ayvon bilan) + 2 m */
+  const span=v=>{ let x0=1e9,x1=-1e9; v.floors.forEach(f=>f.blocks.concat(f.open).forEach(b=>{ x0=Math.min(x0,b.x); x1=Math.max(x1,b.x+b.w); })); return [x0,x1]; };
+  const q=n=>Math.round(n*100)/100;
+  const pw=q(hw+2), pl=q(hl+2);
   Object.assign(A,NOYARD,{plotShape:'rect',plotW:pw,plotL:pl});
-  vs.forEach(v=>{ v.pos={x:Math.round((pw-v.W)/2*100)/100,y:0.5-v.minY}; v.notes=(v.notes||[]).filter(n=>!/\byer|chegara|chiqib ketishi|qo'shni/i.test(n)); v.yard=placeYard(v,A); v.total=v.cost+v.yard.cost+v.podCost; });
+  vs.forEach(v=>{ const s=span(v); v.pos={x:q(1-s[0]),y:q(1-v.minY)}; v.notes=(v.notes||[]).filter(n=>!/\byer|chegara|chiqib ketishi|qo'shni|Siz so'ragan uy o'lchami/i.test(n)); v.yard=placeYard(v,A); v.total=v.cost+v.yard.cost+v.podCost; });
   return vs; }
 function generate(keep){ S.introSeen={};
   S.variants=(S.A.tight&&S.A.layout!=='custom')?buildTight(S.A):buildVariants(S.A); S.active=Math.min(keep||0,S.variants.length-1); S.edit=cloneEdits(S.A.rooms);
