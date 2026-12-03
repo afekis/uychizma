@@ -3459,6 +3459,8 @@ function show(name){
 }
 function go(t){ if(t==='start'){ if(!S.user) return show('register'); const w=()=>{ S.step=0; renderStep(); show('wizard'); }; if(window.payStart&&!payStart(w)) return; return w(); } show(t); }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-go]'); if(b){ go(b.dataset.go); } });
+/* Xizmatlar sahifalaridagi menyudan kelganda (?go=projects / ?go=aloqa) shu bo'lim ochiladi */
+addEventListener('load',()=>{ try{ const g=new URLSearchParams(location.search).get('go'); if(g==='projects'||g==='aloqa'){ go(g); history.replaceState(null,'',location.pathname+location.hash); } }catch(_){} });
 $('#logoBtn').onclick=()=>show('home');
 function renderUser(){ const n=$('#userName'); if(n) n.textContent=S.user&&S.user.name?S.user.name:'Kirish'; const c=$('#userChip'); if(c) c.title=S.user?'Akkaunt: '+(S.user.name||''):'Kirish / ro\'yxatdan o\'tish'; }
 /* Akkaunt oynasi: ma'lumot + qizil "chiqish" tugmasi */
