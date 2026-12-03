@@ -61,15 +61,15 @@ h2{font-family:var(--fd);font-size:18px;margin:0 0 10px}
 .foot{text-align:center;color:var(--muted);font-size:13px;margin-top:20px}.foot a{color:var(--accent)}
 .svtabs{display:flex;gap:6px;margin:14px 0 4px;overflow-x:auto;scrollbar-width:none}.svtabs::-webkit-scrollbar{display:none}.svtabs a{flex:none;padding:9px 14px;border-radius:99px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;text-decoration:none;font-weight:700;font-size:14px;white-space:nowrap}.svtabs a[aria-current]{background:#fff;color:#123;border-color:#fff}</style>
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/img/icon-192.png">
+<script>try{var t=localStorage.getItem('uychizma:theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 <style id="v2">
 /* UyChizma v2 dizayni (bosh sahifa bilan bir xil): kalka qog'oz, siyoh, firuza, g'isht */
 :root{--paper:#F2F4EF;--card:#FFFFFF;--ink:#1B2A3A;--muted:#5B6673;--line:#D3D9D2;--accent:#0F7C86;--soft:#E3EFEE;--ok:#1F7A4D;--brick:#B0632A;--grid2:rgba(27,42,58,.06);--grid1:rgba(27,42,58,.025)}
-@media (prefers-color-scheme:dark){:root{--paper:#0E2233;--card:#132B40;--ink:#E7EEF3;--muted:#9FB3C4;--line:#24435C;--accent:#3FB8C0;--soft:#173650;--ok:#5CC48E;--brick:#E09A5F;--grid2:rgba(231,238,243,.07);--grid1:rgba(231,238,243,.03)}}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--paper:#0E2233;--card:#132B40;--ink:#E7EEF3;--muted:#9FB3C4;--line:#24435C;--accent:#3FB8C0;--soft:#173650;--ok:#5CC48E;--brick:#E09A5F;--grid2:rgba(231,238,243,.07);--grid1:rgba(231,238,243,.03)}}
 body{background:linear-gradient(var(--grid2) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,var(--grid2) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(var(--grid1) 1px,transparent 1px) 0 0/8px 8px,linear-gradient(90deg,var(--grid1) 1px,transparent 1px) 0 0/8px 8px,var(--paper)!important;color:var(--ink);font-variant-numeric:tabular-nums}
 header{background:var(--paper)!important;color:var(--ink)!important;padding:14px 0 18px!important;border-bottom:2px solid var(--accent)}
 header h1{color:var(--ink);letter-spacing:-.01em}
 header .lead{color:var(--muted)!important}
-header .top a{color:#D32F2F!important}
 header .badge{background:var(--soft)!important;color:var(--accent)!important;border-radius:6px!important}
 header .top span[style]{border-color:var(--line)!important;border-radius:8px!important}
 header .top span[style] button{color:var(--ink)!important}
@@ -93,11 +93,29 @@ main{margin-top:16px!important}
 .tabs{border-radius:8px!important;box-shadow:none!important}.tabs button{border-radius:6px!important}
 .cta{background:var(--accent)!important;color:#fff!important;border-radius:8px!important}
 .plan,.plan.hot{border-radius:8px!important;box-shadow:none!important}
+
+/* Tanlangan rang (bosh sahifadagi 🌙 tugmasi bilan bir xil, localStorage 'uychizma:theme') */
+:root[data-theme=light]{--paper:#F2F4EF;--card:#FFFFFF;--ink:#1B2A3A;--muted:#5B6673;--line:#D3D9D2;--accent:#0F7C86;--soft:#E3EFEE;--ok:#1F7A4D;--brick:#B0632A;--grid2:rgba(27,42,58,.06);--grid1:rgba(27,42,58,.025)}
+:root[data-theme=dark]{--paper:#0E2233;--card:#132B40;--ink:#E7EEF3;--muted:#9FB3C4;--line:#24435C;--accent:#3FB8C0;--soft:#173650;--ok:#5CC48E;--brick:#E09A5F;--grid2:rgba(231,238,243,.07);--grid1:rgba(231,238,243,.03)}
+@media (prefers-color-scheme:dark){:root[data-theme=light]{--paper:#F2F4EF;--card:#FFFFFF;--ink:#1B2A3A;--muted:#5B6673;--line:#D3D9D2;--accent:#0F7C86;--soft:#E3EFEE;--ok:#1F7A4D;--brick:#B0632A;--grid2:rgba(27,42,58,.06);--grid1:rgba(27,42,58,.025)}}
+/* Yuqori panel: bosh sahifadagidek logo, 🌙 va UZ/RU */
+header .top{display:flex;align-items:center;gap:8px}
+.slogo{display:inline-flex;align-items:center;gap:8px;color:var(--ink)!important;font-family:var(--fb);font-weight:800;font-size:16px;text-decoration:none;margin-right:auto}
+.hthem{flex:none;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);width:36px;height:32px;font-size:15px;line-height:1;cursor:pointer;display:inline-grid;place-items:center}
+.hlang{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.hlang button{border:0;background:none;color:var(--muted);padding:6px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+html:not([lang=ru]) .hlang [data-lang=uz],html[lang=ru] .hlang [data-lang=ru]{background:var(--soft);color:var(--accent)}
+
+/* Bosh sahifadagi asosiy menyu (Bosh, Loyihalar, Aloqa, Xizmatlar) */
+.snav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:10px -4px 0}
+.snav a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;border-radius:6px;color:var(--muted);text-decoration:none;font-size:12px;font-weight:600}
+.snav a svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.snav a[aria-current]{color:var(--accent);background:var(--soft);box-shadow:inset 0 -3px 0 var(--accent);border-radius:6px 6px 0 0}
 </style>
 </head>
 <body>
 <header><div class="wrap">
-  <div class="top"><a href="./" style="color:#D32F2F;font-weight:700">← UyChizma</a><span style="display:inline-flex;border:1px solid rgba(255,255,255,.35);border-radius:99px;overflow:hidden;font-size:12px"><button type="button" data-lang="uz" style="border:0;background:none;color:#fff;padding:4px 9px;font:inherit;font-weight:700;cursor:pointer">UZ</button><button type="button" data-lang="ru" style="border:0;background:rgba(255,255,255,.18);color:#fff;padding:4px 9px;font:inherit;font-weight:700;cursor:pointer">RU</button></span></div>
+  <div class="top"><a class="slogo" href="./" aria-label="UyChizma bosh sahifa"><svg width="28" height="28" viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="7" fill="var(--accent)"></rect><path d="M7 21V13l8-6 8 6v8h-5v-5h-6v5z" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"></path></svg>UyChizma</a><button type="button" id="themeBtn" class="hthem" aria-label="Rangni almashtirish (oq / qora)" title="Oq / qora rang">🌙</button><span class="hlang" role="group" aria-label="Til / Язык"><button type="button" data-lang="uz">UZ</button><button type="button" data-lang="ru">RU</button></span></div><nav class="snav" aria-label="Asosiy menyu"><a href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11h5v-6h4v6h5V9"/></svg>Bosh</a><a href="./?go=projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/></svg>Loyihalar</a><a href="./?go=aloqa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4 3 11l7 2 2 7z"/><path d="m10 13 4-4"/></svg>Aloqa</a><a href="bosh-joy.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3"/><path d="M3 13a2 2 0 0 1 4 0v1h10v-1a2 2 0 0 1 4 0v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M6 18v2M18 18v2"/></svg>Xizmatlar</a></nav>
   <nav class="svtabs" aria-label="Xizmatlar"><a href="bosh-joy.html">🛋 Bo'sh joy</a><a href="restoran.html" aria-current="page">🍽 Kafe / Restoran</a><a href="ustalar.html">👷 Ustalar</a><a href="biznes.html">🏢 Biznes</a></nav>
   <h1>Kafe va restoran dizayni</h1>
   </div></header>
@@ -267,5 +285,9 @@ $('again').onclick=()=>run(true);
 $('newPh').onclick=()=>{ $('res').classList.remove('on'); $('form').style.display=''; scrollTo({top:0,behavior:'smooth'}); };
 $('dl').onclick=async()=>{ try{ const b=await (await fetch(S.out)).blob(); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='uychizma-kafe.jpg'; document.body.appendChild(a); a.click(); a.remove(); }catch(_){ window.open(S.out,'_blank'); } };
 </script>
+<script>(function(){ var b=document.getElementById('themeBtn'); if(!b) return; var R=document.documentElement;
+ function cur(){ var t=R.getAttribute('data-theme'); if(t) return t; return (window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'; }
+ function ic(){ b.textContent=cur()==='dark'?'☀️':'🌙'; }
+ b.addEventListener('click',function(){ var n=cur()==='dark'?'light':'dark'; R.setAttribute('data-theme',n); try{ localStorage.setItem('uychizma:theme',n); }catch(e){} ic(); }); ic(); })();</script>
 </body>
 </html>
