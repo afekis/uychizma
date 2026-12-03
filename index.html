@@ -971,10 +971,9 @@ main.wrap{min-height:calc(100vh - var(--hdrH,104px) - 84px)} /* "Fikrlarni o'qis
         </div>
         <div class="quick" id="quick">
           <h2 style="font-size:22px">Uyingiz haqida bir necha savol</h2><p style="margin:-4px 0 6px"><a href="#vguide" id="qVid" style="font-weight:600">📹 Qanday ishlaydi? Video qo'llanmani ko'rish</a></p>
-          <div class="row2"><div class="field"><label for="qW">1. Yer eni (ko'cha tomoni), m</label><input id="qW" type="number" inputmode="decimal" min="9" max="60" step="0.5" value="18"></div><div class="field"><label for="qL">Yer uzunligi, m</label><input id="qL" type="number" inputmode="decimal" min="15" max="80" step="0.5" value="30"></div></div>
-          <div class="row2"><div class="field"><label for="qHW">Uyning o'zi (hovlisiz) eni, m</label><input id="qHW" class="hsz" data-k="houseW" type="number" inputmode="decimal" min="6" max="40" step="0.1" placeholder="ixtiyoriy, masalan 12"></div><div class="field"><label for="qHL">Uyning o'zi chuqurligi, m</label><input id="qHL" class="hsz" data-k="houseL" type="number" inputmode="decimal" min="6" max="40" step="0.1" placeholder="ixtiyoriy, masalan 10"></div></div>
-          <p class="note" style="margin:-6px 0 4px;font-size:13px">Yer: butun hovli bilan. Uy: faqat yashaydigan bino. Bilmasangiz bo'sh qoldiring, sayt o'zi tanlaydi.</p>
-          <div class="field"><span class="flabel">2. Necha qavat?</span><div class="seg" id="qFloors"><button type="button" data-v="1">1 qavat</button><button type="button" data-v="2">2 qavat</button></div></div>
+          <div class="row2" hidden><div class="field"><label for="qW">1. Yer eni (ko'cha tomoni), m</label><input id="qW" type="number" inputmode="decimal" min="9" max="60" step="0.5" value="18"></div><div class="field"><label for="qL">Yer uzunligi, m</label><input id="qL" type="number" inputmode="decimal" min="15" max="80" step="0.5" value="30"></div></div>
+          <div class="row2"><div class="field"><label for="qHW">1. Uy eni, m</label><input id="qHW" class="hsz" data-k="houseW" type="number" inputmode="decimal" min="6" max="40" step="0.1" placeholder="masalan 12"></div><div class="field"><label for="qHL">Uy uzunligi, m</label><input id="qHL" class="hsz" data-k="houseL" type="number" inputmode="decimal" min="6" max="40" step="0.1" placeholder="masalan 10"></div></div>
+                    <div class="field"><span class="flabel">2. Necha qavat?</span><div class="seg" id="qFloors"><button type="button" data-v="1">1 qavat</button><button type="button" data-v="2">2 qavat</button></div></div>
           <div class="field"><span class="flabel">3. Nechta yotoqxona?</span><div class="seg" id="qBeds"><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button><button type="button" data-v="6">6</button></div></div>
           <div class="field"><span class="flabel">4. Qaysi uslub yoqadi?</span><div class="seg" id="qStyle"><button type="button" data-v="zamonaviy">Zamonaviy</button><button type="button" data-v="klassik">Klassik</button><button type="button" data-v="milliy">Milliy</button></div></div>
           <div class="field"><span class="flabel">5. Uy ichida xonalar qanday joylashsin?</span><div class="seg optseg" data-key="plan"><button type="button" data-v="auto">Har xil (avto)</button><button type="button" data-v="klassik">Klassik: old qator + yo'lak</button><button type="button" data-v="markaz">Markaziy hol</button><button type="button" data-v="orqa">Zal bog' tomonda</button></div></div>
@@ -3229,7 +3228,7 @@ function buildHouse(v,A){
 
 /* ================== Usta (builder) package ================== */
 const ART_URL='https://claude.ai/artifact/B8zyx7ev9s3vKLu8QknXbn';
-const FLAG_KEYS=['bigZal','darvoza','garage','ayvon','sauna','pool','gulzor','gazebo','tandir','playground','fountain','supa','podval'];
+const FLAG_KEYS=['bigZal','darvoza','garage','ayvon','sauna','pool','gulzor','gazebo','tandir','playground','fountain','supa','podval','tight'];
 function encProject(A,vi,st){ return ['q',{rect:'r',trap:'z',tri:'t'}[A.plotShape]||'r',A.plotW,A.plotL,A.plotBackW||0,A.floors,A.family,A.beds,A.targetArea||0,FLAG_KEYS.map(k=>A[k]?1:0).join(''),A.trees|0,({auto:'a',oddiy:'d',orta:'o',hashamatli:'h'})[A.lux||'auto']||'a',A.style[0],(/^#/.test(A.wall)?'x'+A.wall.slice(1):A.wall),Math.round(A.budget/1000),A.rateManual?A.rate:0,vi,(st||A.style)[0]+({auto:'a',tekis:'t',ikki:'i',tort:'r',mansard:'s'}[A.roofShape]||'a')+({metall:'m',keramik:'k',yumshoq:'y',profnastil:'p'}[A.roofMat]||'a')+({auto:'a',grafit:'g',jigar:'j',qizil:'q',yashil:'y',kok:'k'}[A.roofCol]||(/^#/.test(A.roofCol||'')?'x':'a'))+'.'+(A.seed|0).toString(36)+'.'+(/^#/.test(A.roofCol||'')?A.roofCol.slice(1):'')+'.'+({auto:'a',ixcham:'c',erker:'e',L:'l',U:'u',orqaL:'m',orqaU:'n',darvoza:'d',ochiq:'o',custom:'k'}[A.layout||'auto']||'a')+(A.styleFixed?1:0)+(A.wallFixed?1:0)+(MK_ALPH[Math.max(0,MK_IDS().indexOf(A.massing||'auto'))]||'0')+Math.max(0,SUB_K.indexOf(A.sub||'')).toString(36)+Math.max(0,GATE_PAT_K.indexOf(A.gatePat||'oddiy')).toString(36)+Math.max(0,GATE_COL_K.indexOf(A.gateCol||'qora')).toString(36)+Math.max(0,['gisht','panjara','yaxlit','yoq'].indexOf(A.fence||'gisht'))+Math.max(0,Object.keys(REGK).indexOf(regOf(A))).toString(36)+Math.max(0,['auto','klassik','markaz','orqa'].indexOf(A.plan||'auto'))+'.'+encOpen(A)].join('-')+(hasEdits(A)?'-'+b64u(JSON.stringify(A.rooms)):'')+(A.layout==='custom'&&A.custom?'-K'+b64u(JSON.stringify(cpClean(A.custom))):''); }
 const GATE_PAT={oddiy:"Oddiy panjara",yaxlit:"Yaxlit list",panjara:"Kovka (bezakli)",kvadrat:"Katakli",shamol:"Quyosh nurlari",arka:"Arkasimon",naqsh:"Milliy naqsh"};
 const GATE_PAT_K=Object.keys(GATE_PAT), GATE_COL={qora:'#1E2023',grafit:'#3E4349',jigar:'#5A3A26',oq:'#EEEDE8',yashil:'#2F4A3A',kok:'#2A3F5E',oltin:'#9C7A3C',qizil:'#7A2E24'}, GATE_COL_K=Object.keys(GATE_COL);
@@ -3261,6 +3260,7 @@ function decProject(s){ const p=s.split('-'); if(p[0]!=='q'||p.length<18) return
     const ex=r.split('.'); A.seed=parseInt(ex[1]||'0',36)||0; if(r[3]==='x'&&/^[0-9a-fA-F]{6}$/.test(ex[2]||'')) A.roofCol='#'+ex[2].toLowerCase(); const lc=ex[3]||''; A.layout={a:'auto',c:'ixcham',e:'erker',l:'L',u:'U',m:'orqaL',n:'orqaU',d:'darvoza',o:'ochiq',k:'custom'}[lc[0]]||'auto'; A.styleFixed=lc[1]==='1'; A.wallFixed=lc[2]==='1'; A.massing=MK_IDS()[Math.max(0,MK_ALPH.indexOf(lc[3]||'0'))]||'auto'; A.plan=['auto','klassik','markaz','orqa'][+(lc[9]||0)]||'auto'; A.sub=SUB_K[parseInt(lc[4]||'0',36)]||''; A.gatePat=GATE_PAT_K[parseInt(lc[5]||'0',36)]||'oddiy'; A.gateCol=GATE_COL_K[parseInt(lc[6]||'0',36)]||'qora'; A.fence=['gisht','panjara','yaxlit','yoq'][+(lc[7]||0)]||'gisht'; if(lc[8]) A.region=Object.keys(REGK)[parseInt(lc[8],36)]||undefined; if(A.sub&&SUBS[A.sub]) A.style=SUBS[A.sub].b; decOpen(A,ex[4]); decFurn(A,ex[5]); }
   { const ki=p.findIndex((x,i)=>i>=18&&x[0]==='K'); if(ki>=0){ try{ A.custom=cpClean(JSON.parse(ub64(p[ki].slice(1)))); }catch(e){} p.splice(ki,1); } if(A.layout==='custom'&&!A.custom) A.layout='auto'; }
   if(p[18]){ try{ const R=JSON.parse(ub64(p.slice(18).join('-'))); if(R&&typeof R==='object') A.rooms={adj:R.adj||{},base:R.base||{},del:Array.isArray(R.del)?R.del:[],add:Array.isArray(R.add)?R.add.filter(r=>r&&typeof r.n==='string'&&r.a>0).slice(0,12):[]}; }catch(e){} }
+  if(A.tight&&A.layout!=='custom'){ if(!(A.plotW>=7&&A.plotW<=60&&A.plotL>=7&&A.plotL<=80)) return null; return {A,vi:Math.min(2,Math.max(0,+p[16]||0)),st:sty((p[17]||'')[0])}; }
   if(!(A.layout==='custom'?(A.plotW>=6&&A.plotW<=80&&A.plotL>=10&&A.plotL<=120):(A.plotW>=9&&A.plotW<=60&&A.plotL>=15&&A.plotL<=80))) return null; return {A,vi:Math.min(2,Math.max(0,+p[16]||0)),st:sty((p[17]||'')[0])}; }
 /* ===== Firma brendi (Biznes): nomi, logotipi, telefoni, narxlari ===== */
 window.BRAND=null;
@@ -4245,7 +4245,7 @@ $('#budget').addEventListener('input',e=>{ S.A.budget=+e.target.value; $('#budge
 $('#rate').addEventListener('input',e=>{ S.A.rate=parseFloat(e.target.value)||0; S.A.rateManual=true; });
 $('#wizBack').onclick=()=>{ if(S.step>0){ S.step--; renderStep(); } };
 $('#wizNext').onclick=()=>{
-  const A=S.A;
+  const A=S.A; A.tight=false;
   if(S.step===0 && (!(A.plotW>=9&&A.plotW<=60) || !(A.plotL>=15&&A.plotL<=80))){ $('#wizErr').textContent="Yer eni 9–60 m, uzunligi 15–80 m oralig'ida bo'lsin."; return; }
   if(S.step===0 && A.plotShape==='trap' && !(A.plotBackW>=2&&A.plotBackW<=60)){ $('#wizErr').textContent="Orqa tomoni enini 2–60 m oralig'ida yozing."; return; }
   if(S.step===1 && A.targetArea && (A.targetArea<40||A.targetArea>1500)){ $('#wizErr').textContent="Uy maydoni 40–1500 m² oralig'ida bo'lsin yoki bo'sh qoldiring."; return; }
@@ -4344,16 +4344,24 @@ function houseSizeErr(A){ const hw=+A.houseW||0, hl=+A.houseL||0; if(!hw&&!hl) r
   if(hw>A.plotW-1.2) return `Uy eni (${fmt1(hw)} m) yer enidan (${fmt1(A.plotW)} m) katta, uy yerga sig'maydi. Uy enini ${fmt1(Math.max(6,A.plotW-1.2))} m gacha qiling.`;
   if(hl>A.plotL-4) return `Uy chuqurligi (${fmt1(hl)} m) yer uzunligiga (${fmt1(A.plotL)} m) sig'maydi: oldida kamida 4 m hovli kerak. ${fmt1(Math.max(6,A.plotL-4))} m gacha qiling.`;
   return ''; }
-function quickGo(){ const A=S.A; if(S.yerBusy){ toast("Chizma o'qilyapti. Bir necha soniya kuting, keyin «Uyimni ko'rsat» ni bosing."); return; } A.plotW=parseFloat(String($('#qW').value).replace(',','.')); A.plotL=parseFloat(String($('#qL').value).replace(',','.'));
-  if(!(A.plotW>=9&&A.plotW<=60)||!(A.plotL>=15&&A.plotL<=80)){ $('#qErr').textContent="Yer eni 9–60 m, uzunligi 15–80 m bo'lsin."; return; } { const he=houseSizeErr(A); if(he){ $('#qErr').textContent=he; $('#qHW').focus(); return; } } $('#qErr').textContent='';
-  if(!fitGuardQ()) return;
+function quickGo(){ const A=S.A; if(S.yerBusy){ toast("Chizma o'qilyapti. Bir necha soniya kuting, keyin «Uyimni ko'rsat» ni bosing."); return; } { const hw=+A.houseW||0, hl=+A.houseL||0; const he=(!hw||!hl)?"Uy enini va uzunligini yozing.":((hw<6||hw>40||hl<6||hl>40)?"Uy eni va uzunligi 6–40 m oralig'ida bo'lsin.":''); if(he){ $('#qErr').textContent=he; $('#qHW').focus(); return; } } $('#qErr').textContent=''; A.tight=true;
   A.plotShape=A.plotShape||'rect'; A.rateManual=false; if(!A.seed) A.seed=1+Math.floor(Math.random()*90000); try{ saveDraft(); }catch(e){} if(!payGate(()=>{ generate(); show('result'); })) return; generate(); show('result'); }
 $('#qGo').onclick=quickGo;
-$('#wizSkip').onclick=()=>{ if(!S.A.seed) S.A.seed=1+Math.floor(Math.random()*90000); try{ saveDraft(); }catch(e){} if(!payGate(()=>{ generate(); show('result'); })) return; generate(); show('result'); };
+$('#wizSkip').onclick=()=>{ S.A.tight=false; if(!S.A.seed) S.A.seed=1+Math.floor(Math.random()*90000); try{ saveDraft(); }catch(e){} if(!payGate(()=>{ generate(); show('result'); })) return; generate(); show('result'); };
 
 /* result */
+/* Egasining so'rovi: tez rejimda yer (hovli bilan) so'ralmaydi. Yer avtomatik uydan 1 m katta
+   (har tomondan 0,5 m) bo'ladi va zabor shu chegaradan tortiladi. Uyning o'zi o'zgarmaydi. */
+function buildTight(A){
+  const hw=+A.houseW||0, hl=+A.houseL||0, NOYARD={pool:false,gazebo:false,supa:false,trees:0,playground:false,fountain:false,tandir:false,gulzor:false};
+  const Av=Object.assign({},A,NOYARD,{plotShape:'rect',plotW:Math.max(hw+8,18),plotL:Math.max(hl+SB+16,30)});
+  const vs=buildVariants(Av);
+  const pw=Math.round((Math.max(hw,...vs.map(v=>v.W))+1)*10)/10, pl=Math.round((Math.max(hl,...vs.map(v=>v.maxY-v.minY))+1)*10)/10;
+  Object.assign(A,NOYARD,{plotShape:'rect',plotW:pw,plotL:pl});
+  vs.forEach(v=>{ v.pos={x:Math.round((pw-v.W)/2*100)/100,y:0.5-v.minY}; v.notes=(v.notes||[]).filter(n=>!/\byer|chegara|chiqib ketishi|qo'shni/i.test(n)); v.yard=placeYard(v,A); v.total=v.cost+v.yard.cost+v.podCost; });
+  return vs; }
 function generate(keep){ S.introSeen={};
-  S.variants=buildVariants(S.A); S.active=Math.min(keep||0,S.variants.length-1); S.edit=cloneEdits(S.A.rooms);
+  S.variants=(S.A.tight&&S.A.layout!=='custom')?buildTight(S.A):buildVariants(S.A); S.active=Math.min(keep||0,S.variants.length-1); S.edit=cloneEdits(S.A.rooms);
   const shp={rect:"to'rtburchak",trap:'trapetsiya',tri:'uchburchak'}[S.A.plotShape]||'';
   $('#resEyebrow').textContent=`${S.user?S.user.name+' · ':''}${fmt1(S.A.plotW)} × ${fmt1(S.A.plotL)} m ${shp} yer · ${LUX_NAME[luxOf(S.A)]} daraja${S.A.targetArea?` · ${S.A.targetArea} m² so'ralgan`:''}`;
   $('#resTitle').textContent='Sizning 3 ta variantingiz';
@@ -4558,7 +4566,9 @@ function renderPrompt(v,A){ const st=(v.sub&&SUBS[v.sub]&&SUBS[v.sub].ai)||({kla
 async function aiRender(v,A){ if(!(resV&&resV.ok)) throw {code:'no_3d'}; let shot=null; try{ shot=resV.shot({w:1280,h:960,kind:'ext',th:Math.PI*0.07,ph:1.45,rk:0.7}); }catch(e){ console.error(e); } if(!shot) throw {code:'no_shot'};
   shot=await new Promise(res=>{ const im=new Image(); im.onload=()=>{ const c=document.createElement('canvas'); c.width=1280; c.height=960; c.getContext('2d').drawImage(im,0,0,c.width,c.height); res(c.toDataURL('image/jpeg',0.88)); }; im.onerror=()=>res(shot); im.src=shot; });
   const ctl=('AbortController' in window)?new AbortController():null; const tm=setTimeout(()=>ctl&&ctl.abort(),120000); let r;
-  try{ r=await fetch(CF_AI,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'render',image:shot,prompt:renderPrompt(v,A)}),signal:ctl?ctl.signal:undefined}); } finally{ clearTimeout(tm); }
+  try{ r=await fetch(CF_AI,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'render',image:shot,prompt:renderPrompt(v,A)}),signal:ctl?ctl.signal:undefined}); }catch(_){ r=null; } finally{ clearTimeout(tm); }
+  /* to'langan AI ishlamasa, bepul Cloudflare AI */
+  if(!r||!r.ok){ try{ r=await fetch(CF_AIS[0],{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'render',q:'lite',image:shot,prompt:renderPrompt(v,A)})}); }catch(_){ throw {code:'render_net'}; } }
   if(!r.ok||!/json/.test(r.headers.get('Content-Type')||'')) throw {code:'render_http',status:r.status}; const j=await r.json(); if(!j||!/^data:image\//.test(j.image||'')) throw {code:'render_empty',err:j&&j.error}; return j.image; }
 const AIC={}, AILAST={}; let aiQ=Promise.resolve(), aiCur='';
 const AIK=[['ext','Tashqi ko\'rinish'],['cut','Kesim (dollhouse)'],['int','Mehmonxona interyeri']];
@@ -4658,8 +4668,10 @@ function renderRooms(){
 async function roomRender(v,A,it){ if(await getMcp()) throw {code:'mcp'}; if(!(resV&&resV.ok)) throw {code:'no_3d'}; let shot=null; try{ shot=resV.shot({kind:'int',k:it.k,r:it.r,w:1024,h:576}); }catch(e){} if(!shot||!/^data:image\//.test(shot)) throw {code:'no_shot'};
   if(!/^data:image\/jpeg/.test(shot)){ shot=await new Promise(res=>{ const im=new Image(); im.onload=()=>{ const c=document.createElement('canvas'); c.width=im.width; c.height=im.height; c.getContext('2d').drawImage(im,0,0); res(c.toDataURL('image/jpeg',0.88)); }; im.onerror=()=>res(shot); im.src=shot; }); }
   const PR="Turn this 3D render into a photorealistic interior photo. Keep EXACTLY the same room shape, proportions, camera angle, walls, window and door positions and furniture placement as in the reference image; only make materials, light and furniture look real. "+roomPrompt(v,A,it.k,it.r);
-  let last; for(const u of CF_AIS){ const ctl=('AbortController' in window)?new AbortController():null; const tm=setTimeout(()=>ctl&&ctl.abort(),90000);
-    try{ const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'render',q:'lite',image:shot,prompt:PR.slice(0,2900)}),signal:ctl?ctl.signal:undefined}); const j=await r.json().catch(()=>({})); if(r.ok&&j.image) return j.image; last={code:'rr_http',status:r.status,err:j.error}; }catch(e){ last=e; } finally{ clearTimeout(tm); } }
+  /* Avval egasi to'lagan AI (OpenRouter, eng aniq rasm), keyin bepul Cloudflare AI */
+  const ROUTES=[[CF_AI,''],...CF_AIS.map(u=>[u,'lite'])];
+  let last; for(const [u,q] of ROUTES){ const ctl=('AbortController' in window)?new AbortController():null; const tm=setTimeout(()=>ctl&&ctl.abort(),90000);
+    try{ const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'render',q,image:shot,prompt:PR.slice(0,2900)}),signal:ctl?ctl.signal:undefined}); const j=await r.json().catch(()=>({})); if(r.ok&&j.image) return j.image; last={code:'rr_http',status:r.status,err:j.error}; }catch(e){ last=e; } finally{ clearTimeout(tm); } }
   throw last||{code:'rr_fail'}; }
 async function roomAi(i){ const v=S.variants[S.active], A=S.A, list=roomList(v), it=list[i]; if(!it) return; const key=roomKey(v,it.k,it.r,i);
   const box=document.querySelector(`.rp-img[data-key="${CSS.escape(key)}"]`); const prev=box&&box.innerHTML; if(box) box.insertAdjacentHTML('beforeend','<div class="aig-over"><i></i>AI chizmoqda…</div>');
