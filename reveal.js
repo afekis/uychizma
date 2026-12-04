@@ -12,7 +12,8 @@
    'html.rv .rv-b.rv-in{opacity:1;transform:none}'+
    'html.rv .sc-card.rv-b,html.rv img.rv-b{clip-path:inset(0 0 100% 0);opacity:1;transform:none;transition:clip-path 1s cubic-bezier(.65,0,.35,1)}'+
    'html.rv .sc-card.rv-b img{transform:scale(1.14);transition:transform 1.4s cubic-bezier(.2,.75,.2,1)}'+
-   'html.rv .sc-card.rv-b.rv-in,html.rv img.rv-b.rv-in{clip-path:inset(0)}html.rv .sc-card.rv-b.rv-in img{transform:none}';
+   'html.rv .sc-card.rv-b.rv-in,html.rv img.rv-b.rv-in{clip-path:inset(0)}html.rv .sc-card.rv-b.rv-in img{transform:none}'+
+   '@keyframes rvDrop{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}html.rv .rv-h{animation:rvDrop .6s cubic-bezier(.2,.75,.2,1) both}';
   (document.head||root).appendChild(css);
 
   var WORDS='h1,h2,h3,h4,p,figcaption,.flabel,.eyebrow,.note,.hint,.sub,.lbl,.muted,li';
@@ -39,7 +40,9 @@
     document.querySelectorAll('[data-screen]').forEach(function(s){ mo.observe(s,{attributes:true,attributeFilter:['hidden','class','style']}); }); }
   /* boshqa sahifalar (ustalar, biznes...): keyin yuklangan ro'yxatlar ham animatsiya bilan chiqadi */
   function watchBody(){ var t=0; new MutationObserver(function(){ clearTimeout(t); t=setTimeout(function(){ arm(document); },60); }).observe(document.body,{childList:true,subtree:true}); }
-  function start(){ arm(document); if(document.querySelector('[data-screen]')) watchScreens(); else watchBody(); }
+  /* sarlavha qatori (logo, menyu, tugmalar) sahifa ochilganda yuqoridan birma-bir tushadi */
+  function header(){ var i=0; document.querySelectorAll('header a, header button').forEach(function(el){ if(el.parentElement.closest('header a, header button')) return; var r=el.getBoundingClientRect(); if(!r.width) return; el.style.animationDelay=(i++*70)+'ms'; el.classList.add('rv-h'); setTimeout(function(){ el.classList.remove('rv-h'); el.style.animationDelay=''; },1600+i*70); }); }
+  function start(){ header(); arm(document); if(document.querySelector('[data-screen]')) watchScreens(); else watchBody(); }
   function ready(){ var sp=document.getElementById('splash'); if(!sp||!sp.isConnected){ start(); return; } var t0=Date.now(); (function w(){ if(!sp.isConnected||Date.now()-t0>4600) start(); else setTimeout(w,120); })(); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',ready); else ready();
  }catch(e){ try{ document.documentElement.classList.remove('rv'); }catch(_){} } })();
