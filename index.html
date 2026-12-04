@@ -117,6 +117,15 @@ main.wrap{padding-bottom:6px!important}[data-screen=home] .hero{padding-bottom:0
 .qcnt .ci span{font-size:15px}.qcnt .ci .cv{min-width:40px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}.qcnt .ci .cv.auto{font-weight:500;opacity:.6;font-size:13px}
 .qcnt .ci button{width:34px;height:34px;border-radius:9px;border:1px solid var(--line,#ccc);background:transparent;font-size:19px;line-height:1;cursor:pointer;color:inherit}
 .qcnt .ci button:disabled{opacity:.35;cursor:default}
+/* Ko'rinishga kirganda paydo bo'lish: so'zlar birma-bir, bloklar pastdan (olim-polvon uslubida) */
+html.rv .rv-w{display:inline-block;opacity:0;transform:translateY(.55em);filter:blur(5px);transition:opacity .55s ease,transform .7s cubic-bezier(.2,.75,.2,1),filter .55s ease;will-change:transform}
+html.rv .rv-on .rv-w{opacity:1;transform:none;filter:none}
+html.rv .rv-b{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .9s cubic-bezier(.2,.75,.2,1)}
+html.rv .rv-b.rv-in{opacity:1;transform:none}
+html.rv .sc-card.rv-b{clip-path:inset(0 0 100% 0);opacity:1;transform:none;transition:clip-path 1s cubic-bezier(.65,0,.35,1)}
+html.rv .sc-card.rv-b img{transform:scale(1.14);transition:transform 1.4s cubic-bezier(.2,.75,.2,1)}
+html.rv .sc-card.rv-b.rv-in{clip-path:inset(0)} html.rv .sc-card.rv-b.rv-in img{transform:none}
+@media (prefers-reduced-motion:reduce){ html.rv .rv-w,html.rv .rv-b{opacity:1!important;transform:none!important;filter:none!important;clip-path:none!important;transition:none!important} }
 </style><script>try{if(/[?&]app=1/.test(location.search))sessionStorage.setItem('uc_app','1');if(sessionStorage.getItem('uc_app')||matchMedia('(display-mode: standalone)').matches||navigator.standalone)document.documentElement.classList.add('inapp');}catch(e){}</script>
 <style>html.inapp #seoInfo,html.inapp #installBtn{display:none!important}html.inapp body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}html.inapp input,html.inapp textarea,html.inapp [contenteditable]{-webkit-user-select:text;user-select:text}</style>
 <script>/* iPhone/Android ilova ichida: "ilovani yuklab oling" oynalari kerak emas */try{if(window.Capacitor||/UyChizmaApp/.test(navigator.userAgent))document.documentElement.classList.add('capapp');}catch(e){}</script><style>html.capapp #appDl,html.capapp #installBtn,html.capapp #iosDl,html.capapp #appSplash{display:none!important}</style>
@@ -4793,6 +4802,30 @@ function buildStages(v,A){
 (function(){ const sp=$('#splash'); if(!sp) return; const kill=()=>{ if(sp.isConnected) sp.remove(); };
   { const st=document.getElementById('sstars'); if(st){ const g=['★','✦','✧','✨','⭐','✶'], c=['#FFD54A','#FFFFFF','#9FC3FF','#FFB84D','#FFE9A8','#5E93FF']; let s=''; for(let i=0;i<70;i++){ const a=Math.random()*Math.PI*2, r=140+Math.random()*Math.max(innerWidth,innerHeight)*0.55; s+=`<i style="--dx:${(Math.cos(a)*r).toFixed(0)}px;--dy:${(Math.sin(a)*r).toFixed(0)}px;--d:${(1+Math.random()*1.1).toFixed(2)}s;--w:${(2.3+Math.random()*0.5).toFixed(2)}s;--s:${(0.6+Math.random()*1.6).toFixed(2)};--c:${c[i%6]}">${g[i%6]}</i>`; } st.innerHTML=s; } }
   sp.addEventListener('click',()=>{ sp.style.animation='spOut .45s cubic-bezier(.7,0,.3,1) forwards'; setTimeout(kill,480); }); setTimeout(kill,4300); })();
+
+/* ---------- Ko'rinishga kirganda paydo bo'lish ----------
+   Sarlavha va matnlar so'zma-so'z chiqadi, bloklar pastdan suzib chiqadi.
+   Animatsiya tugagach so'zlar asl matnga qaytariladi (ruscha tarjima buzilmasin). */
+(function(){ try{
+  if(!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const root=document.documentElement; root.classList.add('rv');
+  const WORDS='[data-screen] h1,[data-screen] h2,[data-screen="home"] .hero .copy > p,[data-screen="home"] .eyebrow,[data-screen="home"] h3,[data-screen="home"] p.note,[data-screen="home"] .appdl p';
+  const BLOCKS='[data-screen="home"] .bjblk,[data-screen="home"] .step3,[data-screen="home"] .sc-card,[data-screen="home"] .appdl,[data-screen="home"] #heroViewer,[data-screen="home"] .shtamp,[data-screen="home"] .homego,[data-screen="projects"] .card,[data-screen="aloqa"] .card';
+  const skip=el=>el.closest('#splash,.promo,.modal,[contenteditable]')||el.querySelector('input,select,textarea,canvas');
+  function split(el){ const pairs=[]; let i=0; const tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,null), list=[]; let n; while(n=tw.nextNode()) if(n.nodeValue.trim()) list.push(n);
+    list.forEach(t=>{ const wrap=document.createElement('span'); t.nodeValue.split(/(\s+)/).forEach(part=>{ if(!part) return; if(/^\s+$/.test(part)){ wrap.appendChild(document.createTextNode(part)); return; } const w=document.createElement('span'); w.className='rv-w'; w.style.transitionDelay=Math.min(i++*55,1400)+'ms'; w.textContent=part; wrap.appendChild(w); }); t.replaceWith(wrap); pairs.push([wrap,t]); });
+    return {pairs,count:i}; }
+  function playWords(el){ const {pairs,count}=split(el); el.getBoundingClientRect(); requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('rv-on')));
+    setTimeout(()=>{ pairs.forEach(([w,t])=>{ if(w.isConnected) w.replaceWith(t); }); el.classList.remove('rv-on'); }, Math.min(count*55,1400)+900); }
+  const io=new IntersectionObserver(es=>es.forEach(e=>{ if(!e.isIntersecting) return; const el=e.target; io.unobserve(el);
+    if(el.classList.contains('rv-b')){ const sib=[...el.parentNode.children].filter(x=>x.classList.contains('rv-b')&&!x.classList.contains('rv-in')); el.style.transitionDelay=Math.min(Math.max(0,sib.indexOf(el))*110,450)+'ms'; el.classList.add('rv-in'); setTimeout(()=>{ el.style.transitionDelay=''; },1600); }
+    else playWords(el); }),{rootMargin:'0px 0px -8% 0px'});
+  function arm(){ document.querySelectorAll(BLOCKS).forEach(el=>{ if(skip(el)&&el.id!=='heroViewer') return; el.classList.add('rv-b'); io.observe(el); });
+    document.querySelectorAll(WORDS).forEach(el=>{ if(skip(el)||el.closest('.rv-b')&&!el.closest('.sc-card,.step3,.appdl')) return; if(el.textContent.trim().split(/\s+/).length>40) return; io.observe(el); }); }
+  /* Kirish animatsiyasi (splash) tugaguncha kutamiz, keyin boshlanadi */
+  const sp=document.getElementById('splash'); if(!sp||!sp.isConnected){ arm(); return; }
+  const t0=Date.now(); (function wait(){ if(!sp.isConnected||Date.now()-t0>4600) arm(); else setTimeout(wait,120); })();
+ }catch(e){ document.documentElement.classList.remove('rv'); } })();
 
 /* ---------- promo carousel ---------- */
 const PROMO=[
