@@ -221,5 +221,6 @@ $('bSend').onclick=async()=>{ const m=$('bMsg'); m.className='msg'; m.textConten
  function cur(){ var t=R.getAttribute('data-theme'); if(t) return t; return (window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'; }
  function ic(){ b.textContent=cur()==='dark'?'☀️':'🌙'; }
  b.addEventListener('click',function(){ var n=cur()==='dark'?'light':'dark'; R.setAttribute('data-theme',n); try{ localStorage.setItem('uychizma:theme',n); }catch(e){} ic(); }); ic(); })();</script>
+<script src="reveal.js" defer></script>
 </body>
 </html>
