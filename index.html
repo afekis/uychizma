@@ -117,6 +117,15 @@ main.wrap{padding-bottom:6px!important}[data-screen=home] .hero{padding-bottom:0
 .qcnt .ci span{font-size:15px}.qcnt .ci .cv{min-width:40px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}.qcnt .ci .cv.auto{font-weight:500;opacity:.6;font-size:13px}
 .qcnt .ci button{width:34px;height:34px;border-radius:9px;border:1px solid var(--line,#ccc);background:transparent;font-size:19px;line-height:1;cursor:pointer;color:inherit}
 .qcnt .ci button:disabled{opacity:.35;cursor:default}
+/* Bosh sahifadan boshqa bo'limlarda tepada faqat logotip: "UyChizma › Bo'lim" (bosilsa bosh sahifaga qaytadi) */
+.logo .crumb{display:none;align-items:center;gap:8px;font-weight:600;color:var(--muted,#6b7280);font-size:.92em}
+.logo .crumb::before{content:"›";font-size:1.35em;line-height:1;color:var(--accent,#1f7a8c);font-weight:700}
+body:not([data-scr=home]) .logo .crumb:not(:empty){display:inline-flex}
+body:not([data-scr=home]) header.top .nav,body:not([data-scr=home]) header.top .hthem,body:not([data-scr=home]) header.top .hlang,body:not([data-scr=home]) header.top #premBtn,body:not([data-scr=home]) header.top #userChip{display:none!important}
+body:not([data-scr=home]) header.top .logo{padding:6px 10px 6px 0;border-radius:10px}
+body:not([data-scr=home]) header.top .logo:hover .crumb::before{transform:translateX(-3px)}
+.logo .crumb::before{transition:transform .2s}
+@media (max-width:340px){body:not([data-scr=home]) .top .logo{font-size:15px;gap:6px}}
 </style><script>try{if(/[?&]app=1/.test(location.search))sessionStorage.setItem('uc_app','1');if(sessionStorage.getItem('uc_app')||matchMedia('(display-mode: standalone)').matches||navigator.standalone)document.documentElement.classList.add('inapp');}catch(e){}</script>
 <style>html.inapp #seoInfo,html.inapp #installBtn{display:none!important}html.inapp body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}html.inapp input,html.inapp textarea,html.inapp [contenteditable]{-webkit-user-select:text;user-select:text}</style>
 <script>/* iPhone/Android ilova ichida: "ilovani yuklab oling" oynalari kerak emas */try{if(window.Capacitor||/UyChizmaApp/.test(navigator.userAgent))document.documentElement.classList.add('capapp');}catch(e){}</script><style>html.capapp #appDl,html.capapp #installBtn,html.capapp #iosDl,html.capapp #appSplash{display:none!important}</style>
@@ -125,7 +134,7 @@ main.wrap{padding-bottom:6px!important}[data-screen=home] .hero{padding-bottom:0
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/img/icon-192.png">
 
 
-</head><body>
+</head><body data-scr="home">
 <button class="fbfab" id="fbFab" type="button" aria-label="Fikr bildirish">💬 <span>Fikr</span></button>
 <div class="fbm" id="fbModal" hidden role="dialog" aria-label="Fikr bildirish"><div class="fbbox">
   <h3 style="margin:0 0 6px">Sayt sizga yoqdimi?</h3><p class="note" style="margin:0 0 8px">Fikringiz saytdagi «Odamlar fikri» bo'limida hammaga ko'rinadi. Telefon raqamingiz ko'rinmaydi.</p>
@@ -787,7 +796,7 @@ main.wrap{min-height:calc(100vh - var(--hdrH,104px) - 84px)} /* "Fikrlarni o'qis
   <div class="wrap">
     <button class="logo" id="logoBtn" aria-label="UyChizma bosh sahifa">
       <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2A6BF0"></stop><stop offset="1" stop-color="#0A1120"></stop></linearGradient></defs><rect x="1" y="1" width="28" height="28" rx="7" fill="url(#lg)" stroke="#2A6BF0"></rect><path d="M7 21V13l8-6 8 6v8h-5v-5h-6v5z" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"></path></svg>
-      UyChizma
+      UyChizma<span class="crumb" id="crumb" aria-hidden="true"></span>
     </button>
     <nav class="nav" aria-label="Asosiy menyu">
       <button data-go="home" aria-current="page"><svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v11h5v-6h4v6h5V9"/></svg><span class="ln">Bosh sahifa</span><span class="sn">Bosh</span></button>
@@ -3509,6 +3518,7 @@ let heroV=null, resV=null;
 
 function toast(t){ const el=$('#toast'); el.textContent=t; el.hidden=false; clearTimeout(toast._t); toast._t=setTimeout(()=>el.hidden=true,2600); }
 function show(name){
+  { const CR={register:"Ro'yxatdan o'tish",wizard:'Yangi loyiha',result:'Natija',projects:'Loyihalarim',aloqa:'Aloqa',ruxsat:'Ruxsat'}; document.body.dataset.scr=name; const c=document.getElementById('crumb'); if(c) c.textContent=CR[name]||''; const lb=document.getElementById('logoBtn'); if(lb) lb.setAttribute('aria-label',name==='home'?'UyChizma bosh sahifa':'Bosh sahifaga qaytish'); }
   $$('section[data-screen]').forEach(s=>s.hidden=s.dataset.screen!==name);
   $$('.nav button').forEach(b=>b.setAttribute('aria-current', (b.dataset.go===name||(b.dataset.go==='start'&&['register','wizard'].includes(name)))?'page':'false'));
   window.scrollTo(0,0); const rv=document.getElementById('revs'); if(rv) rv.hidden=name!=='home'; const so=document.getElementById('seoInfo'); if(so) so.hidden=name!=='home'; /* fikrlar faqat bosh sahifada */

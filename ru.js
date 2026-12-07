@@ -111,7 +111,7 @@ var P={
 "Sinov uchun":"Для пробы","ta uy loyihasini bepul qilib ko'ring — yoqsa, tarifni tanlaysiz.":"проект дома бесплатно — понравится, выберете тариф.","🎁 Bepul sinab ko'rish":"🎁 Попробовать бесплатно","ta loyiha":"проект",
 "ta usta topildi":"мастеров найдено","usta topildi":"мастеров найдено","boshqa saytlar":"другие сайты","Kafel, pol bo'yicha filtrlangan":"с фильтром","bo'yicha filtrlangan":"— фильтр применён","bo'limi":"раздел","Barcha bo'limlar":"Все разделы","shaharni saytda tanlang":"город выберите на сайте",
 /* menyu va asosiy */
-"Bosh sahifa":"Главная","Loyiha boshlash":"Начать проект","Mening loyihalarim":"Мои проекты","Loyihalarim":"Мои проекты","Boshlash":"Начать","Bosh":"Главная",
+"Bosh sahifa":"Главная","Loyiha boshlash":"Начать проект","Mening loyihalarim":"Мои проекты","Loyihalarim":"Мои проекты","Boshlash":"Начать","Bosh":"Главная","Ruxsat":"Доступ",
 "Bo'sh joy dizayni":"Дизайн пустого помещения","Bo'sh joy":"Пустое место","YANGI":"НОВОЕ","Yangi":"Новый","Premium obuna":"Премиум-подписка","Premium":"Премиум","Cheksiz":"Безлимит",
 "Uy · 3D · reja · narx":"Дом · 3D · план · цена","UY · 3D · REJA · NARX":"ДОМ · 3D · ПЛАН · ЦЕНА",
 "3D uyni barmoq bilan aylantirib ko'ring.":"Вращайте 3D-дом пальцем.","Barmoq yoki sichqoncha bilan aylantiring":"Вращайте пальцем или мышью","Bosib turib surishingiz mumkin":"Можно перетаскивать, удерживая",
