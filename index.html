@@ -5564,6 +5564,17 @@ function normCheck(v,A){ const out=[], g=rxGeom(v,A), add=(s,t,d)=>out.push({s,t
    <div class="refcard"></div>
   </div>
   <div id="payStep2" hidden>
+   <div class="payqr" style="background:#fff;color:#0E1626;border-radius:14px;padding:14px;margin-bottom:12px;text-align:center;border:1px solid var(--line,#D6DEEA)">
+    <b style="display:block;font-size:16px;margin-bottom:4px">QR kodni skanerlang va <span class="payPriceQ"></span> to'lang</b>
+    <small style="display:block;color:#4B5565;margin-bottom:8px">Paynet, Payme, Click, Uzum yoki istalgan bank ilovasida "QR orqali to'lash"</small>
+    <img src="img/paynet-qr.png" alt="Paynet to'lov QR kodi" width="240" height="240" style="width:min(240px,70vw);height:auto;border-radius:10px">
+    <div style="margin-top:6px;font-size:13px;color:#4B5565">Biznes karta raqami</div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap"><b id="payBiz" style="font-size:20px;letter-spacing:1px;color:#1F9D55;font-variant-numeric:tabular-nums;user-select:all;-webkit-user-select:all">8888 0145 0727 5254</b><button type="button" id="payBizCopy" style="border:1px solid #C9D3E2;background:#fff;color:#0E1626;border-radius:10px;padding:6px 10px;font:600 13px inherit;cursor:pointer">Nusxa</button></div>
+    <div style="font-size:13px;color:#4B5565;margin-top:2px">ABDULLOH ABDUG'AFFOROV ALISHER O'G'LI</div>
+    <a href="img/paynet-qr.png" download="UyChizma-tolov-QR.png" class="btn small" style="margin-top:10px;display:inline-flex">📥 QR rasmini saqlash</a>
+    <small style="display:block;color:#6B7280;margin-top:6px">Telefonda: QR rasmini saqlang, bank ilovasida "QR orqali to'lash" → galereyadan shu rasmni tanlang.</small>
+   </div>
+   <div class="note" style="text-align:center;margin:0 0 8px">yoki oddiy kartaga o'tkazing:</div>
    <div style="background:var(--soft,#E6EDF8);border-radius:14px;padding:14px;margin-bottom:12px">
     <div class="note" style="margin:0 0 4px">Shu kartaga aynan <b id="payPrice2" style="font-size:18px"></b> <button type="button" id="payAmtCopy" style="border:1px solid var(--line,#C9D3E2);background:var(--card,#fff);color:inherit;border-radius:8px;padding:2px 8px;font:inherit;font-size:12px;cursor:pointer">nusxa</button> o'tkazing:</div>
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b id="payCard" style="user-select:all;-webkit-user-select:all;font-size:22px;letter-spacing:1px;font-variant-numeric:tabular-nums"></b><button type="button" id="payCopy" style="border:1px solid var(--line,#C9D3E2);background:var(--card,#fff);color:inherit;border-radius:10px;padding:8px 12px;font:600 14px inherit;cursor:pointer">📋 Nusxa</button></div>
@@ -5668,7 +5679,7 @@ setTimeout(async()=>{ try{ if(await cloudReady()){ const d=await CLOUD.db.collec
   refresh().then(badge); try{ const ru=renderUser; renderUser=function(){ const r=ru.apply(this,arguments); badge(); return r; }; }catch(_){}
   window.payGate=function(fn){ const k=sig(); setTimeout(()=>{ try{ logGen(); }catch(_){} },1500); if(!PAY_ON||allowed(k)){ use(k); return true; } after=()=>{ if(allowed(k)){ use(k); fn(); } else open(); }; open();
     refresh().then(()=>{ if(allowed(k)){ use(k); close(); toast("✅ Ruxsat berildi, uyingiz chiqarilmoqda"); const f=after; after=null; if(f) f(); } else view(); }); return false; };
-  $p('payPrice').textContent=PAY.price; $p('payPrice2').textContent=PAY.price; $p('payCard').textContent=PAY.card; $p('payHolder').textContent=PAY.holder;
+  $p('payPrice').textContent=PAY.price; $p('payPrice2').textContent=PAY.price; document.querySelectorAll('.payPriceQ').forEach(x=>x.textContent=PAY.price); $p('payCard').textContent=PAY.card; $p('payHolder').textContent=PAY.holder;
   $p('payX').onclick=close; box.addEventListener('click',e=>{ if(e.target===box) close(); });
   /* --- Avto-to'lov: noyob summa, bank SMS orqali avtomatik tasdiq --- */
   const PAYAPI='https://uychizma-bot.macbookmmacbook.workers.dev';
@@ -5693,6 +5704,7 @@ setTimeout(async()=>{ try{ if(await cloudReady()){ const d=await CLOUD.db.collec
   $p('payShow').onclick=async()=>{ $p('payExact').hidden=true; $p('payCopied').hidden=!cpTxt(PAY.card.replace(/\s/g,'')); $p('payAuto').hidden=true; $p('payPrice2').textContent=PAY.price; $p('payFileLbl').textContent='Chek rasmini yuklang';
     const o=AUTO_PAY?await autoNew():null; if(o){ $p('payPrice2').textContent=fmtS(o.amount); const ex=$p('payExact'); ex.innerHTML='⚠️ Aynan <b style="font-size:20px">'+fmtS(o.amount)+'</b> o\'tkazing, oxirgi raqamlarigacha!<br>25 000 yoki boshqa summa o\'tkazsangiz, to\'lov <b>avtomatik o\'tmaydi</b>.'; ex.hidden=false; $p('payAuto').hidden=false; $p('payFileLbl').textContent="Avtomatik ochilmasa, chek rasmini yuklang"; autoPoll(5000); } };
   $p('payShow').addEventListener('click',()=>{ img=''; $p('payFile').value=''; $p('payPrev').hidden=true; $p('payPrev').removeAttribute('src'); $p('payDropTxt').hidden=false; $p('paySend').disabled=true; $p('payStep1').hidden=true; $p('payStep2').hidden=false; });
+  $p('payBizCopy').onclick=()=>{ const ok=cpTxt('8888014507275254'); toast(ok?'Biznes karta raqami nusxalandi':'8888 0145 0727 5254'); };
   $p('payCopy').onclick=()=>{ const ok=cpTxt(PAY.card.replace(/\s/g,'')); $p('payCopied').hidden=!ok; toast(ok?'Karta raqami nusxalandi':PAY.card); };
   async function shrink(file){ let src=null, w=0, h=0;
     try{ src=await createImageBitmap(file); w=src.width; h=src.height; }catch(_){ src=null; }
