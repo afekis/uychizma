@@ -261,7 +261,7 @@ section[data-screen]{display:flex;flex-direction:column;gap:28px}
 .check input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--accent);flex:none}
 .check span{display:flex;flex-direction:column}
 .check small{color:var(--muted);font-size:12px}
-.catbar{display:flex;gap:10px;align-items:center;margin:10px 0;flex-wrap:wrap}.catbar input{flex:1;min-width:200px}.maket .catno{position:absolute;left:8px;top:8px;background:rgba(8,14,28,.75);color:#fff;font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px}.maket{position:relative}
+.catbar{display:flex;gap:10px;align-items:center;margin:10px 0;flex-wrap:wrap}.catbar input:not([type=checkbox]){flex:1;min-width:200px}.catbar select{padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit}.catfit{display:flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap}.maket .catno{position:absolute;left:8px;top:8px;background:rgba(8,14,28,.75);color:#fff;font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px}.maket{position:relative}
 .gpats{display:flex;flex-wrap:wrap;gap:8px}.gpats button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;border:2px solid var(--line);border-radius:10px;background:var(--paper);cursor:pointer;font-size:12px;min-width:84px}.gpats button[aria-pressed="true"]{border-color:var(--accent)}
 .disc{font-size:12px;line-height:1.45;background:#FFF6E0;color:#6A4A00;border:1px solid #F0D9A0;border-radius:10px;padding:8px 10px;margin:8px 0 0}
 .qmode{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.qm{display:flex;flex-direction:column;gap:3px;text-align:left;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--paper);cursor:pointer}.qm b{font-size:16px}.qm small{color:var(--muted,#6b7280);font-size:12.5px}.qm[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px rgba(31,95,224,.12)}
@@ -551,7 +551,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
   .stylesw,.seg{flex-wrap:wrap}
   .tablebox{overflow-x:auto;-webkit-overflow-scrolling:touch}
   .svgbox{overflow-x:auto}
-  .catbar input{min-width:0;width:100%}
+  .catbar input:not([type=checkbox]),.catbar select{min-width:0;width:100%}
   h1{font-size:clamp(26px,7.5vw,34px)}
   .dlfab{min-height:44px;padding:0 14px;font-size:13px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px))}
   input,select,textarea{font-size:16px}
@@ -996,6 +996,7 @@ main.wrap{min-height:calc(100vh - var(--hdrH,104px) - 84px)} /* "Fikrlarni o'qis
           <div class="field"><span class="flabel">Yana qanday xonalar kerak? <small class="note" style="font-weight:400">(avto — sayt o'zi tanlaydi)</small></span><div class="qcnt" id="qCnt"></div></div>
           <div class="field"><span class="flabel">Derazalar soni</span><div class="seg optseg" data-key="winCount"><button type="button" data-v="kam">Kamroq</button><button type="button" data-v="orta">O'rtacha</button><button type="button" data-v="kop">Ko'proq</button></div></div>
           <div class="field"><span class="flabel">Yana nimalar bo'lsin?</span><div class="checks" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:8px"><label class="check"><input type="checkbox" data-key="garage"><span><b>Garaj</b><small>Uyga yopishgan</small></span></label><label class="check"><input type="checkbox" data-key="ayvon"><span><b>Ayvon</b><small>Ustunli, tomi bor</small></span></label><label class="check"><input type="checkbox" data-key="podval"><span><b>Podval (yerto'la)</b><small>Uy ostida</small></span></label><label class="check"><input type="checkbox" data-key="sauna"><span><b>Sauna</b><small>Bug' hammomi</small></span></label></div></div>
+          <div class="field"><span class="flabel">Tayyor modellardan (10 000 ta) <small class="note" style="font-weight:400">— sayt uyingiz o'lchamiga eng mosini o'zi tanlaydi</small></span><div class="seg optseg" data-key="catGrp"><button type="button" data-v="auto">Kerak emas</button><button type="button" data-v="uz">O'zbekcha</button><button type="button" data-v="eu">Yevropacha</button><button type="button" data-v="zam">Zamonaviy</button></div></div>
           <div class="field"><span class="flabel">4. Qaysi uslub yoqadi?</span><div class="seg" id="qStyle"><button type="button" data-v="zamonaviy">Zamonaviy</button><button type="button" data-v="klassik">Klassik</button><button type="button" data-v="milliy">Milliy</button></div></div>
           <div class="field"><span class="flabel">5. Uy ichida xonalar qanday joylashsin?</span><div class="seg optseg" data-key="plan"><button type="button" data-v="auto">Har xil (avto)</button><button type="button" data-v="klassik">Klassik: old qator + yo'lak</button><button type="button" data-v="markaz">Markaziy hol</button><button type="button" data-v="orqa">Zal bog' tomonda</button></div></div>
           <div class="field"><span class="flabel">6. Uy shakli (maket), ixtiyoriy</span><div class="makets" id="qMaketGrid"></div></div>
@@ -1081,8 +1082,8 @@ main.wrap{min-height:calc(100vh - var(--hdrH,104px) - 84px)} /* "Fikrlarni o'qis
           <span class="flabel" style="margin-top:12px;display:block">Xonalar joylashuvi (uy ichi shakli)</span>
           <div class="seg optseg" data-key="plan"><button type="button" data-v="auto">Har xil (avto)</button><button type="button" data-v="klassik">Klassik: old qator + yo'lak</button><button type="button" data-v="markaz">Markaziy hol: o'rtada uzun hol</button><button type="button" data-v="orqa">Zal bog' tomonda</button></div>
           <small>«Har xil» tanlansa, uchala variantda xonalar har xil joylashadi.</small>
-          <button type="button" class="btn primary" id="catBtn" style="margin-top:10px">📚 Katalog: 100 ta tayyor model</button>
-          <div id="catWrap" hidden><div class="catbar"><input id="catQ" placeholder="Qidirish: hi-tech, shale, L-shakl, 1 qavat…" aria-label="Katalogdan qidirish"><span class="note" id="catN"></span></div><div class="makets" id="catGrid"></div></div>
+          <button type="button" class="btn primary" id="catBtn" style="margin-top:10px">📚 Katalog: 10 000 ta tayyor model</button>
+          <div id="catWrap" hidden><div class="catbar"><input id="catQ" placeholder="Qidirish: buxorocha, hi-tech, shale, L-shakl, 1 qavat…" aria-label="Katalogdan qidirish"><select id="catG" aria-label="Uslub guruhi"><option value="">Hamma uslublar</option><option value="uz">O'zbekcha (milliy, Buxorocha, sharqona)</option><option value="eu">Yevropacha (klassik, provans, inglizcha, shale…)</option><option value="zam">Zamonaviy (hi-tech, minimalizm, loft…)</option></select><label class="catfit"><input type="checkbox" id="catFit" checked> Faqat yerimga moslari</label><button type="button" class="btn" id="catBest">🎯 Yerimga eng mosini tanlash</button><span class="note" id="catN"></span></div><div class="makets" id="catGrid"></div><button type="button" class="btn ghost" id="catMore" hidden style="margin:12px auto 0">Yana 60 ta ko'rsatish</button></div>
           <div class="seg" id="layoutSeg" hidden><button type="button" data-v="auto">Farqi yo'q</button><button type="button" data-v="ixcham">Ixcham</button><button type="button" data-v="erker">Erkerli</button><button type="button" data-v="L">L-shakl</button><button type="button" data-v="U">U-shakl</button><button type="button" data-v="orqaL">Orqa L</button><button type="button" data-v="orqaU">Orqa U</button><button type="button" data-v="darvoza">Darvozaxonali</button></div>
           </div>
         <div class="field"><span class="flabel">Tom shakli</span>
@@ -1293,7 +1294,7 @@ main.wrap{min-height:calc(100vh - var(--hdrH,104px) - 84px)} /* "Fikrlarni o'qis
 /* ================== CORE: plan generator (pure) ================== */
 const FH = 3.3, WT = 0.38, SB = 3; let PL = 0.45;
 const cpPL=A=>{ PL=(A&&A.layout==='custom'&&A.custom&&+A.custom.bh>0)?Math.max(0.3,Math.min(1.5,+A.custom.bh)):0.45; return PL; };
-const DEF = {plotShape:'rect', plotW:18, plotL:30, plotBackW:12, houseW:0, houseL:0, floors:2, family:5, beds:4, targetArea:0,
+const DEF = {catGrp:'auto', plotShape:'rect', plotW:18, plotL:30, plotBackW:12, houseW:0, houseL:0, floors:2, family:5, beds:4, targetArea:0,
   bigZal:true, darvoza:true, garage:false, ayvon:true, sauna:false, lux:'auto',
   pool:false, trees:6, gulzor:true, gazebo:false, tandir:true, playground:false, fountain:false, supa:true,
   style:'klassik', sub:'', fence:'gisht', gatePat:'oddiy', gateCol:'qora', wall:'oq', roofShape:'auto', roofMat:'auto', roofCol:'auto', seed:0, layout:'auto', massing:'auto', plan:'auto', styleFixed:false, wallFixed:false, winSize:'auto', winCount:'orta', winFrame:'auto', doorType:'bir', doorMat:'auto', intDoorH:2.1, gateW:4, gateH:2.4, gateType:'ochiladigan', kalitka:true, facade:'auto', intStyle:'auto', paint:'#E6D8C3', floorType:'auto', ceiling:'oddiy', furnZal:'tv,divan,stol', furnBed:'garderob,tv', furnKit:'orol,stol', street:'mahalla', neighbors:'ikki', view:'shahar', facing:'janub', budget:120000, rate:380, rateManual:false};
@@ -4170,31 +4171,54 @@ document.addEventListener('click',e=>{ const b=e.target.closest('#maketGrid .mak
   A.massing=id; A.layout=m?m.layout:'auto'; if(id==='auto') A.massing='auto'; if(id==='garaj') A.garage=true; if(id==='ayvon') A.ayvon=true; if(id==='darvoza'||(m&&m.layout==='darvoza')){ A.darvoza=true; A.floors=2; } if(m&&m.fx){ if(m.fx.gar) A.garage=true; if(m.fx.ayvon) A.ayvon=true; if(m.fx.fl) A.floors=m.fx.fl; else if(m.o&&A.floors===1&&m.layout!=='darvoza') A.floors=2; } syncInputs(); syncMakets(); });
 renderMakets();
 
-/* ===== Katalog: 100 ta tayyor model ===== */
-const CATALOG=(()=>{ const R=rnd(2026), out=[], sts=['klassik','zamonaviy','milliy',...Object.keys(SUBS)], seen=new Set();
-  const baseRoof={zamonaviy:'tekis',klassik:'tort',milliy:'tort'}, roofs=['tekis','ikki','tort','mansard'];
-  for(let t=0;out.length<100&&t<2000;t++){ const sk=sts[out.length%sts.length], s=SUBS[sk], st=s?s.b:sk; const mk=MAKETS[Math.floor(R()*MAKETS.length)];
-    const fl=mk.id==='darvoza'?2:(R()<0.3?1:2); let roof=s?s.rv.shape:baseRoof[st]; if(R()<0.3) roof=roofs[Math.floor(R()*4)]; if(st==='zamonaviy'&&roof==='mansard') roof='tekis';
-    const sx=0.85+R()*0.35, sy=0.85+R()*0.3; const key=sk+mk.id+fl+roof+Math.round(sx*5)+Math.round(sy*5); if(seen.has(key)) continue; seen.add(key);
+/* ===== Katalog: 10 000 ta tayyor model (o'zbekcha, yevropacha, zamonaviy) =====
+   Ro'yxat birinchi ochilganda tuziladi (sayt ochilishini sekinlatmasin). */
+const CAT_N=10000, CAT_GRP={milliy:'uz',sharq:'uz',buxoro:'uz',klassik:'eu',provans:'eu',ingliz:'eu',saroy:'eu',amerika:'eu',skandi:'eu',shale:'eu'};
+const CAT_GN={uz:"O'zbekcha",eu:'Yevropacha',zam:'Zamonaviy'};
+const CAT_PAL={uz:['#D9C07C','#E6D3A3','#C9A66B','#EFE3C8','#D8B98A','#E9DDC2'],eu:['#E8DCC4','#F1EADB','#D6C2A4','#EDE4D3','#C8B49A','#F3EFE6'],zam:['#ECEBE6','#F4F4F1','#4A4E53','#D9CBB0','#2F3437','#E2DED6']};
+let CATALOG=null;
+function catBuild(){ if(CATALOG) return CATALOG; const R=rnd(2026), out=[], sts=['milliy','klassik','zamonaviy',...Object.keys(SUBS)], seen=new Set();
+  const baseRoof={zamonaviy:'tekis',klassik:'tort',milliy:'tort'}, roofs=['tekis','ikki','tort','mansard'], MK=MAKETS.filter(m=>m.id!=='ochiq');
+  for(let t=0;out.length<CAT_N&&t<CAT_N*12;t++){ const gg=['uz','eu','zam'][t%3], pool=sts.filter(k=>(CAT_GRP[k]||(k==='zamonaviy'||(SUBS[k]&&SUBS[k].b==='zamonaviy')?'zam':(SUBS[k]&&SUBS[k].b==='milliy')?'uz':'eu'))===gg), sk=pool[Math.floor(t/3)%pool.length], s=SUBS[sk], st=s?s.b:sk, grp=CAT_GRP[sk]||(st==='milliy'?'uz':st==='klassik'?'eu':'zam'); const mk=MK[Math.floor(R()*MK.length)];
+    const one=mk.b.every(q=>q[4]<=3.6), fl=mk.id==='darvoza'?2:one?1:(R()<0.3?1:2); let roof=s?s.rv.shape:baseRoof[st]; if(R()<0.3) roof=roofs[Math.floor(R()*4)]; if(st==='zamonaviy'&&roof==='mansard') roof='tekis';
+    const sx=0.78+R()*0.5, sy=0.8+R()*0.42; const pal=CAT_PAL[grp], keep=s&&R()<0.5; const wc=keep?(/^#/.test(s.svg&&s.svg[1]||'')?s.svg[1]:pal[0]):pal[Math.floor(R()*pal.length)];
+    const key=sk+mk.id+fl+roof+Math.round(sx*12)+Math.round(sy*12)+wc; if(seen.has(key)) continue; seen.add(key);
     const b=mk.b.map(q=>{ const r=q.slice(); r[0]*=sx; r[2]*=sx; r[1]*=sy; r[3]*=sy; if(fl===1&&r[4]>4) r[4]=3.3; return r; });
-    const wc=s?(/^#/.test(s.svg[1])?s.svg[1]:'#D9C07C'):({zamonaviy:'#ECEBE6',klassik:'#E8DCC4',milliy:'#D9C07C'}[st]);
-    const no=out.length+1; out.push({no,id:'cat'+no,mk:mk.id,layout:mk.layout,b,st,sub:s?sk:'',roof,fl,wc,area:Math.round(mk.b.filter(q=>!q[5]&&q[4]>1).reduce((a,q)=>a+q[2]*sx*q[3]*sy*(fl===2&&q[4]>4?2:1),0)),
-      n:(s?s.n:STYLE_NAME[st])+' · '+mk.n}); }
-  return out; })();
+    let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9; b.forEach(q=>{ if(q[4]<1&&!q[5]) return; x0=Math.min(x0,q[0]); x1=Math.max(x1,q[0]+q[2]); y0=Math.min(y0,q[1]); y1=Math.max(y1,q[1]+q[3]); });
+    const no=out.length+1; out.push({no,id:'cat'+no,mk:mk.id,layout:mk.layout,b,st,sub:s?sk:'',grp,roof,fl,wc,bw:+(x1-x0).toFixed(1),bd:+(y1-y0).toFixed(1),
+      area:Math.round(mk.b.filter(q=>!q[5]&&q[4]>1).reduce((a,q)=>a+q[2]*sx*q[3]*sy*(fl===2&&q[4]>4?2:1),0)), n:(s?s.n:STYLE_NAME[st])+' · '+mk.n}); }
+  return (CATALOG=out); }
+/* Yerga moslik: kichik son = yaxshiroq. Uy yerga sig'masa katta jarima. */
+function catFit(c,A){ const fl=+A.floors||2, tgt=60+(+A.beds||3)*28*(fl===2?1.15:1);
+  let sc=Math.abs(c.area-tgt)/tgt*0.8+(c.fl!==fl?0.35:0);
+  if(A.tight&&A.houseW>=6&&A.houseL>=6){ sc+=Math.abs(Math.log((c.bw/c.bd)/(A.houseW/A.houseL)))*1.5; return sc; }
+  const w=(+A.plotW||20)-3, d=(+A.plotL||30)-(typeof SB!=='undefined'?SB:3)-4; if(c.bw>w||c.bd>d) return 50+Math.max(0,c.bw-w)+Math.max(0,c.bd-d);
+  return sc+Math.abs(1-(c.bw*c.bd)/(w*d*0.42))*0.6; }
+function catList(){ const q=($('#catQ').value||'').toLowerCase().trim(), g=($('#catG')||{}).value||'', fit=!!($('#catFit')&&$('#catFit').checked), A=S.A;
+  let l=catBuild().filter(c=>(!g||c.grp===g)&&(!q||(`#${c.no} ${c.n} ${c.fl} qavat ${ROOFSH[c.roof]||''} ${c.st} ${c.sub} ${CAT_GN[c.grp]}`).toLowerCase().includes(q)));
+  if(fit){ l=l.map(c=>[catFit(c,A),c]).filter(x=>x[0]<50).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+    /* bir xil shakllar ketma-ket chiqmasin: har xil shakldan navbat bilan */ const by=new Map(); l.forEach(c=>{ const k=c.mk+'|'+c.sub; if(!by.has(k)) by.set(k,[]); by.get(k).push(c); }); const Q=[...by.values()], o=[]; for(let i=0;o.length<l.length;i++) Q.forEach(a=>{ if(a[i]) o.push(a[i]); }); l=o; } return l; }
 let catQ=[], catBusy=false, catObs=null;
 function catPump(){ if(catBusy) return; const it=catQ.shift(); if(!it) return; catBusy=true; const url=mkImage(styMaket({id:it.mk+'-c'+it.no,b:it.b},it.st,it.sub),it.roof,it.wc,it.id,{st:it.st,sub:it.sub}); const box=document.querySelector(`#catGrid .maket[data-cat="${it.no}"] .mk-svg`); if(box&&url){ box.innerHTML=`<img alt="" src="${url}">`; box.classList.add('mk3d'); } catBusy=false; setTimeout(catPump,10); }
-function renderCatalog(){ const g=$('#catGrid'); if(!g) return; const q=($('#catQ').value||'').toLowerCase().trim(); const list=CATALOG.filter(c=>!q||(`#${c.no} ${c.n} ${c.fl} qavat ${ROOFSH[c.roof]||''} ${c.st} ${c.sub}`).toLowerCase().includes(q));
-  $('#catN').textContent=`${list.length} ta model`;
-  g.innerHTML=list.map(c=>`<button type="button" class="maket" data-cat="${c.no}" aria-pressed="${S.A.catNo===c.no}"><span class="catno">#${c.no}</span><div class="mk-svg">${maketSVG({b:c.b})}</div><b>${esc(c.n)}</b><small>${c.fl} qavat · ${ROOFSH[c.roof]} · ≈${c.area} m²</small></button>`).join('');
+let catShown=60, catCur=[];
+function renderCatalog(more){ const g=$('#catGrid'); if(!g) return; if(!more){ catCur=catList(); catShown=60; }
+  $('#catN').textContent=`${catCur.length.toLocaleString('ru-RU')} ta model`+($('#catFit')&&$('#catFit').checked?' yeringizga mos':'');
+  const list=catCur.slice(0,catShown);
+  g.innerHTML=list.map(c=>`<button type="button" class="maket" data-cat="${c.no}" aria-pressed="${S.A.catNo===c.no}"><span class="catno">#${c.no}</span><div class="mk-svg">${maketSVG({b:c.b})}</div><b>${esc(c.n)}</b><small>${c.fl} qavat · ${ROOFSH[c.roof]} · ≈${c.area} m² · ${c.bw}×${c.bd} m</small></button>`).join('');
+  const mb=$('#catMore'); if(mb){ mb.hidden=catCur.length<=catShown; mb.textContent=`Yana ${Math.min(60,catCur.length-catShown)} ta ko'rsatish`; }
   if(catObs) catObs.disconnect(); catQ=[];
-  catObs='IntersectionObserver' in window?new IntersectionObserver(es=>{ es.forEach(e=>{ if(e.isIntersecting){ catObs.unobserve(e.target); const c=CATALOG[+e.target.dataset.cat-1]; if(c){ catQ.push(c); catPump(); } } }); },{rootMargin:'200px'}):null;
-  g.querySelectorAll('.maket').forEach(b=>{ if(catObs) catObs.observe(b); else { catQ.push(CATALOG[+b.dataset.cat-1]); } }); if(!catObs) catPump(); }
-$('#catBtn').onclick=()=>{ const w=$('#catWrap'); w.hidden=!w.hidden; $('#catBtn').textContent=w.hidden?'📚 Katalog: 100 ta tayyor model':'✕ Katalogni yopish'; if(!w.hidden&&!$('#catGrid').children.length) renderCatalog(); };
-$('#catQ').addEventListener('input',()=>renderCatalog());
-$('#catGrid').addEventListener('click',e=>{ const b=e.target.closest('.maket'); if(!b) return; const c=CATALOG[+b.dataset.cat-1]; if(!c) return; const A=S.A;
-  A.catNo=c.no; A.massing=c.mk; A.layout=c.layout; A.floors=c.fl; A.style=c.st; A.sub=c.sub; A.styleFixed=true; A.roofShape=c.roof; A.rateManual=false;
+  catObs='IntersectionObserver' in window?new IntersectionObserver(es=>{ es.forEach(e=>{ if(e.isIntersecting){ catObs.unobserve(e.target); const c=catBuild()[+e.target.dataset.cat-1]; if(c){ catQ.push(c); catPump(); } } }); },{rootMargin:'200px'}):null;
+  g.querySelectorAll('.maket').forEach(b=>{ if(catObs) catObs.observe(b); else { catQ.push(catBuild()[+b.dataset.cat-1]); } }); if(!catObs) catPump(); }
+function catPick(c,b){ const A=S.A; if(!c) return;
+  A.catNo=c.no; A.massing=c.mk; A.layout=c.layout; A.floors=c.fl; A.style=c.st; A.sub=c.sub; A.styleFixed=true; A.roofShape=c.roof; A.rateManual=false; A.wall=c.wc; A.wallFixed=true;
   if(c.mk==='garaj') A.garage=true; if(c.mk==='ayvon') A.ayvon=true; if(c.mk==='darvoza') A.darvoza=true;
-  syncInputs(); syncMakets(); $$('#catGrid .maket').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); toast(`Model #${c.no} tanlandi: ${c.n}`); });
+  syncInputs(); syncMakets(); $$('#catGrid .maket').forEach(x=>x.setAttribute('aria-pressed',String(x===b||+x.dataset.cat===c.no))); toast(`Model #${c.no} tanlandi: ${c.n}`); }
+$('#catBtn').onclick=()=>{ const w=$('#catWrap'); w.hidden=!w.hidden; $('#catBtn').textContent=w.hidden?'📚 Katalog: 10 000 ta tayyor model':'✕ Katalogni yopish'; if(!w.hidden&&!$('#catGrid').children.length) renderCatalog(); };
+$('#catQ').addEventListener('input',()=>renderCatalog());
+$('#catGrid').addEventListener('click',e=>{ const b=e.target.closest('.maket'); if(!b) return; catPick(catBuild()[+b.dataset.cat-1],b); });
+['catG','catFit'].forEach(id=>{ const el=$('#'+id); if(el) el.addEventListener('change',()=>renderCatalog()); });
+$('#catMore').onclick=()=>{ catShown+=60; renderCatalog(true); };
+$('#catBest').onclick=()=>{ const A=S.A; const l=catBuild().filter(c=>{ const g=$('#catG').value; return !g||c.grp===g; }).map(c=>[catFit(c,A),c]).sort((a,b)=>a[0]-b[0]); if(!l.length||l[0][0]>=50){ toast("Yeringizga sig'adigan model topilmadi. Yer o'lchamini tekshiring."); return; } const c=l[0][1]; catPick(c,null); $('#catFit').checked=true; renderCatalog(); const el=document.querySelector(`#catGrid .maket[data-cat="${c.no}"]`); if(el) el.scrollIntoView({block:'nearest',behavior:'smooth'}); };
 /* ===== SketchUp uslubidagi maket rasmlari (haqiqiy 3D) ===== */
 let MKR=null; const MKCACHE={};
 /* Telefonlarda yengilroq grafika */
@@ -4423,6 +4447,10 @@ function houseSizeErr(A){ const hw=+A.houseW||0, hl=+A.houseL||0; if(!hw&&!hl) r
   if(hl>A.plotL-4) return `Uy chuqurligi (${fmt1(hl)} m) yer uzunligiga (${fmt1(A.plotL)} m) sig'maydi: oldida kamida 4 m hovli kerak. ${fmt1(Math.max(6,A.plotL-4))} m gacha qiling.`;
   return ''; }
 function quickGo(){ const A=S.A; if(S.yerBusy){ toast("Chizma o'qilyapti. Bir necha soniya kuting, keyin «Uyimni ko'rsat» ni bosing."); return; } { const hw=+A.houseW||0, hl=+A.houseL||0; const he=(!hw||!hl)?"Uy enini va uzunligini yozing.":((hw<6||hw>40||hl<6||hl>40)?"Uy eni va uzunligi 6–40 m oralig'ida bo'lsin.":''); if(he){ $('#qErr').textContent=he; $('#qHW').focus(); return; } } $('#qErr').textContent=''; A.tight=true;
+  /* Tayyor model: tanlangan guruhdan uy o'lchami va qavatiga eng mosi olinadi (uy o'lchami baribir aynan qoladi) */
+  if(A.catGrp&&A.catGrp!=='auto'){ const fl=+A.floors||2; const l=catBuild().filter(c=>c.grp===A.catGrp&&c.fl===fl).map(c=>[catFit(c,A),c]).sort((a,b)=>a[0]-b[0]); const pick=l.length?l[Math.floor(Math.random()*Math.min(5,l.length))][1]:null;
+    if(pick){ Object.assign(A,{catNo:pick.no,massing:pick.mk,layout:pick.layout,style:pick.style||pick.st,sub:pick.sub,styleFixed:true,roofShape:pick.roof,wall:pick.wc,wallFixed:true,_catQ:true}); if(pick.mk==='ayvon') A.ayvon=true; toast(`Model #${pick.no}: ${pick.n}`); } }
+  else if(A._catQ){ delete A._catQ; delete A.catNo; A.layout='auto'; A.massing=''; A.styleFixed=false; A.wallFixed=false; delete A.roofShape; }
   A.plotShape=A.plotShape||'rect'; A.rateManual=false; if(!A.seed) A.seed=1+Math.floor(Math.random()*90000); try{ saveDraft(); }catch(e){} if(!payGate(()=>{ generate(); show('result'); })) return; generate(); show('result'); }
 $('#qGo').onclick=quickGo;
 $('#wizSkip').onclick=()=>{ S.A.tight=false; if(!S.A.seed) S.A.seed=1+Math.floor(Math.random()*90000); try{ saveDraft(); }catch(e){} if(!payGate(()=>{ generate(); show('result'); })) return; generate(); show('result'); };
