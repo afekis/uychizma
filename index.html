@@ -128,7 +128,11 @@ body:not([data-scr=home]) header.top .logo:hover .crumb::before{transform:transl
 @media (max-width:340px){body:not([data-scr=home]) .top .logo{font-size:15px;gap:6px}}
 </style><script>try{if(/[?&]app=1/.test(location.search))sessionStorage.setItem('uc_app','1');if(sessionStorage.getItem('uc_app')||matchMedia('(display-mode: standalone)').matches||navigator.standalone)document.documentElement.classList.add('inapp');}catch(e){}</script>
 <style>html.inapp #seoInfo,html.inapp #installBtn{display:none!important}html.inapp body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}html.inapp input,html.inapp textarea,html.inapp [contenteditable]{-webkit-user-select:text;user-select:text}</style>
-<script>/* iPhone/Android ilova ichida: "ilovani yuklab oling" oynalari kerak emas */try{if(window.Capacitor||/UyChizmaApp/.test(navigator.userAgent))document.documentElement.classList.add('capapp');}catch(e){}</script><style>html.capapp #appDl,html.capapp #installBtn,html.capapp #iosDl,html.capapp #appSplash{display:none!important}</style>
+<script>/* iPhone/Android ilova ichida: "ilovani yuklab oling" oynalari kerak emas */try{if(window.Capacitor||/UyChizmaApp/.test(navigator.userAgent))document.documentElement.classList.add('capapp');}catch(e){}</script><style>html.capapp #appDl,html.capapp #installBtn,html.capapp #iosDl,html.capapp #appSplash{display:none!important}/* Xato maydonlar aniq qizil: ramka (fokusda ham) va ostidagi yozuv */
+input[aria-invalid=true],input[aria-invalid=true]:focus,.field input[aria-invalid=true]:focus-visible{border-color:#E5484D!important;box-shadow:0 0 0 3px rgba(229,72,77,.22)!important;outline:none!important}
+.ferr{color:#E5484D!important;font-weight:600}
+.ferr:empty{display:none}
+</style>
 <script>try{var t=localStorage.getItem('uychizma:theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0A1120"><link rel="apple-touch-icon" href="/img/apple-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="UyChizma">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/img/icon-192.png">
