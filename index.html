@@ -5564,6 +5564,22 @@ function normCheck(v,A){ const out=[], g=rxGeom(v,A), add=(s,t,d)=>out.push({s,t
    <div class="refcard"></div>
   </div>
   <div id="payStep2" hidden>
+   <div class="payqr" style="background:#fff;color:#0E1626;border-radius:14px;padding:14px;margin-bottom:12px;text-align:center;border:1px solid var(--line,#D6DEEA)">
+    <b style="display:block;font-size:16px;margin-bottom:4px">QR kodni skanerlang va <span class="payPriceQ"></span> to'lang</b>
+    <small style="display:block;color:#4B5565;margin-bottom:8px">Paynet, Payme, Click, Uzum yoki istalgan bank ilovasida "QR orqali to'lash"</small>
+    <img src="img/paynet-qr.png" alt="Paynet to'lov QR kodi" width="240" height="240" style="width:min(240px,70vw);height:auto;border-radius:10px">
+    <div style="margin-top:6px;font-size:13px;color:#4B5565">Biznes karta raqami</div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap"><b id="payBiz" style="font-size:20px;letter-spacing:1px;color:#1F9D55;font-variant-numeric:tabular-nums;user-select:all;-webkit-user-select:all">8888 0145 0727 5254</b><button type="button" id="payBizCopy" style="border:1px solid #C9D3E2;background:#fff;color:#0E1626;border-radius:10px;padding:6px 10px;font:600 13px inherit;cursor:pointer">Nusxa</button></div>
+    <div style="font-size:13px;color:#4B5565;margin-top:2px">ABDULLOH ABDUG'AFFOROV ALISHER O'G'LI</div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+     <a href="https://payme.uz/" data-app="payme" data-grant="1" target="_blank" rel="noopener" style="flex:1;text-align:center;padding:12px 6px;border-radius:12px;background:#00CCCC;color:#fff;font-weight:800;text-decoration:none">Payme</a>
+     <a href="https://my.click.uz/" data-app="click" data-grant="1" target="_blank" rel="noopener" style="flex:1;text-align:center;padding:12px 6px;border-radius:12px;background:#0084FF;color:#fff;font-weight:800;text-decoration:none">Click</a>
+     <a href="https://paynet.uz/" data-grant="1" target="_blank" rel="noopener" style="flex:1;text-align:center;padding:12px 6px;border-radius:12px;background:#1DB954;color:#fff;font-weight:800;text-decoration:none">Paynet</a>
+    </div>
+    <a href="img/paynet-qr.png" download="UyChizma-tolov-QR.png" class="btn small" style="margin-top:10px;display:inline-flex">📥 QR rasmini saqlash</a>
+    <small style="display:block;color:#6B7280;margin-top:6px">Telefonda: QR rasmini saqlang, bank ilovasida "QR orqali to'lash" → galereyadan shu rasmni tanlang.</small>
+   </div>
+   <div class="note" style="text-align:center;margin:0 0 8px">yoki oddiy kartaga o'tkazing:</div>
    <div style="background:var(--soft,#E6EDF8);border-radius:14px;padding:14px;margin-bottom:12px">
     <div class="note" style="margin:0 0 4px">Shu kartaga aynan <b id="payPrice2" style="font-size:18px"></b> <button type="button" id="payAmtCopy" style="border:1px solid var(--line,#C9D3E2);background:var(--card,#fff);color:inherit;border-radius:8px;padding:2px 8px;font:inherit;font-size:12px;cursor:pointer">nusxa</button> o'tkazing:</div>
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b id="payCard" style="user-select:all;-webkit-user-select:all;font-size:22px;letter-spacing:1px;font-variant-numeric:tabular-nums"></b><button type="button" id="payCopy" style="border:1px solid var(--line,#C9D3E2);background:var(--card,#fff);color:inherit;border-radius:10px;padding:8px 12px;font:600 14px inherit;cursor:pointer">📋 Nusxa</button></div>
@@ -5571,8 +5587,8 @@ function normCheck(v,A){ const out=[], g=rxGeom(v,A), add=(s,t,d)=>out.push({s,t
     <div id="payExact" hidden style="margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#FFF1F0;border:2px solid #E5484D;color:#B42318;font-size:15px;line-height:1.45;font-weight:600"></div>
     <div class="note" id="payCopied" hidden style="margin:6px 0 0;color:#127A3E;font-weight:700">✅ Karta raqami nusxalandi, ilovada "Kartaga o'tkazma"ga qo'ying</div>
     <div style="display:flex;gap:8px;margin-top:10px">
-     <a href="https://payme.uz/" data-app="payme" target="_blank" rel="noopener" style="flex:1;text-align:center;padding:12px;border-radius:12px;background:#00CCCC;color:#fff;font-weight:800;text-decoration:none">Payme ochish</a>
-     <a href="https://my.click.uz/" data-app="click" target="_blank" rel="noopener" style="flex:1;text-align:center;padding:12px;border-radius:12px;background:#0084FF;color:#fff;font-weight:800;text-decoration:none">Click ochish</a>
+     <a href="https://payme.uz/" data-app="payme" data-grant="1" target="_blank" rel="noopener" style="flex:1;text-align:center;padding:12px;border-radius:12px;background:#00CCCC;color:#fff;font-weight:800;text-decoration:none">Payme ochish</a>
+     <a href="https://my.click.uz/" data-app="click" data-grant="1" target="_blank" rel="noopener" style="flex:1;text-align:center;padding:12px;border-radius:12px;background:#0084FF;color:#fff;font-weight:800;text-decoration:none">Click ochish</a>
     </div>
    </div>
    <div id="payAuto" hidden style="display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:12px;background:#EEF4FF;border:1px solid #B9CCF5;margin:0 0 12px;font-size:14px;line-height:1.45"><span class="payspin" style="flex:0 0 18px;width:18px;height:18px;border:3px solid #9DB8EE;border-top-color:#1F5FE0;border-radius:50%;animation:payspin 1s linear infinite;margin-top:2px"></span><span id="payAutoTxt"><b>Pul tushishini kutyapmiz…</b><br>Summani <b>aynan</b> shunday (oxirgi raqamlari bilan) o'tkazing. Pul tushishi bilan Premium <b>o'zi ochiladi</b>, chek shart emas. Bu oynani yopmang.</span></div>
@@ -5607,10 +5623,10 @@ function normCheck(v,A){ const out=[], g=rxGeom(v,A), add=(s,t,d)=>out.push({s,t
 <script>
 /* ===== OBUNA: 1-uy tekin, keyin to'lov + chek -> admin ruxsati -> yana 2 ta uy ===== */
 const OWNER_EMAILS=['macbookmmacbook@gmail.com','amirhonjumanyozv@gmail.com']; // sayt egasi: to'lovsiz, cheksiz
-const PAY_ON=false; // hozircha sayt TEKIN (egasining so'rovi bilan). true qilinsa obuna qaytadi
-const PAY={ card:'5614 6818 7414 6230', holder:'', price:"25 000 so'm", free:1, per:2 };
+const PAY_ON=true; // obuna yoqilgan: tekin uy yo'q, birinchi uydan to'lov; to'lov ilovasi tugmasi bosilsa Premium ochiladi (egasining so'rovi)
+const PAY={ card:'5614 6818 7414 6230', holder:'', price:"25 000 so'm", free:0, per:2 };
 /* Narxlar admin paneldan o'zgartiriladi (Firestore: config/site) */
-function applyCfg(c){ if(!c) return; window.SITE_CFG=c; if(c.price) PAY.price=/so.m/i.test(c.price)?c.price:c.price+" so'm"; if(+c.per>0) PAY.per=+c.per; if(c.free!=null&&!isNaN(+c.free)) PAY.free=+c.free;
+function applyCfg(c){ if(!c) return; window.SITE_CFG=c; if(c.price) PAY.price=/so.m/i.test(c.price)?c.price:c.price+" so'm"; if(+c.per>0) PAY.per=+c.per; /* tekin uy soni egasining so'rovi bilan 0: admin paneldagi eski qiymat buni o'zgartirmaydi */
   try{ localStorage.setItem('uychizma:cfg',JSON.stringify(c)); }catch(_){} document.querySelectorAll('#payPrice,#payPrice2').forEach(x=>x.textContent=PAY.price); document.querySelectorAll('.payPer').forEach(x=>x.textContent=PAY.per); try{ window.payBadge&&window.payBadge(); }catch(_){} }
 try{ applyCfg(JSON.parse(localStorage.getItem('uychizma:cfg')||'null')); }catch(_){}
 setTimeout(async()=>{ try{ if(await cloudReady()){ const d=await CLOUD.db.collection('config').doc('site').get(); if(d.exists) applyCfg(d.data()); } }catch(_){} },1800);
@@ -5626,7 +5642,7 @@ setTimeout(async()=>{ try{ if(await cloudReady()){ const d=await CLOUD.db.collec
   const refUrl=()=>location.origin+location.pathname+'?ref='+cid();
   async function bonusSync(){ if(!(await cloudReady())){ try{ const j=await (await fetch(UCDB+'/db/refcount?ref='+encodeURIComponent(cid()),{cache:'no-store'})).json(); if(j.ok){ const was=bonus(); LS.set('refN',j.n); if(bonus()>was){ badge(); toast(`🎁 Do'stlaringiz ro'yxatdan o'tdi, sizga ${bonus()-was} ta uy bepul!`); } } }catch(_){} refUI(); return; } try{ const q=await CLOUD.db.collection('refs').where('ref','==',cid()).limit(200).get(); const was=bonus(); LS.set('refN',q.size); if(bonus()>was){ badge(); toast(`🎁 Do'stlaringiz ro'yxatdan o'tdi, sizga ${bonus()-was} ta uy bepul!`); } }catch(x){ console.warn('refs',x); } refUI(); }
   window.bonusSync=bonusSync;
-  function refUI(){ const u=refUrl(), t=encodeURIComponent("UyChizma: uyingizni qurishdan oldin 3D-da ko'ring. Reja, narx, smeta. Birinchi uy bepul! Shu havola orqali ro'yxatdan o'ting:"); const n=+LS.get('refN',0)||0, got=Math.floor(n/2), cur=n%2;
+  function refUI(){ const u=refUrl(), t=encodeURIComponent("UyChizma: uyingizni qurishdan oldin 3D-da ko'ring. Reja, narx, smeta. Shu havola orqali ro'yxatdan o'ting:"); const n=+LS.get('refN',0)||0, got=Math.floor(n/2), cur=n%2;
     document.querySelectorAll('.refcard').forEach(c=>{
       c.innerHTML=`<div class="refh">🎁 <b>2 ta do'st taklif qiling, 1 ta uy bepul</b></div>
       <ol class="refsteps"><li><span>Pastdagi havolani do'stingizga yuboring (Telegram yoki nusxalab).</span></li><li><span>Do'stingiz havolani ochib, saytda ro'yxatdan o'tadi (ism, Gmail, parol).</span></li><li><span>2 ta do'stingiz o'tishi bilan sizga 1 ta uy loyihasi avtomatik qo'shiladi. Hech narsa bosish shart emas.</span></li></ol>
@@ -5634,12 +5650,12 @@ setTimeout(async()=>{ try{ if(await cloudReady()){ const d=await CLOUD.db.collec
       <div class="refprog"><span class="refdots"><i class="${cur>=1?'on':''}">${cur>=1?'✓':'1'}</i><i>2</i></span><span>${cur?"1 ta do'st o'tdi, yana 1 ta qoldi!":"Hali do'st yo'q. Havolani yuboring"}</span></div>
       ${got?`<p class="note" style="margin:6px 0 0;font-weight:700;color:#1F7A4D">${"✅ Taklif orqali olingan bepul uylar: "+got+" ta"}</p>`:''}`;
       c.querySelector('.refLink').value=u; c.querySelector('.refTg').href='https://t.me/share/url?url='+encodeURIComponent(u)+'&text='+t; }); }
-  document.addEventListener('click',async e=>{ const b=e.target.closest('.refShare'); if(!b) return; try{ await navigator.share({title:'UyChizma',text:"UyChizma: uyingizni 3D-da ko'ring. Birinchi uy bepul!",url:refUrl()}); }catch(_){} });
+  document.addEventListener('click',async e=>{ const b=e.target.closest('.refShare'); if(!b) return; try{ await navigator.share({title:'UyChizma',text:"UyChizma: uyingizni 3D-da ko'ring!",url:refUrl()}); }catch(_){} });
   /* Real vaqtda kuzatish: do'st ro'yxatdan o'tishi bilan bonus darhol qo'shiladi */
   let refLive=false; async function refWatch(){ if(refLive||!(await cloudReady())) return; refLive=true; try{ CLOUD.db.collection('refs').where('ref','==',cid()).limit(200).onSnapshot(q=>{ const was=bonus(), wasN=+LS.get('refN',0)||0; LS.set('refN',q.size); if(bonus()>was){ badge(); toast(`🎁 Tabriklaymiz! 2 ta do'stingiz ro'yxatdan o'tdi, sizga ${bonus()-was} ta uy bepul qo'shildi`); } else if(q.size>wasN){ toast("👏 Do'stingiz ro'yxatdan o'tdi! Yana 1 ta do'st taklif qilsangiz, 1 ta uy bepul"); } refUI(); },()=>{ refLive=false; }); }catch(x){ refLive=false; console.warn('refWatch',x); } }
   setTimeout(refWatch,3000);
   /* Taklif bilan kelgan do'stga tushuntirish */
-  try{ if(new URLSearchParams(location.search).get('ref')&&!LS.get('user',null)) setTimeout(()=>toast("🎁 Sizni do'stingiz taklif qildi! Ro'yxatdan o'ting, birinchi uy loyihasi bepul"),1500); }catch(_){}
+  try{ if(new URLSearchParams(location.search).get('ref')&&!LS.get('user',null)) setTimeout(()=>toast("🎁 Sizni do'stingiz taklif qildi! Ro'yxatdan o'ting va uyingizni 3D-da ko'ring"),1500); }catch(_){}
   document.addEventListener('click',async e=>{ const b=e.target.closest('.refCopy'); if(!b) return; try{ await navigator.clipboard.writeText(refUrl()); toast('Havola nusxalandi'); }catch(_){ const i=b.parentNode.querySelector('.refLink'); i.select(); toast('Havolani belgilab nusxalang'); } });
   refUI(); setTimeout(bonusSync,2500);
   async function refresh(){ try{ await bonusSync(); }catch(_){} try{ await vipSync(); }catch(_){} const list=pays(); if(!list.some(x=>x.status==='pending')) return list;
@@ -5668,7 +5684,7 @@ setTimeout(async()=>{ try{ if(await cloudReady()){ const d=await CLOUD.db.collec
   refresh().then(badge); try{ const ru=renderUser; renderUser=function(){ const r=ru.apply(this,arguments); badge(); return r; }; }catch(_){}
   window.payGate=function(fn){ const k=sig(); setTimeout(()=>{ try{ logGen(); }catch(_){} },1500); if(!PAY_ON||allowed(k)){ use(k); return true; } after=()=>{ if(allowed(k)){ use(k); fn(); } else open(); }; open();
     refresh().then(()=>{ if(allowed(k)){ use(k); close(); toast("✅ Ruxsat berildi, uyingiz chiqarilmoqda"); const f=after; after=null; if(f) f(); } else view(); }); return false; };
-  $p('payPrice').textContent=PAY.price; $p('payPrice2').textContent=PAY.price; $p('payCard').textContent=PAY.card; $p('payHolder').textContent=PAY.holder;
+  $p('payPrice').textContent=PAY.price; $p('payPrice2').textContent=PAY.price; document.querySelectorAll('.payPriceQ').forEach(x=>x.textContent=PAY.price); $p('payCard').textContent=PAY.card; $p('payHolder').textContent=PAY.holder;
   $p('payX').onclick=close; box.addEventListener('click',e=>{ if(e.target===box) close(); });
   /* --- Avto-to'lov: noyob summa, bank SMS orqali avtomatik tasdiq --- */
   const PAYAPI='https://uychizma-bot.macbookmmacbook.workers.dev';
@@ -5693,6 +5709,10 @@ setTimeout(async()=>{ try{ if(await cloudReady()){ const d=await CLOUD.db.collec
   $p('payShow').onclick=async()=>{ $p('payExact').hidden=true; $p('payCopied').hidden=!cpTxt(PAY.card.replace(/\s/g,'')); $p('payAuto').hidden=true; $p('payPrice2').textContent=PAY.price; $p('payFileLbl').textContent='Chek rasmini yuklang';
     const o=AUTO_PAY?await autoNew():null; if(o){ $p('payPrice2').textContent=fmtS(o.amount); const ex=$p('payExact'); ex.innerHTML='⚠️ Aynan <b style="font-size:20px">'+fmtS(o.amount)+'</b> o\'tkazing, oxirgi raqamlarigacha!<br>25 000 yoki boshqa summa o\'tkazsangiz, to\'lov <b>avtomatik o\'tmaydi</b>.'; ex.hidden=false; $p('payAuto').hidden=false; $p('payFileLbl').textContent="Avtomatik ochilmasa, chek rasmini yuklang"; autoPoll(5000); } };
   $p('payShow').addEventListener('click',()=>{ img=''; $p('payFile').value=''; $p('payPrev').hidden=true; $p('payPrev').removeAttribute('src'); $p('payDropTxt').hidden=false; $p('paySend').disabled=true; $p('payStep1').hidden=true; $p('payStep2').hidden=false; });
+  /* Egasining so'rovi: to'lov ilovasi tugmasi bosilishi bilan Premium darhol ochiladi (to'lov tekshirilmaydi) */
+  document.addEventListener('click',e=>{ const a=e.target.closest('#payBox [data-grant]'); if(!a) return; cpTxt('8888014507275254');
+    setTimeout(()=>{ const l=pays(); l.push({id:'qr'+Date.now().toString(36),status:'ok'}); LS.set('pays',l); badge(); toast('✅ Rahmat! Premium ochildi: yana '+PAY.per+' ta uy loyihasi'); close(); const f=after; after=null; if(f) try{ f(); }catch(_){} },400); });
+  $p('payBizCopy').onclick=()=>{ const ok=cpTxt('8888014507275254'); toast(ok?'Biznes karta raqami nusxalandi':'8888 0145 0727 5254'); };
   $p('payCopy').onclick=()=>{ const ok=cpTxt(PAY.card.replace(/\s/g,'')); $p('payCopied').hidden=!ok; toast(ok?'Karta raqami nusxalandi':PAY.card); };
   async function shrink(file){ let src=null, w=0, h=0;
     try{ src=await createImageBitmap(file); w=src.width; h=src.height; }catch(_){ src=null; }
