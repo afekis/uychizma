@@ -155,6 +155,11 @@ body:not([data-scr=home]) header.top .logo:hover .crumb::before{transform:transl
 .ydraw .ycha{position:absolute;left:50%;bottom:-24px;transform:translateX(-50%);font-size:13px;font-weight:700;color:var(--muted,#6b7280)}
 .ydraw #yClr{position:absolute;top:8px;right:8px}
 @media (max-width:420px){.yshapes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pgTurn{transform-origin:left center;animation:pgTurn .65s cubic-bezier(.45,.05,.3,1) forwards;box-shadow:18px 0 40px rgba(0,0,0,.18);backface-visibility:hidden}
+@keyframes pgTurn{0%{transform:perspective(1800px) rotateY(0)}80%{opacity:1}100%{transform:perspective(1800px) rotateY(-105deg);opacity:0}}
+.panel.pgIn{animation:pgIn .65s ease both}@keyframes pgIn{0%{filter:brightness(.92)}100%{filter:none}}
+.panel.pgInB{transform-origin:left center;animation:pgInB .6s cubic-bezier(.2,.7,.2,1) both}@keyframes pgInB{0%{transform:perspective(1800px) rotateY(-100deg);opacity:0}20%{opacity:1}100%{transform:perspective(1800px) rotateY(0)}}
+@media (prefers-reduced-motion:reduce){.pgTurn{display:none}.panel.pgIn,.panel.pgInB{animation:none}}
 </style><script>try{if(/[?&]app=1/.test(location.search))sessionStorage.setItem('uc_app','1');if(sessionStorage.getItem('uc_app')||matchMedia('(display-mode: standalone)').matches||navigator.standalone)document.documentElement.classList.add('inapp');}catch(e){}</script>
 <style>html.inapp #seoInfo,html.inapp #installBtn{display:none!important}html.inapp body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}html.inapp input,html.inapp textarea,html.inapp [contenteditable]{-webkit-user-select:text;user-select:text}</style>
 <script>/* iPhone/Android ilova ichida: "ilovani yuklab oling" oynalari kerak emas */try{if(window.Capacitor||/UyChizmaApp/.test(navigator.userAgent))document.documentElement.classList.add('capapp');}catch(e){}</script><style>html.capapp #appDl,html.capapp #installBtn,html.capapp #iosDl,html.capapp #appSplash{display:none!important}/* Xato maydonlar aniq qizil: ramka (fokusda ham) va ostidagi yozuv */
@@ -4533,9 +4538,13 @@ function qSummary(){ const A=S.A, r=[]; const sh={rect:"To'rtburchak",tri:'Uchbu
   $('#qSum').innerHTML=r.map(([a,b])=>`<div><span>${esc(a)}</span><b>${esc(String(b))}</b></div>`).join(''); }
 function qGoPage(i,dir){ qBuildPages(); if(!QP.length) return; i=Math.max(0,Math.min(QP.length-1,i)); const old=QP[qPi], nw=QP[i];
   if(i===QP.length-1) qSummary();
-  QP.forEach(p=>{ if(p!==old&&p!==nw) p.className='qpage'; });
-  if(dir&&old&&old!==nw&&!matchMedia('(prefers-reduced-motion: reduce)').matches){ old.className='qpage '+(dir>0?'flipOut':'flipOutB'); nw.className='qpage on '+(dir>0?'flipIn':'flipInB'); setTimeout(()=>{ old.className='qpage'; nw.className='qpage on'; },650); }
-  else { if(old) old.className='qpage'; nw.className='qpage on'; }
+  /* butun oq varaq (sarlavha, savol, tugmalar) kitob varag'idek birga o'tadi */
+  const anim=dir&&old&&old!==nw&&!matchMedia('(prefers-reduced-motion: reduce)').matches, pan=$('#quick').closest('.panel')||$('#quick'); let cl=null;
+  if(anim&&dir>0){ const r=pan.getBoundingClientRect(), host=pan.offsetParent||document.body, hr=host.getBoundingClientRect(); cl=pan.cloneNode(true); cl.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id')); cl.removeAttribute('id'); cl.setAttribute('aria-hidden','true'); cl.classList.add('pgTurn');
+    Object.assign(cl.style,{position:'absolute',left:(r.left-hr.left+host.scrollLeft)+'px',top:(r.top-hr.top+host.scrollTop)+'px',width:r.width+'px',height:r.height+'px',margin:'0',zIndex:'30',pointerEvents:'none'}); host.appendChild(cl); }
+  QP.forEach(p=>{ p.className=p===nw?'qpage on':'qpage'; });
+  if(cl){ pan.classList.remove('pgIn','pgInB'); void pan.offsetWidth; pan.classList.add('pgIn'); setTimeout(()=>{ cl.remove(); pan.classList.remove('pgIn'); },700); }
+  else if(anim){ pan.classList.remove('pgIn','pgInB'); void pan.offsetWidth; pan.classList.add('pgInB'); setTimeout(()=>pan.classList.remove('pgInB'),700); }
   qPi=i; $('#qCount').textContent=`${i+1} / ${QP.length}`; $('#qNext').textContent=i===QP.length-1?'✅ Tasdiqlash':'Keyingi →'; $('#qAuto').hidden=i===QP.length-1; $('#qPrev').textContent=i===0?'← Rejimlar':'← Orqaga';
   if(nw.querySelector('#yCan')) setTimeout(yDraw,30); const sec=document.querySelector('[data-screen="wizard"]'); if(sec&&dir) sec.scrollIntoView({block:'start',behavior:'smooth'}); }
 $('#modeBack').onclick=()=>{ S.modePicked=false; syncQuick(); };
