@@ -31,7 +31,7 @@ async function notify(env, title, text) {
   await Promise.all(jobs);
 }
 const NOTE = { regs: '🆕 Yangi ro\'yxatdan o\'tish', feedback: '💬 Yangi fikr', orders: '📐 Yangi buyurtma', leads: '📩 Yangi so\'rov (usta/biznes)', ustalar: '👷 Yangi usta ro\'yxatdan o\'tdi', resets: '🔑 Parol tiklash so\'rovi' };
-const loginPage = err => `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>UyChizma — admin</title><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:linear-gradient(115deg,#061A55,#11358F);font:16px system-ui;color:#0E1626"><form method="post" action="/login" style="background:#fff;padding:28px 24px;border-radius:18px;width:min(340px,90vw);display:grid;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.3)"><div style="font-size:22px;font-weight:800">⚙️ UyChizma admin</div><label style="font-size:14px;color:#566275">Admin kodi</label><input name="code" type="password" autocomplete="current-password" required autofocus style="font:inherit;padding:12px;border:1px solid #D6DEEA;border-radius:10px"><button style="font:inherit;font-weight:700;padding:12px;border:0;border-radius:10px;background:#1F5FE0;color:#fff;cursor:pointer">Kirish</button>${err ? `<div style="color:#C62828;font-size:14px">${err}</div>` : ''}</form>`;
+const loginPage = err => `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>UyChizma — admin</title><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:linear-gradient(115deg,#061A55,#11358F);font:16px system-ui;color:#0E1626"><form method="post" action="/login" style="background:#fff;padding:28px 24px;border-radius:18px;width:min(340px,90vw);display:grid;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.3)"><div style="font-size:22px;font-weight:800">⚙️ UyChizma admin</div><label style="font-size:14px;color:#566275">Admin kodi</label><input name="code" type="password" autocomplete="current-password" required autofocus style="font:inherit;padding:12px;border:1px solid #D6DEEA;border-radius:10px"><button style="font:inherit;font-weight:700;padding:12px;border:0;border-radius:10px;background:#1F5FE0;color:#fff;cursor:pointer">Kirish</button>${err ? `<div style="color:#C62828;font-size:14px">${err}</div>` : ''}<a href="https://uychzma.uz/?go=admin" style="text-align:center;color:#11358F;font-weight:700;text-decoration:none;padding:10px;border:2px solid #11358F;border-radius:12px">G  Google bilan kirish</a></form>`;
 const line = o => ['name', 'phone', 'city', 'email', 'company', 'plan', 'region', 'text', 'note', 'login'].filter(k => o[k]).map(k => `${k}: ${String(o[k]).slice(0, 200)}`).join('\n');
 
 export default {
@@ -141,6 +141,28 @@ export default {
     /* ===== Admin panel faqat alohida manzilda: panel.uychizma.workers.dev (kod bilan kirish, cookie) ===== */
     const PANEL = url.hostname.startsWith('panel.');
     const ck = PANEL ? (req.headers.get('Cookie') || '').match(/(?:^|;\s*)uca=([^;]+)/) : null; const okC = !!(ck && env.ADMIN_KEY && ck[1] === await sign({ BOT_TOKEN: env.ADMIN_KEY }, 'panel'));
+    /* ===== Google bilan kirish: saytda egasi Google orqali kirgan bo'lsa, saytdagi "Admin panel" tugmasi shu yerni ochadi ===== */
+    if (PANEL && url.pathname === '/glogin' && req.method === 'GET') {
+      return new Response(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>UyChizma — admin</title><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:linear-gradient(115deg,#061A55,#11358F);font:16px system-ui;color:#fff"><p id="m">Google akkaunt tekshirilmoqda…</p><script>
+const OK=['https://uychzma.uz','https://www.uychzma.uz','https://afekis.github.io'];const m=document.getElementById('m');let done=false;
+addEventListener('message',async e=>{ if(done||!OK.includes(e.origin)||!e.data||e.data.t!=='uc-tok'||typeof e.data.tok!=='string') return; done=true;
+  try{ const r=await fetch('/admin/google',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({tok:e.data.tok})}); const j=await r.json(); if(j.ok){ location.replace('/admin'); return; } m.textContent=j.error==='notowner'?'Bu Google akkaunt admin emas.':'Kirib bo\\'lmadi. Saytdan qayta urinib ko\\'ring.'; }catch(_){ m.textContent='Internet xatosi. Qayta urinib ko\\'ring.'; } });
+const ping=()=>{ if(done||!opener) return; OK.forEach(o=>{ try{ opener.postMessage({t:'uc-ready'},o); }catch(_){} }); setTimeout(ping,400); }; ping();
+setTimeout(()=>{ if(!done) m.innerHTML='Saytda Google bilan kiring, keyin hisobingiz oynasidagi «⚙️ Admin panel» tugmasini bosing. Yoki <a style="color:#9fd" href="/">kod bilan kiring</a>.'; },6000);
+</script>`, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+    }
+    if (PANEL && url.pathname === '/admin/google' && req.method === 'POST') {
+      const ip = req.headers.get('CF-Connecting-IP') || ''; if (!(await ipLimit(env, 'rlgadm:' + ip, 20, 3600))) return J(req, { ok: false, error: 'limit' }, 429);
+      let b = {}; try { b = await req.json(); } catch (_) { }
+      const tok = String(b.tok || ''); if (tok.length < 100 || tok.length > 4000) return J(req, { ok: false, error: 'bad' }, 400);
+      const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=AIzaSyC9zJhKMXVnMd-wB72hcWkF-2sG4phnlto', { method: 'POST', headers: { 'content-type': 'application/json', 'Referer': 'https://uychzma.uz/' }, body: JSON.stringify({ idToken: tok }) });
+      const j = r.ok ? await r.json() : null; const u = j && j.users && j.users[0];
+      const OWN = ['amirhonjumanyozv@gmail.com', 'macbookmmacbook@gmail.com'];
+      const email = u && String(u.email || '').toLowerCase(); const google = u && (u.providerUserInfo || []).some(p => p.providerId === 'google.com');
+      if (!u) return J(req, { ok: false, error: 'bad' }, 401);
+      if (!OWN.includes(email) || !(u.emailVerified || google)) return J(req, { ok: false, error: 'notowner' }, 403);
+      return new Response(JSON.stringify({ ok: true }), { headers: { 'content-type': 'application/json', 'Set-Cookie': `uca=${await sign({ BOT_TOKEN: env.ADMIN_KEY }, 'panel')}; Path=/; Max-Age=2592000; HttpOnly; Secure; SameSite=Strict` } });
+    }
     if (PANEL && (url.pathname === '/' || url.pathname === '/login')) {
       if (url.pathname === '/login' && req.method === 'POST') {
         const ip = req.headers.get('CF-Connecting-IP') || ''; if (!(await ipLimit(env, 'rladm:' + ip, 8, 3600))) return H('Juda ko\'p urinish. 1 soatdan keyin qayta urinib ko\'ring.', false);
