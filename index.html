@@ -160,6 +160,15 @@ body:not([data-scr=home]) header.top .logo:hover .crumb::before{transform:transl
 .panel.pgIn{animation:pgIn .65s ease both}@keyframes pgIn{0%{filter:brightness(.92)}100%{filter:none}}
 .panel.pgInB{transform-origin:left center;animation:pgInB .6s cubic-bezier(.2,.7,.2,1) both}@keyframes pgInB{0%{transform:perspective(1800px) rotateY(-100deg);opacity:0}20%{opacity:1}100%{transform:perspective(1800px) rotateY(0)}}
 @media (prefers-reduced-motion:reduce){.pgTurn{display:none}.panel.pgIn,.panel.pgInB{animation:none}}
+/* Minimal ko'rinish: To'liq rejim ham Oson kabi */
+.wzMin #prog,.wzMin .pgTurn .progress,.pgTurn .progress{display:none!important}
+.wzMin #stepLabel{font-size:14px;font-weight:600;color:var(--muted,#6b7280);letter-spacing:0;text-transform:none}
+.wzMin .navrow{display:grid!important;grid-template-columns:auto 1fr;gap:10px;align-items:center}
+.wzMin #wizBack{background:#E5484D!important;border-color:#E5484D!important;color:#fff!important}
+.wzMin #wizSkip{justify-self:center}
+.wzMin #wizNext{grid-column:1 / -1;min-height:54px;font-size:18px}
+.wzMin [data-step] .flabel,.wzMin [data-step] h2{font-size:20px}
+#quick #qVid,#quick p:has(#qVid){display:none}
 </style><script>try{if(/[?&]app=1/.test(location.search))sessionStorage.setItem('uc_app','1');if(sessionStorage.getItem('uc_app')||matchMedia('(display-mode: standalone)').matches||navigator.standalone)document.documentElement.classList.add('inapp');}catch(e){}</script>
 <style>html.inapp #seoInfo,html.inapp #installBtn{display:none!important}html.inapp body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}html.inapp input,html.inapp textarea,html.inapp [contenteditable]{-webkit-user-select:text;user-select:text}</style>
 <script>/* iPhone/Android ilova ichida: "ilovani yuklab oling" oynalari kerak emas */try{if(window.Capacitor||/UyChizmaApp/.test(navigator.userAgent))document.documentElement.classList.add('capapp');}catch(e){}</script><style>html.capapp #appDl,html.capapp #installBtn,html.capapp #iosDl,html.capapp #appSplash{display:none!important}/* Xato maydonlar aniq qizil: ramka (fokusda ham) va ostidagi yozuv */
@@ -1198,7 +1207,7 @@ main.wrap{min-height:calc(100vh - var(--hdrH,104px) - 84px)} /* "Fikrlarni o'qis
       <p class="err" id="wizErr" role="alert"></p>
       <div class="navrow">
         <button class="btn back" id="wizBack" type="button">Orqaga</button>
-        <button class="btn ghost wskip" id="wizSkip" type="button" hidden>⏭ Qolganini sayt tanlasin</button>
+        <button class="btn ghost wskip" id="wizSkip" type="button" hidden>🤖 Qolganini sayt o'zi tanlasin</button>
         <button class="btn primary" id="wizNext" type="button">Keyingi</button>
       </div>
     </div>
@@ -3380,7 +3389,7 @@ function buildHouse(v,A){
   const plotPts=P.map(([a,b])=>PH(a,b));
   let basement=null; if(A.podval){ try{ basement=buildBasement(v,A,M); g.add(basement); }catch(e){ console.warn('podval',e); } }
   /* chizilgan bino shakli: uy qiyshiq devorlar bilan, ortiqchasi qirqiladi, chodir tom */
-  if(v.hpoly&&v.hpoly.length>=3){ try{ const H=v.hpoly, [bx0,by0,bx1,by1]=v.hbox, OFF=WT*0.6+0.03; const planes=[];
+  if(v.hpoly&&v.hpoly.length>=3){ try{ const H=v.hpoly, [bx0,by0,bx1,by1]=v.hbox, OFF=0.01; const planes=[];
     for(let i=0;i<H.length;i++){ const a=H[i], b=H[(i+1)%H.length], dx=b[0]-a[0], dy=b[1]-a[1], L=Math.hypot(dx,dy)||1; const nx=-dy/L, ny=dx/L; const n3=new THREE.Vector3(nx,0,-ny); planes.push(new THREE.Plane(n3,-(nx*a[0]+(-ny)*(-a[1]))+OFF)); }
     const planesL=planes.map(q=>q.clone()); g.userData.hclip={L:planesL,W:planes}; HCLIP.add(g); if(HCLIP.size>24) HCLIP.delete(HCLIP.values().next().value);
     const cl=new Map(); const clipM=m=>{ if(!m) return m; if(Array.isArray(m)) return m.map(clipM); if(!cl.has(m)){ const c=m.clone(); c.clippingPlanes=planes; c.clipShadows=true; cl.set(m,c); } return cl.get(m); };
@@ -3392,8 +3401,8 @@ function buildHouse(v,A){
       const X0=a[0],Z0=-a[1],X1=b[0],Z1=-b[1], L=Math.hypot(X1-X0,Z1-Z0); if(L<0.2) return; const ang=-Math.atan2(Z1-Z0,X1-X0);
       const w=new THREE.Mesh(new THREE.BoxGeometry(L+WT,Htop,WT),wm); w.position.set((X0+X1)/2,Htop/2,(Z0+Z1)/2); w.rotation.y=ang; w.castShadow=true; w.receiveShadow=true; floors[0].shell.add(w);
       const nx=-(b[1]-a[1])/L, ny=(b[0]-a[0])/L, nW=Math.floor((L-0.8)/3);
-      for(let k=0;k<nF;k++) for(let j=0;j<nW;j++){ const t=(j+0.5)/nW; const px=X0+(X1-X0)*t-nx*(WT/2+0.02), pz=Z0+(Z1-Z0)*t+ny*(WT/2+0.02); const gl=new THREE.Mesh(new THREE.PlaneGeometry(1.2,1.4),gm); gl.position.set(px,k*FHh+1.55,pz); gl.rotation.y=ang+Math.PI; floors[k].shell.add(gl);
-        const fr=new THREE.Mesh(new THREE.BoxGeometry(1.36,1.56,0.06),(M&&M.white)||wm); fr.position.set(px-(-nx)*0.0,k*FHh+1.55,pz); fr.rotation.y=ang; fr.position.x+= -nx*0.03; fr.position.z+= ny*0.03; floors[k].shell.add(fr); fr.renderOrder=-1; } });
+      for(let k=0;k<nF;k++) for(let j=0;j<nW;j++){ const t=(j+0.5)/nW; const px=X0+(X1-X0)*t-nx*(WT/2+0.05), pz=Z0+(Z1-Z0)*t+ny*(WT/2+0.05); const gl=new THREE.Mesh(new THREE.PlaneGeometry(1.2,1.4),gm); gl.position.set(px,k*FHh+1.55,pz); gl.rotation.y=ang+Math.PI; floors[k].shell.add(gl);
+        const fr=new THREE.Mesh(new THREE.BoxGeometry(1.36,1.56,0.06),(M&&M.white)||wm); fr.position.set(px+nx*0.05,k*FHh+1.55,pz-ny*0.05); fr.rotation.y=ang; floors[k].shell.add(fr); fr.renderOrder=-1; } });
     while(roof.children.length) roof.remove(roof.children[0]);
     const c=pCentroid(H), ov=0.55, O=H.map(([x,y])=>{ const dx=x-c[0], dy=y-c[1], d=Math.hypot(dx,dy)||1; return [x+dx/d*ov*1.25, y+dy/d*ov*1.25]; });
     const flat=(typeof RF!=='undefined'&&RF&&RF.shape==='tekis');
@@ -3853,12 +3862,14 @@ function syncInputs(){ document.querySelectorAll('.hsz').forEach(o=>{ if(documen
   plotInfo();
 }
 function renderStep(){
+  const sec=document.querySelector('[data-screen="wizard"]'), pan=sec&&sec.querySelector('.panel'), prv=S._ls; S._ls=S.step; const tt=(S.qmode==='toliq'&&prv!=null&&prv!==S.step&&sec&&!sec.hidden)?turnBegin(pan,S.step>prv?1:-1):null;
   syncInputs(); try{ syncQuick(); }catch(e){}
   $$('[data-step]').forEach(s=>s.hidden=+s.dataset.step!==S.step);
   $$('#prog span').forEach((s,i)=>s.classList.toggle('on',i<=S.step));
   $('#stepLabel').textContent=`${S.step+1} / ${NSTEP} · ${STEP_NAMES[S.step]}`;
-  $('#wizBack').disabled=S.step===0; $('#wizNext').textContent=S.step===NSTEP-1?'Variantlarni yaratish':'Keyingi';
+  $('#wizBack').disabled=false; $('#wizBack').textContent=S.step===0?'← Rejimlar':'← Orqaga'; $('#wizNext').textContent=S.step===NSTEP-1?'✅ Tasdiqlash':'Keyingi →';
   $('#wizErr').textContent='';
+  turnEnd(pan,tt); if(tt&&sec) sec.scrollIntoView({block:'start',behavior:'smooth'});
 }
 function saveDraft(){ LS.set('draft',S.A); }
 $('#shapeSeg').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; S.A.plotShape=b.dataset.v; if(b.dataset.v==='trap'&&!(S.A.plotBackW>0)) S.A.plotBackW=Math.round(S.A.plotW*0.6); syncInputs(); });
@@ -4453,7 +4464,7 @@ $('#moreVar').addEventListener('click',()=>{ S.A.seed=(S.A.seed||Math.floor(Math
 [['#roofShapeSeg','roofShape'],['#roofMatSeg','roofMat'],['#roofColSw','roofCol']].forEach(([s,k])=>$(s).addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; S.A[k]=b.dataset.v; syncInputs(); if(k==='roofShape'){ try{ renderRoofPics(); renderMakets3D(); }catch(e){} } }));
 $('#budget').addEventListener('input',e=>{ S.A.budget=+e.target.value; $('#budgetOut').textContent=money(S.A.budget); if(!S.A.rateManual){ S.A.rate=Math.round(RATE[S.A.style]*LUXK[luxOf(S.A)]/10)*10; $('#rate').value=S.A.rate; } });
 $('#rate').addEventListener('input',e=>{ S.A.rate=parseFloat(e.target.value)||0; S.A.rateManual=true; });
-$('#wizBack').onclick=()=>{ if(S.step>0){ S.step--; renderStep(); } };
+$('#wizBack').onclick=()=>{ if(S.step>0){ S.step--; renderStep(); } else { S.modePicked=false; syncQuick(); } };
 $('#wizNext').onclick=()=>{
   const A=S.A; A.tight=false;
   if(S.step===0 && (!(A.plotW>=9&&A.plotW<=60) || !(A.plotL>=15&&A.plotL<=80))){ $('#wizErr').textContent="Yer eni 9–60 m, uzunligi 15–80 m oralig'ida bo'lsin."; return; }
@@ -4538,7 +4549,7 @@ const CONTACT_TG=TG_USER;
   if(tg){ const t=b.querySelector('.ct-tg'); t.href=tg; t.textContent='✈️ Telegram: @'+CONTACT_TG; t.hidden=false; } })();
 /* ===== Tez rejim: 4 savol ===== */
 function syncQuick(){ const A=S.A; document.querySelectorAll('.hsz').forEach(o=>{ if(document.activeElement!==o) o.value=A[o.dataset.k]?A[o.dataset.k]:''; }); if(S.qmode!=='toliq'&&S.qmode!=='chizma') S.qmode='tez'; const m=S.qmode; $$('.qm').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));
-  const pk=!!S.modePicked||S.step>0; const qpk=$('#qPick'); if(qpk) qpk.hidden=pk; const mb=$('#modeBack'); if(mb) mb.hidden=!pk||m==='tez'||S.step>0;
+  const pk=!!S.modePicked||S.step>0; const qpk=$('#qPick'); if(qpk) qpk.hidden=pk; const mb=$('#modeBack'); if(mb) mb.hidden=!pk||m==='tez'||m==='toliq'||S.step>0; { const sc=document.querySelector('[data-screen="wizard"]'); if(sc) sc.classList.toggle('wzMin',m==='toliq'&&pk); }
   const q=$('#quick'), f=$('#fullStart'); if(q) q.hidden=!pk||m!=='tez'; if(f) f.hidden=!pk||m!=='toliq'; const cpn=$('#cplan'); if(cpn){ const was=cpn.hidden; cpn.hidden=!pk||m!=='chizma'; if(was&&!cpn.hidden&&S.cp) try{ cpOpen(); }catch(e){ console.error(e); } try{ cpNeedSync(); }catch(e){} } const nr=document.querySelector('[data-screen="wizard"] .navrow'); if(nr) nr.hidden=(m!=='toliq'&&S.step===0)||(!pk&&S.step===0); const qz=(m!=='toliq'&&S.step===0); $('#prog').hidden=qz; $('#stepLabel').hidden=qz;
   if(document.activeElement!==$('#qW')) $('#qW').value=A.plotW; if(document.activeElement!==$('#qL')) $('#qL').value=A.plotL;
   $$('#qFloors button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===A.floors))); $$('#qBeds button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===A.beds))); $$('#qStyle button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===A.style&&!A.sub)));
@@ -4604,15 +4615,15 @@ function qSummary(){ const A=S.A, r=[];
   const ex=['garage','ayvon','podval','sauna'].filter(k=>A[k]).map(k=>({garage:'Garaj',ayvon:'Ayvon',podval:'Podval',sauna:'Sauna'})[k]); r.push(['Qo\'shimcha',ex.join(', ')||'Yo\'q']);
   r.push(['Uslub',(SUBS[A.sub]&&SUBS[A.sub].n)||STYLE_NAME[A.style]||A.style||'Avto']);
   $('#qSum').innerHTML=r.map(([a,b])=>`<div><span>${esc(a)}</span><b>${esc(String(b))}</b></div>`).join(''); }
+/* butun oq varaqni kitob varag'idek aylantirish (Oson va To'liq rejimlar uchun bitta) */
+function turnBegin(pan,dir){ if(!pan||!dir||matchMedia('(prefers-reduced-motion: reduce)').matches) return null; if(dir<0) return {back:true};
+  const r=pan.getBoundingClientRect(), host=pan.offsetParent||document.body, hr=host.getBoundingClientRect(); const cl=pan.cloneNode(true); cl.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id')); cl.querySelectorAll('[data-step],[data-key],[data-m],.qm,.seg').forEach(e=>{ e.removeAttribute('data-step'); e.removeAttribute('data-key'); e.removeAttribute('data-m'); e.classList.remove('qm','seg'); }); cl.removeAttribute('id'); cl.setAttribute('aria-hidden','true'); cl.inert=true; cl.classList.add('pgTurn');
+  Object.assign(cl.style,{position:'absolute',left:(r.left-hr.left+host.scrollLeft)+'px',top:(r.top-hr.top+host.scrollTop)+'px',width:r.width+'px',height:r.height+'px',margin:'0',zIndex:'30',pointerEvents:'none'}); host.appendChild(cl); return {cl}; }
+function turnEnd(pan,t){ if(!t||!pan) return; pan.classList.remove('pgIn','pgInB'); void pan.offsetWidth; if(t.cl){ pan.classList.add('pgIn'); setTimeout(()=>{ t.cl.remove(); pan.classList.remove('pgIn'); },700); } else { pan.classList.add('pgInB'); setTimeout(()=>pan.classList.remove('pgInB'),700); } }
 function qGoPage(i,dir){ qBuildPages(); if(!QP.length) return; i=Math.max(0,Math.min(QP.length-1,i)); const old=QP[qPi], nw=QP[i];
   if(i===QP.length-1) qSummary();
-  /* butun oq varaq (sarlavha, savol, tugmalar) kitob varag'idek birga o'tadi */
-  const anim=dir&&old&&old!==nw&&!matchMedia('(prefers-reduced-motion: reduce)').matches, pan=$('#quick').closest('.panel')||$('#quick'); let cl=null;
-  if(anim&&dir>0){ const r=pan.getBoundingClientRect(), host=pan.offsetParent||document.body, hr=host.getBoundingClientRect(); cl=pan.cloneNode(true); cl.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id')); cl.removeAttribute('id'); cl.setAttribute('aria-hidden','true'); cl.classList.add('pgTurn');
-    Object.assign(cl.style,{position:'absolute',left:(r.left-hr.left+host.scrollLeft)+'px',top:(r.top-hr.top+host.scrollTop)+'px',width:r.width+'px',height:r.height+'px',margin:'0',zIndex:'30',pointerEvents:'none'}); host.appendChild(cl); }
-  QP.forEach(p=>{ p.className=p===nw?'qpage on':'qpage'; });
-  if(cl){ pan.classList.remove('pgIn','pgInB'); void pan.offsetWidth; pan.classList.add('pgIn'); setTimeout(()=>{ cl.remove(); pan.classList.remove('pgIn'); },700); }
-  else if(anim){ pan.classList.remove('pgIn','pgInB'); void pan.offsetWidth; pan.classList.add('pgInB'); setTimeout(()=>pan.classList.remove('pgInB'),700); }
+  const pan=$('#quick').closest('.panel')||$('#quick'); const tt=(old&&old!==nw)?turnBegin(pan,dir):null;
+  QP.forEach(p=>{ p.className=p===nw?'qpage on':'qpage'; }); turnEnd(pan,tt);
   qPi=i; $('#qCount').textContent=`${i+1} / ${QP.length}`; $('#qNext').textContent=i===QP.length-1?'✅ Tasdiqlash':'Keyingi →'; $('#qAuto').hidden=i===QP.length-1; $('#qPrev').textContent=i===0?'← Rejimlar':'← Orqaga';
   if(nw.querySelector('#yCan')) setTimeout(yDraw,30); const sec=document.querySelector('[data-screen="wizard"]'); if(sec&&dir) sec.scrollIntoView({block:'start',behavior:'smooth'}); }
 $('#modeBack').onclick=()=>{ S.modePicked=false; syncQuick(); };
@@ -4702,7 +4713,7 @@ function generate(keep){ S.introSeen={};
 function renderVariant(){
   const v=S.variants[S.active], A=S.A; try{ archPrefill(); }catch(e){}
   if(resV){ resV.stagesFn=()=>buildStages(v,S.A); resV.onVideo=(blob,ext)=>saveBlob(blob,`UyChizma-${v.key}-qurilish.${ext}`,'Video saqlandi'); resV.onVideoError=()=>toast("Bu brauzer video yozishni qo'llamaydi. Animatsiyani ekranda ko'rishingiz mumkin."); }
-  if(resV){ try{ resV.load(v,A); resV.err&&resV.err.remove(); S.introSeen=S.introSeen||{}; const ik=(A.seed||0)+'|'+v.key+'|'+v.name+'|'+fmt(v.area); if(!S.introSeen[ik]){ S.introSeen[ik]=1; try{ resV.introStart(); }catch(e){ console.error(e); resV.intro&&resV.introStop(); } } }catch(e){ console.error(e); if(!resV.err){ resV.err=document.createElement('p'); resV.err.className='vhint'; } resV.err.textContent="3D modelni chizishda xato bo'ldi. Rejalar va hisob pastda."; resV.el.appendChild(resV.err); } }
+  if(resV){ try{ resV.load(v,A); resV.err&&resV.err.remove(); S.introSeen=S.introSeen||{}; const ik=(A.seed||0)+'|'+v.key+'|'+v.name+'|'+fmt(v.area); if(false&&!S.introSeen[ik]){ S.introSeen[ik]=1; try{ resV.introStart(); }catch(e){ console.error(e); resV.intro&&resV.introStop(); } } }catch(e){ console.error(e); if(!resV.err){ resV.err=document.createElement('p'); resV.err.className='vhint'; } resV.err.textContent="3D modelni chizishda xato bo'ldi. Rejalar va hisob pastda."; resV.el.appendChild(resV.err); } }
   try{ aiAutoSoon(); }catch(e){ console.error(e); }
   try{ roomJob++; const rc=$('#roomCards'); if(rc) rc.innerHTML='<p class="note">Xonalar tayyorlanmoqda…</p>'; }catch(e){}
   const within=v.total<=A.budget;
