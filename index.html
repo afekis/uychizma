@@ -1810,6 +1810,8 @@ const BASE_RV={zamonaviy:'tekis',klassik:'tort',milliy:'tort'};
 function restyleNew(v,A,s){ const sub=SUBS[s]?s:'', st=sub?SUBS[s].b:s; S.rsN=(S.rsN||0)+1;
   if(A.layout==='custom'){ cpLook(v,s);
     v.desc='Uslub · '+(SUBS[s]?SUBS[s].n:(STYLE_NAME[s]||s)); v.forceRoof=true; finalize(v,Object.assign({},A,{roofShape:'auto',roofMat:'auto',roofCol:'auto'})); return v; }
+  /* aniq o'lchamli yoki chizilgan shakldagi uy: uslub almashsa ham shakli o'zgarmaydi */
+  if(A.tight||v.hshapeN){ restyle(v,A,s); v.forceRoof=true; finalize(v,Object.assign({},A,{roofShape:'auto',roofMat:'auto',roofCol:'auto'})); return v; }
   const pref=(MKPREF[s]||['kub']).filter(x=>x!==v.mk); const tries=pref.length?pref:(MKPREF[s]||['kub']);
   for(let t=0;t<tries.length;t++){ const mk=tries[(S.rsN+t)%tries.length], M=MAKETS.find(x=>x.id===mk);
     const A2=Object.assign({},A,{style:st,sub,styleFixed:true,massing:mk,layout:M?M.layout:'auto',roofShape:'auto',roofMat:'auto',roofCol:'auto',seed:((A.seed|0)+1)*31+S.rsN*7+t});
@@ -1983,6 +1985,10 @@ function extendCore(v,c){ const e=0.02, L=c.x, R=c.BW-c.x-c.w, F=c.y, B=c.BL-c.y
 const HCLIP=new Set();
 function hclipSync(){ HCLIP.forEach(g=>{ const h=g.userData.hclip; if(!h) return; g.updateMatrixWorld(true); h.L.forEach((pl,i)=>h.W[i].copy(pl).applyMatrix4(g.matrixWorld)); }); }
 function hcWrap(R){ if(!R||R.__hc) return R; const r0=R.render.bind(R); R.render=function(sc,cam){ if(HCLIP.size) try{ hclipSync(); }catch(_){} return r0(sc,cam); }; R.__hc=1; return R; }
+/* qavariq ko'pburchakni tashqariga d metr surish (zabor uydan 1 m) */
+function pOffset(P,d){ const n=P.length, L=[]; for(let i=0;i<n;i++){ const a=P[i], b=P[(i+1)%n], dx=b[0]-a[0], dy=b[1]-a[1], l=Math.hypot(dx,dy)||1, nx=dy/l, ny=-dx/l; L.push([[a[0]+nx*d,a[1]+ny*d],[b[0]+nx*d,b[1]+ny*d]]); }
+  const X=(p,q)=>{ const [a,b]=p,[c,e]=q; const d1x=b[0]-a[0], d1y=b[1]-a[1], d2x=e[0]-c[0], d2y=e[1]-c[1], den=d1x*d2y-d1y*d2x; if(Math.abs(den)<1e-9) return b; const t=((c[0]-a[0])*d2y-(c[1]-a[1])*d2x)/den; return [a[0]+d1x*t,a[1]+d1y*t]; };
+  return L.map((l,i)=>X(L[(i+n-1)%n],l)); }
 function applyHShape(v,shape){ const f0=v.floors[0]; let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9; f0.blocks.forEach(b=>{ x0=Math.min(x0,b.x); x1=Math.max(x1,b.x+b.w); y0=Math.min(y0,b.y); y1=Math.max(y1,b.y+b.h); });
   v.hshapeN=shape; let H=shape.map(([x,y])=>[x0+x*(x1-x0),y0+y*(y1-y0)]); if(pArea(H)<0) H.reverse(); v.hpoly=H; v.hbox=[x0,y0,x1,y1];
   v.floors.forEach(f=>{ f.open=f.open.filter(b=>{ const c=[b.x+b.w/2,b.y+b.h/2]; return inPoly(H,c[0],c[1]); });
@@ -2298,12 +2304,12 @@ function siteSVG(v,A){
   o.push(`<svg viewBox="${-pad} ${-L-pad} ${W+pad*2} ${L+pad*2+3.2}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hovli rejasi" font-family="Golos Text, sans-serif"><rect x="${-pad}" y="${-L-pad}" width="${W+pad*2}" height="${L+pad*2+3.2}" fill="#FFFFFF"></rect>`);
   o.push(`<rect x="${-pad}" y="0.6" width="${W+pad*2}" height="3.0" fill="#D5D7D9"></rect><text x="${W/2}" y="2.5" font-size="0.6" text-anchor="middle" fill="#555" letter-spacing="0.1">KO'CHA</text>`);
   o.push(`<polygon points="${P.map(([x,y])=>x+','+Y(y)).join(' ')}" fill="#E4EDD9" stroke="#4A4F55" stroke-width="0.22"></polygon>`);
-  o.push(`<rect x="0.2" y="${Y(SB-0.2)}" width="${A.plotW-0.4}" height="${SB-0.4}" fill="#ECECE8"></rect>`);
+  if(A.plotShape!=='poly') o.push(`<rect x="0.2" y="${Y(SB-0.2)}" width="${A.plotW-0.4}" height="${SB-0.4}" fill="#ECECE8"></rect>`);
   const hx=Y0.hx0, hy=Y0.hy0;
   Y0.items.filter(i=>i.type==='drive').forEach(i=>o.push(`<rect x="${i.x}" y="${Y(i.y+i.h)}" width="${i.w}" height="${i.h}" fill="#ECECE8" stroke="#999" stroke-width="0.05" stroke-dasharray="0.3 0.2"></rect>`));
   v.floors[0].open.forEach(b=>{ if(b.type==='columns') return; o.push(`<rect x="${b.x+hx}" y="${Y(b.y+hy+b.h)}" width="${b.w}" height="${b.h}" fill="#F3EEE4" stroke="#8A8F95" stroke-width="0.06" stroke-dasharray="0.3 0.2"></rect>`); });
   if(v.hpoly) o.push(`<polygon points="${v.hpoly.map(([x,y])=>(x+hx)+','+Y(y+hy)).join(' ')}" fill="#C9CED4" stroke="#3B4047" stroke-width="0.12"></polygon>`); else v.floors[0].blocks.forEach(b=>o.push(`<rect x="${b.x+hx}" y="${Y(b.y+hy+b.h)}" width="${b.w}" height="${b.h}" fill="#C9CED4" stroke="#3B4047" stroke-width="0.12"></rect>`));
-  if(v.floors[1]) v.floors[1].blocks.forEach(b=>o.push(`<rect x="${b.x+hx}" y="${Y(b.y+hy+b.h)}" width="${b.w}" height="${b.h}" fill="none" stroke="#3B4047" stroke-width="0.06" stroke-dasharray="0.4 0.25"></rect>`));
+  if(v.floors[1]&&!v.hpoly) v.floors[1].blocks.forEach(b=>o.push(`<rect x="${b.x+hx}" y="${Y(b.y+hy+b.h)}" width="${b.w}" height="${b.h}" fill="none" stroke="#3B4047" stroke-width="0.06" stroke-dasharray="0.4 0.25"></rect>`));
   const cx=v.W/2+hx, cy=Y((v.minY+v.D)/2+hy);
   o.push(`<text x="${cx}" y="${cy}" font-size="0.7" text-anchor="middle" font-weight="600" fill="#1A2330">UY · ${v.floors.length} qavat</text><text x="${cx}" y="${cy+0.85}" font-size="0.5" text-anchor="middle" fill="#3B4047" font-family="JetBrains Mono, monospace">${A.tight&&+A.houseW>=6?fmt1(A.houseW)+' × '+fmt1(A.houseL):fmt1(v.W)+' × '+fmt1(v.D)} m</text>`);
   const lab=(i,t)=>`<text x="${i.x+i.w/2}" y="${Y(i.y+i.h/2)+0.18}" font-size="0.45" text-anchor="middle" fill="#1A2330">${t}</text>`;
@@ -4674,9 +4680,11 @@ function buildTight(A){
   /* zabor uydan har tomonga 1 m: yer = uy (ayvon bilan) + 2 m */
   const span=v=>{ let x0=1e9,x1=-1e9; v.floors.forEach(f=>f.blocks.concat(f.open).forEach(b=>{ x0=Math.min(x0,b.x); x1=Math.max(x1,b.x+b.w); })); return [x0,x1]; };
   const q=n=>Math.round(n*100)/100;
-  const pw=q(hw+2), pl=q(hl+2), PF=(A.plotShape==='poly'&&A.poly)?polyFit(A.poly,hw,hl,1):null;
-  if(PF) Object.assign(A,NOYARD); else Object.assign(A,NOYARD,{plotShape:'rect',plotW:pw,plotL:pl});
-  vs.forEach(v=>{ const s=span(v); v.pos=PF?{x:q(PF.x-s[0]),y:q(PF.y-v.minY)}:{x:q(1-s[0]),y:q(1-v.minY)}; v.notes=(v.notes||[]).filter(n=>!/\byer|chegara|chiqib ketishi|qo'shni|Siz so'ragan uy o'lchami/i.test(n)); { const g=v.floors[0].rooms.find(r=>r.t==='garage'); if(g&&Math.max(g.w,g.h)<5.2) v.notes.push("Garaj chuqurligi "+fmt2(Math.max(g.w,g.h))+" m: kichik yengil mashina sig'adi. Kattaroq mashina uchun uy uzunligini oshiring."); } if(A.cnt&&Object.keys(A.cnt).length&&v.floors.some(f=>f.rooms.some(r=>!r.part&&r.t!=='circ'&&r.t!=='stair'&&Math.min(r.w,r.h)<1.15))) v.notes.push("Shu o'lchamdagi uyga xonalar ko'p: ba'zi xonalar tor (1 m atrofida) chiqdi. Xonalar sonini kamaytiring yoki uyni kattaroq yozing."); v.yard=placeYard(v,A); v.total=v.cost+v.yard.cost+v.podCost; });
+  const pw=q(hw+2), pl=q(hl+2); let SH=null;
+  /* chizilgan shakldagi uy: yer ham shu shaklda, zabor uydan har tomonga 1 m */
+  if(vs[0]&&vs[0].hpoly){ const O=pOffset(vs[0].hpoly,1), ox=Math.min(...O.map(p=>p[0])), oy=Math.min(...O.map(p=>p[1])); const P=O.map(([x,y])=>[q(x-ox),q(y-oy)]); SH={dx:-ox,dy:-oy}; Object.assign(A,NOYARD,{plotShape:'poly',poly:P,plotW:q(Math.max(...P.map(p=>p[0]))),plotL:q(Math.max(...P.map(p=>p[1])))}); }
+  else { delete A.poly; Object.assign(A,NOYARD,{plotShape:'rect',plotW:pw,plotL:pl}); }
+  vs.forEach(v=>{ const s=span(v); v.pos=SH?{x:q(SH.dx),y:q(SH.dy)}:{x:q(1-s[0]),y:q(1-v.minY)}; v.notes=(v.notes||[]).filter(n=>!/\byer|chegara|chiqib ketishi|qo'shni|Siz so'ragan uy o'lchami/i.test(n)); { const g=v.floors[0].rooms.find(r=>r.t==='garage'); if(g&&Math.max(g.w,g.h)<5.2) v.notes.push("Garaj chuqurligi "+fmt2(Math.max(g.w,g.h))+" m: kichik yengil mashina sig'adi. Kattaroq mashina uchun uy uzunligini oshiring."); } if(A.cnt&&Object.keys(A.cnt).length&&v.floors.some(f=>f.rooms.some(r=>!r.part&&r.t!=='circ'&&r.t!=='stair'&&Math.min(r.w,r.h)<1.15))) v.notes.push("Shu o'lchamdagi uyga xonalar ko'p: ba'zi xonalar tor (1 m atrofida) chiqdi. Xonalar sonini kamaytiring yoki uyni kattaroq yozing."); v.yard=placeYard(v,A); v.total=v.cost+v.yard.cost+v.podCost; });
   return vs; }
 function generate(keep){ S.introSeen={};
   S.variants=(S.A.tight&&S.A.layout!=='custom')?buildTight(S.A):buildVariants(S.A); S.active=Math.min(keep||0,S.variants.length-1); S.edit=cloneEdits(S.A.rooms);
