@@ -5751,7 +5751,7 @@ function normCheck(v,A){ const out=[], g=rxGeom(v,A), add=(s,t,d)=>out.push({s,t
 <script>
 /* ===== OBUNA: 1-uy tekin, keyin to'lov + chek -> admin ruxsati -> yana 2 ta uy ===== */
 const OWNER_EMAILS=['macbookmmacbook@gmail.com','amirhonjumanyozv@gmail.com']; // sayt egasi: to'lovsiz, cheksiz
-const PAY_ON=true; // obuna yoqilgan: tekin uy yo'q, birinchi uydan to'lov; to'lov ilovasi tugmasi bosilsa Premium ochiladi (egasining so'rovi)
+const PAY_ON=false; // hozircha to'lov o'chirilgan: sayt tekin (egasining so'rovi). true qilinsa QR va to'lov oynasi qaytadi
 const PAY={ card:'5614 6818 7414 6230', holder:'', price:"25 000 so'm", free:0, per:2 };
 /* Narxlar admin paneldan o'zgartiriladi (Firestore: config/site) */
 function applyCfg(c){ if(!c) return; window.SITE_CFG=c; if(c.price) PAY.price=/so.m/i.test(c.price)?c.price:c.price+" so'm"; if(+c.per>0) PAY.per=+c.per; /* tekin uy soni egasining so'rovi bilan 0: admin paneldagi eski qiymat buni o'zgartirmaydi */
