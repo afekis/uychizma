@@ -1978,11 +1978,11 @@ function finalize(v,A){
   let mx=v.D; v.floors.forEach(f=>f.blocks.concat(f.open).forEach(b=>{ mx=Math.max(mx,b.y+b.h); })); v.maxY=mx;
   v.bedCount = v.floors.reduce((s,f)=>s+f.rooms.filter(r=>r.t==='bed'&&!r.part&&/Yotoq|Ota-ona|Mehmon yotoq/.test(r.n)).length,0);
   v.rate = A.rateManual ? A.rate : Math.round(RATE[v.style]*LUXK[v.lux]*(REGK[regOf(A)]||1)/10)*10; v.region=regOf(A);
+  if(v.hshapeN) applyHShape(v,v.hshapeN);
   v.mat = materials(v,A);
   v.yard = placeYard(v,A);
   v.cost = v.area*v.rate;
   v.podA = A.podval ? Math.round(v.floors[0].blocks.reduce((s,b)=>s+b.w*b.h,0)*10)/10 : 0; v.podCost = Math.round(v.podA*v.rate*0.55/100)*100;
-  if(v.hshapeN) applyHShape(v,v.hshapeN);
   v.total = v.cost + v.yard.cost + v.podCost;
 }
 /* ===== Bino shakli (chizilgan qavariq ko'pburchak) ===== */
@@ -2013,8 +2013,14 @@ function pOffset(P,d){ const n=P.length, L=[]; for(let i=0;i<n;i++){ const a=P[i
   return L.map((l,i)=>X(L[(i+n-1)%n],l)); }
 function applyHShape(v,shape){ const f0=v.floors[0]; let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9; f0.blocks.forEach(b=>{ x0=Math.min(x0,b.x); x1=Math.max(x1,b.x+b.w); y0=Math.min(y0,b.y); y1=Math.max(y1,b.y+b.h); });
   v.hshapeN=shape; let H=shape.map(([x,y])=>[x0+x*(x1-x0),y0+y*(y1-y0)]); if(pArea(H)<0) H.reverse(); v.hpoly=H; v.hbox=[x0,y0,x1,y1];
-  v.floors.forEach(f=>{ f.open=f.open.filter(b=>{ const c=[b.x+b.w/2,b.y+b.h/2]; return inPoly(H,c[0],c[1]); });
+  v.floors.forEach(f=>{ f.open=f.open.filter(b=>{ const cl=(x,y)=>inPoly(H,Math.max(x0+0.3,Math.min(x1-0.3,x)),Math.max(y0+0.3,Math.min(y1-0.3,y))); const cy=b.y+b.h/2; return cl(b.x+0.2,cy)&&cl(b.x+b.w-0.2,cy)&&cl(b.x+b.w/2,cy); });
     f.rooms.forEach(r=>{ const A0=r.w*r.h, cp=pClip(rectP(r),H), ca=cp.length>=3?Math.abs(pArea(cp)):0; delete r.cpoly; delete r.gone; delete r.ca; if(ca<A0-0.05){ r.cpoly=cp; r.ca=ca; if(ca<2.0) r.gone=true; } }); });
+  v.floors.forEach((f,k)=>{ if(!f.openings||!f.segs) return; f.openings=f.openings.filter(o=>{ const sg=f.segs[o.si]; if(!sg) return true; const L=Math.hypot(sg.x1-sg.x0,sg.y1-sg.y0)||1, ux=(sg.x1-sg.x0)/L, uy=(sg.y1-sg.y0)/L;
+      const ins=t=>inPoly(H,sg.x0+ux*t-sg.nx*0.35,sg.y0+uy*t-sg.ny*0.35);
+      if(o.kind==='door'&&k===0){ /* kirish eshigi: xonaning ko'rinadigan devori o'rtasiga */ const r=o.room; let a0=0,a1=L; if(r){ const pr=[[r.x,r.y],[r.x+r.w,r.y],[r.x,r.y+r.h],[r.x+r.w,r.y+r.h]].map(([x,y])=>(x-sg.x0)*ux+(y-sg.y0)*uy); a0=Math.max(0,Math.min(...pr)); a1=Math.min(L,Math.max(...pr)); }
+        let best=null, cur=null; for(let t=a0+0.05;t<=a1-0.05+1e-6;t+=0.05){ if(ins(t)&&ins(t-0.04)&&ins(t+0.04)){ if(!cur) cur=[t,t]; else cur[1]=t; if(!best||cur[1]-cur[0]>best[1]-best[0]) best=[cur[0],cur[1]]; } else cur=null; }
+        if(best&&best[1]-best[0]>=o.w+0.3) o.c=(best[0]+best[1])/2; return true; }
+      return ins(o.c-o.w/2+0.1)&&ins(o.c+o.w/2-0.1); }); });
   { const oldA=v.area||0, fa=Math.abs(pArea(H)); const nA=Math.round(fa*v.floors.length*100)/100; if(oldA>0){ const k=nA/oldA; v.area=nA; if(v.cost) v.cost=Math.round(v.cost*k); } }
   return v; }
 function hShapeOK(v){ const H=v.hpoly; if(!H) return true; const f0=v.floors[0];
@@ -3406,19 +3412,30 @@ function buildHouse(v,A){
   let basement=null; if(A.podval){ try{ basement=buildBasement(v,A,M); g.add(basement); }catch(e){ console.warn('podval',e); } }
   /* chizilgan bino shakli: uy qiyshiq devorlar bilan, ortiqchasi qirqiladi, chodir tom */
   if(v.hpoly&&v.hpoly.length>=3){ try{ const H=v.hpoly, [bx0,by0,bx1,by1]=v.hbox, OFF=0.01; const planes=[];
-    for(let i=0;i<H.length;i++){ const a=H[i], b=H[(i+1)%H.length], dx=b[0]-a[0], dy=b[1]-a[1], L=Math.hypot(dx,dy)||1; const nx=-dy/L, ny=dx/L; const n3=new THREE.Vector3(nx,0,-ny); planes.push(new THREE.Plane(n3,-(nx*a[0]+(-ny)*(-a[1]))+OFF)); }
+    const onB=(p,q)=>Math.abs(p-q)<0.02, axE=(a,b)=>(onB(a[0],b[0])&&(onB(a[0],bx0)||onB(a[0],bx1)))||(onB(a[1],b[1])&&(onB(a[1],by0)||onB(a[1],by1)));
+    /* faqat qiyshiq qirralar qirqadi: to'g'ri devorlardagi ayvon, zinapoya, kozirek saqlanadi */
+    for(let i=0;i<H.length;i++){ const a=H[i], b=H[(i+1)%H.length]; if(axE(a,b)) continue; const dx=b[0]-a[0], dy=b[1]-a[1], L=Math.hypot(dx,dy)||1; const nx=-dy/L, ny=dx/L; const n3=new THREE.Vector3(nx,0,-ny); planes.push(new THREE.Plane(n3,-(nx*a[0]+(-ny)*(-a[1]))+OFF)); }
     const planesL=planes.map(q=>q.clone()); g.userData.hclip={L:planesL,W:planes}; HCLIP.add(g); if(HCLIP.size>24) HCLIP.delete(HCLIP.values().next().value);
     const cl=new Map(); const clipM=m=>{ if(!m) return m; if(Array.isArray(m)) return m.map(clipM); if(!cl.has(m)){ const c=m.clone(); c.clippingPlanes=planes; c.clipShadows=true; cl.set(m,c); } return cl.get(m); };
     g.children.forEach(G=>{ if(G===site||G===roof) return; G.traverse(o=>{ if(o.isMesh||o.isLine||o.isPoints||o.isLineSegments) o.material=clipM(o.material); }); });
     const topBox=new THREE.Box3(); floors.forEach(F=>topBox.expandByObject(F.shell)); const Htop=isFinite(topBox.max.y)?topBox.max.y:v.floors.length*3.2, nF=v.floors.length, FHh=Htop/nF;
-    const wm=(M&&(M.wall||M.white))||new THREE.MeshStandardMaterial({color:0xEDE7DC}), gm=(M&&M.glass)||new THREE.MeshStandardMaterial({color:0x8FB8D6,metalness:0.3,roughness:0.1});
-    const on=(p,q)=>Math.abs(p-q)<0.02;
-    H.forEach((a,i)=>{ const b=H[(i+1)%H.length]; const ax=(on(a[0],b[0])&&(on(a[0],bx0)||on(a[0],bx1)))||(on(a[1],b[1])&&(on(a[1],by0)||on(a[1],by1))); if(ax) return;
+    const wm=(M&&(M.wall||M.white))||new THREE.MeshStandardMaterial({color:0xEDE7DC});
+    const gm=new THREE.MeshStandardMaterial({color:0x6F92AD,metalness:0.4,roughness:0.08,emissive:0x1A2633}), frm=(M&&M.frame)||new THREE.MeshStandardMaterial({color:0x2E3236}), sillM=(M&&M.white)||wm;
+    /* har qavat uchun asl devorning qoplamasi (tosh, yog'och, g'isht) olinadi */
+    /* qavat devori asl devor qoplamasi bilan bir xil: pastda M.ground, tepada M.wall */
+    const flM=floors.map((F,k)=>(M&&(k===0?(M.ground||M.wall):M.wall))||wm);
+    H.forEach((a,i)=>{ const b=H[(i+1)%H.length]; if(axE(a,b)) return;
       const X0=a[0],Z0=-a[1],X1=b[0],Z1=-b[1], L=Math.hypot(X1-X0,Z1-Z0); if(L<0.2) return; const ang=-Math.atan2(Z1-Z0,X1-X0);
-      const w=new THREE.Mesh(new THREE.BoxGeometry(L+WT,Htop,WT),wm); w.position.set((X0+X1)/2,Htop/2,(Z0+Z1)/2); w.rotation.y=ang; w.castShadow=true; w.receiveShadow=true; floors[0].shell.add(w);
-      const nx=-(b[1]-a[1])/L, ny=(b[0]-a[0])/L, nW=Math.floor((L-0.8)/3);
-      for(let k=0;k<nF;k++) for(let j=0;j<nW;j++){ const t=(j+0.5)/nW; const px=X0+(X1-X0)*t-nx*(WT/2+0.05), pz=Z0+(Z1-Z0)*t+ny*(WT/2+0.05); const gl=new THREE.Mesh(new THREE.PlaneGeometry(1.2,1.4),gm); gl.position.set(px,k*FHh+1.55,pz); gl.rotation.y=ang+Math.PI; floors[k].shell.add(gl);
-        const fr=new THREE.Mesh(new THREE.BoxGeometry(1.36,1.56,0.06),(M&&M.white)||wm); fr.position.set(px+nx*0.05,k*FHh+1.55,pz-ny*0.05); fr.rotation.y=ang; floors[k].shell.add(fr); fr.renderOrder=-1; } });
+      /* har qavat devori o'z qavatiga: ichki ko'rinishda yuqori qavat devori yashirinadi */
+      for(let k=0;k<nF;k++){ const yb=k===0?0:PL+k*FH, yt=k===nF-1?Htop:PL+(k+1)*FH, hh=Math.max(0.2,yt-yb); const w=new THREE.Mesh(new THREE.BoxGeometry(L+WT,hh,WT),flM[k]||wm); w.position.set((X0+X1)/2,yb+hh/2,(Z0+Z1)/2); w.rotation.y=ang; w.castShadow=true; w.receiveShadow=true; floors[k].shell.add(w); }
+      const nx=-(b[1]-a[1])/L, ny=(b[0]-a[0])/L, nW=Math.max(0,Math.floor((L-1.0)/3.2));
+      const put=(F,geo,mat,t,y,off)=>{ const m=new THREE.Mesh(geo,mat); m.position.set(X0+(X1-X0)*t-nx*off,y,Z0+(Z1-Z0)*t+ny*off); m.rotation.y=ang; F.add(m); return m; };
+      for(let k=0;k<nF;k++) for(let j=0;j<nW;j++){ const t=(j+0.5)/nW, wy=(k===0?PL:PL+k*FH)+1.5, F=floors[k].shell, ww=1.3, wh=1.5, fr=0.08, o=WT/2;
+        put(F,new THREE.BoxGeometry(ww-fr,wh-fr,0.03),gm,t,wy,o+0.015);
+        put(F,new THREE.BoxGeometry(ww,fr,0.1),frm,t,wy+wh/2-fr/2,o+0.05); put(F,new THREE.BoxGeometry(ww,fr,0.1),frm,t,wy-wh/2+fr/2,o+0.05);
+        [-1,1].forEach(sd=>{ const m=put(F,new THREE.BoxGeometry(fr,wh,0.1),frm,t,wy,o+0.05); m.position.x+=Math.cos(ang)*sd*(ww/2-fr/2); m.position.z+=-Math.sin(ang)*sd*(ww/2-fr/2); });
+        put(F,new THREE.BoxGeometry(0.07,wh-fr*2,0.08),frm,t,wy,o+0.045);
+        put(F,new THREE.BoxGeometry(ww+0.2,0.06,0.2),sillM,t,wy-wh/2-0.03,o+0.1); } });
     while(roof.children.length) roof.remove(roof.children[0]);
     const c=pCentroid(H), ov=0.55, O=H.map(([x,y])=>{ const dx=x-c[0], dy=y-c[1], d=Math.hypot(dx,dy)||1; return [x+dx/d*ov*1.25, y+dy/d*ov*1.25]; });
     const flat=(typeof RF!=='undefined'&&RF&&RF.shape==='tekis');
@@ -4716,6 +4733,10 @@ function buildTight(A){
   /* chizilgan bino shakli: xonalar shaklga qirqiladi; zina yoki kirish eshigi shakldan chiqib qolsa boshqa reja olinadi */
   if(Array.isArray(A.hshape)&&A.hshape.length>=3){ const sh=A.hshape; vs.forEach(v=>applyHShape(v,sh)); const good=vs.filter(hShapeOK), seen=new Set(good.map(v=>v.key));
     for(let t=1;good.length<vs.length&&t<=8;t++){ const alt=buildVariants(Object.assign({},Av,{seed:(Av.seed|0)+97*t,plan:['klassik','orqa','markaz','auto'][t%4]})); for(const v of alt){ applyHShape(v,sh); if(hShapeOK(v)&&good.length<vs.length){ v.key=vs[good.length].key; v.label=vs[good.length].label||v.label; good.push(v); } } }
+    /* kirish eshigi old devor o'rtasiga yaqin bo'lgan rejalar afzal */
+    const dSc=v=>{ const f=v.floors[0], d=(f.openings||[]).find(o=>o.kind==='door'); if(!d) return 9; const sg=f.segs[d.si]; if(!sg) return 9; if(!(sg.ny<0)) return 1.5; const L=Math.hypot(sg.x1-sg.x0,sg.y1-sg.y0)||1, px=sg.x0+(sg.x1-sg.x0)/L*d.c; const [bx0,,bx1]=v.hbox; return Math.abs(px-(bx0+bx1)/2)/((bx1-bx0)||1); };
+    if(good.length&&Math.min(...good.map(dSc))>0.22){ const t0=performance.now(); for(let t=9;t<=16&&performance.now()-t0<1500;t++){ const alt=buildVariants(Object.assign({},Av,{seed:(Av.seed|0)+97*t,plan:['klassik','orqa','markaz','auto'][t%4]})); for(const v of alt){ applyHShape(v,sh); if(hShapeOK(v)) good.push(v); } if(good.some(v=>dSc(v)<=0.15)) break; } }
+    good.sort((a,b)=>dSc(a)-dSc(b)); good.splice(vs.length);
     if(good.length) { const keep=good.concat(vs.filter(v=>!good.includes(v))).slice(0,vs.length); keep.forEach((v,i)=>{ v.key=vs[i].key; }); vs.splice(0,vs.length,...keep); }
     vs.forEach(v=>{ const gn=v.floors.flatMap(f=>f.rooms.filter(r=>r.gone&&!r.part).map(r=>r.n)); if(gn.length){ v.notes=(v.notes||[]); v.notes.push("Bu shaklga hamma xonalar sig'madi ("+gn.join(', ')+"). Uyni kattaroq yozing."); } });
     vs.forEach(v=>{ if(!hShapeOK(v)){ v.notes=(v.notes||[]); v.notes.push("Chizilgan shaklda zina yoki kirish eshigi joyi tor chiqdi. Uyni kattaroq yozing yoki shaklni kengroq chizing."); } }); }
