@@ -836,6 +836,7 @@ main.wrap{min-height:calc(100vh - var(--hdrH,104px) - 84px)} /* "Fikrlarni o'qis
   <div class="accav" id="accAv">U</div><h2 id="accH" style="margin:6px 0 2px;font-size:20px"></h2><p class="note" id="accInfo" style="margin:0 0 14px"></p>
   <button type="button" class="btn ghost" data-go="projects" id="accProj">📁 Mening loyihalarim</button>
   <button type="button" class="btn ghost" id="accFirm" hidden>🏢 Firma kabineti</button>
+  <button type="button" class="btn primary" id="accAdmin" hidden style="margin-bottom:8px">⚙️ Admin panel</button>
   <button type="button" class="btn danger" id="accOut">🚪 Akkauntdan chiqish</button>
   <button type="button" class="btn ghost" id="accDel" style="margin-top:8px;color:#D32F2F">🗑 Akkauntni o'chirish</button>
 </div></div>
@@ -3677,6 +3678,14 @@ async function accDelete(){ if(!S.user) return;
   ['projects','houses','draft','regSent','refSent','refBy','refN','fpMail'].forEach(k=>{ try{ localStorage.removeItem('uychizma:'+k); }catch(_){} });
   await accLogout(); toast("Akkaunt o'chirildi"); }
 async function accLogout(){ try{ if(window.firebase&&firebase.auth) await firebase.auth().signOut(); }catch(_){} S.user=null; S.gEmail=''; LS.set('user',null); LS.set('regSent',''); accClose(); renderUser(); try{ window.payBadge&&window.payBadge(); }catch(_){} show('home'); toast('Akkauntdan chiqdingiz'); }
+/* Egasi uchun: admin panelga Google akkaunt bilan kirish (parolsiz) */
+function isOwnerG(){ try{ const u=(window.firebase&&firebase.auth&&firebase.auth().currentUser)||CLOUD.user; return !!(u&&u.email&&OWNER_EMAILS.includes(String(u.email).toLowerCase())); }catch(_){ return false; } }
+setInterval(()=>{ const b=document.getElementById('accAdmin'); if(b) b.hidden=!isOwnerG(); },1500);
+try{ if(new URLSearchParams(location.search).get('go')==='admin') setTimeout(()=>{ if(isOwnerG()){ accOpen(); } else { toast("Google bilan kiring, keyin «⚙️ Admin panel» ni bosing"); try{ cloudLogin(); }catch(_){} } },2500); }catch(_){}
+$('#accAdmin').onclick=async()=>{ const PO='https://panel.uychizma.workers.dev'; if(!isOwnerG()){ toast("Avval Google bilan kiring"); return; }
+  const w=window.open(PO+'/glogin','_blank'); if(!w){ toast("Brauzer yangi oynani to'sdi. Ruxsat bering."); return; } let sent=false;
+  const on=async e=>{ if(e.origin!==PO||!e.data||e.data.t!=='uc-ready'||sent) return; sent=true; removeEventListener('message',on); try{ const u=firebase.auth().currentUser; const tok=await u.getIdToken(true); w.postMessage({t:'uc-tok',tok},PO); }catch(_){ toast("Google tokenini olib bo'lmadi. Qayta kiring."); } };
+  addEventListener('message',on); setTimeout(()=>removeEventListener('message',on),30000); };
 $('#userChip').onclick=accOpen; $('#accX').onclick=accClose; $('#accOut').onclick=accLogout; $('#accDel').onclick=accDelete; $('#accBox').addEventListener('click',e=>{ if(e.target.id==='accBox'||e.target.closest('#accProj')) accClose(); });
 
 
