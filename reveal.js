@@ -18,7 +18,7 @@
 
   var WORDS='h1,h2,h3,h4,p,figcaption,.flabel,.eyebrow,.note,.hint,.sub,.lbl,.muted,li';
   var BLOCKS='.card,.u,.i,.it,.plink,.panel,.field,.btn,.seg,.checks,.qcnt,.row2,.bjblk,.step3,.sc-card,.appdl,.viewer,.shtamp,.homego,.stylecard,.maket,.cplan,.tablebox,.svgbox,.chips,.plan,.price,.tips,.steps,.items,figure,table,img';
-  var NO='header,nav,.snav,.top,#splash,.promo,.modal,.coach,.toast,.toast-host,[role=dialog],dialog,.sheet,.fab,.pop,#fbBox,.fb,svg,select,option,canvas,[contenteditable],[aria-live]';
+  var NO='.qpages,.qnav,#qPick,header,nav,.snav,.top,#splash,.promo,.modal,.coach,.toast,.toast-host,[role=dialog],dialog,.sheet,.fab,.pop,#fbBox,.fb,svg,select,option,canvas,[contenteditable],[aria-live]';
   var STEP=50, MAXD=1300;
   function bad(el){ if(el.closest(NO)) return true; var cs=getComputedStyle(el); if(cs.position==='fixed'||cs.position==='sticky') return true; for(var p=el.parentElement;p&&p!==document.body;p=p.parentElement){ var ps=getComputedStyle(p).position; if(ps==='fixed'||ps==='sticky') return true; } return false; }
   function split(el){ var pairs=[], i=0, tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,null), list=[], n;
@@ -28,7 +28,7 @@
   function words(el){ var r=split(el); if(!r.count) return; el.getBoundingClientRect();
     requestAnimationFrame(function(){ requestAnimationFrame(function(){ el.classList.add('rv-on'); }); });
     setTimeout(function(){ r.pairs.forEach(function(x){ if(x[0].parentNode) x[0].parentNode.replaceChild(x[1],x[0]); }); el.classList.remove('rv-on'); }, Math.min(r.count*STEP,MAXD)+900); }
-  var io=new IntersectionObserver(function(es){ var k=0; es.forEach(function(e){ if(!e.isIntersecting) return; var el=e.target; io.unobserve(el);
+  var io=new IntersectionObserver(function(es){ var k=0; es.forEach(function(e){ if(!e.isIntersecting) return; var el=e.target; io.unobserve(el); if(el.closest('.qpages,.qnav,#qPick')){ el.classList.remove('rv-b'); return; }
       if(el.classList.contains('rv-b')){ el.style.transitionDelay=Math.min(k++*90,540)+'ms'; el.classList.add('rv-in'); setTimeout(function(){ el.style.transitionDelay=''; },1700); }
       else words(el); }); },{rootMargin:'0px 0px -6% 0px'});
   function arm(scope){ scope=scope||document;

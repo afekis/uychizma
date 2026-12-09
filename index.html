@@ -4504,6 +4504,7 @@ function qBuildPages(){ const Q=$('#quick'); if(!Q||Q.dataset.paged) return; Q.d
   const nav=document.createElement('div'); nav.className='qnav'; nav.innerHTML='<button type="button" class="btn qback" id="qPrev">← Orqaga</button><button type="button" class="btn ghost qauto" id="qAuto">🤖 Sayt o\'zi tanlasin</button><button type="button" class="btn primary qnext" id="qNext">Keyingi →</button>'; box.after(nav);
   const er=$('#qErr'); if(er) nav.after(er); [...Q.children].forEach(el=>{ if(el.matches('p.note')||el.id==='qGo') el.hidden=true; });
   QP=[...box.children];
+  /* savol sahifalarida faqat varaq o'tadi: matn va bloklar alohida animatsiya qilinmaydi */ [box,nav].forEach(r=>{ r.querySelectorAll('*').forEach(e=>{ e.__rv=1; e.classList.remove('rv-b','rv-in'); }); });
   $('#qPrev').onclick=()=>{ if(qPi===0){ S.modePicked=false; syncQuick(); return; } qGoPage(qPi-1,-1); };
   $('#qNext').onclick=()=>{ if(!qCheck()) return; if(qPi===QP.length-1){ quickGo(); return; } qGoPage(qPi+1,1); };
   $('#qAuto').onclick=()=>{ qAutoFill(); if(qPi<QP.length-1) qGoPage(qPi+1,1); }; }
