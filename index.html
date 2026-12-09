@@ -126,6 +126,35 @@ body:not([data-scr=home]) header.top .logo{padding:6px 10px 6px 0;border-radius:
 body:not([data-scr=home]) header.top .logo:hover .crumb::before{transform:translateX(-3px)}
 .logo .crumb::before{transition:transform .2s}
 @media (max-width:340px){body:not([data-scr=home]) .top .logo{font-size:15px;gap:6px}}
+/* Oson rejim: har bir savol alohida sahifa, kitob varag'idek o'tish */
+.qpages{position:relative;perspective:1600px}
+.qpage{display:none;transform-origin:left center;backface-visibility:hidden}
+.qpage.on{display:block}
+.qpage.flipOut{display:block;position:absolute;inset:0 0 auto 0;animation:qFlipOut .6s cubic-bezier(.45,.05,.3,1) forwards;z-index:2;background:var(--card,var(--paper,#fff));box-shadow:12px 0 30px rgba(0,0,0,.12)}
+.qpage.flipIn{animation:qFlipIn .6s cubic-bezier(.2,.7,.2,1) both}
+.qpage.flipOutB{display:block;position:absolute;inset:0 0 auto 0;animation:qFlipOutB .5s ease forwards;z-index:2}
+.qpage.flipInB{animation:qFlipInB .6s cubic-bezier(.2,.7,.2,1) both;transform-origin:left center;z-index:3;position:relative;background:var(--card,#fff)}
+@keyframes qFlipOut{0%{transform:rotateY(0);opacity:1}85%{opacity:1}100%{transform:rotateY(-100deg);opacity:0}}
+@keyframes qFlipIn{0%{transform:translateX(24px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes qFlipOutB{to{transform:translateX(30px);opacity:0}}
+@keyframes qFlipInB{0%{transform:rotateY(-100deg);opacity:0}15%{opacity:1}100%{transform:rotateY(0);opacity:1}}
+@media (prefers-reduced-motion:reduce){.qpage.flipOut,.qpage.flipOutB{display:none}.qpage.flipIn,.qpage.flipInB{animation:none}}
+.qpage .field{gap:12px}.qpage .flabel,.qpage label{font-size:20px;font-weight:700}
+.qnav{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;margin-top:18px}
+.qnav .qnext{grid-column:1 / -1;min-height:54px;font-size:18px}
+.qnav .qback{background:#E5484D!important;border-color:#E5484D!important;color:#fff!important}
+.qnav .qauto{justify-self:center}
+.qcount{font-size:14px;color:var(--muted,#6b7280);font-weight:600;margin-bottom:6px}
+.qsum{display:grid;gap:6px;font-size:15px}.qsum div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line,#ddd);padding:6px 0}.qsum b{text-align:right}
+.yshapes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.yshapes button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;border:2px solid var(--line,#ddd);border-radius:12px;background:transparent;color:inherit;font:600 13px inherit;cursor:pointer}
+.yshapes button[aria-pressed=true]{border-color:var(--accent,#1f7a8c);background:color-mix(in srgb,var(--accent,#1f7a8c) 10%,transparent)}
+.yshapes svg{width:44px;height:32px;fill:color-mix(in srgb,var(--accent,#1f7a8c) 18%,transparent);stroke:currentColor;stroke-width:2}
+.ydraw{position:relative;max-width:360px;width:100%;margin:0 auto}
+.ydraw canvas{width:100%;aspect-ratio:1;display:block;border-radius:16px;border:2px dashed var(--line,#ccc);background:repeating-linear-gradient(0deg,transparent 0 29px,rgba(127,127,127,.12) 29px 30px),repeating-linear-gradient(90deg,transparent 0 29px,rgba(127,127,127,.12) 29px 30px);touch-action:none;cursor:crosshair}
+.ydraw .ycha{position:absolute;left:50%;bottom:-24px;transform:translateX(-50%);font-size:13px;font-weight:700;color:var(--muted,#6b7280)}
+.ydraw #yClr{position:absolute;top:8px;right:8px}
+@media (max-width:420px){.yshapes{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style><script>try{if(/[?&]app=1/.test(location.search))sessionStorage.setItem('uc_app','1');if(sessionStorage.getItem('uc_app')||matchMedia('(display-mode: standalone)').matches||navigator.standalone)document.documentElement.classList.add('inapp');}catch(e){}</script>
 <style>html.inapp #seoInfo,html.inapp #installBtn{display:none!important}html.inapp body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}html.inapp input,html.inapp textarea,html.inapp [contenteditable]{-webkit-user-select:text;user-select:text}</style>
 <script>/* iPhone/Android ilova ichida: "ilovani yuklab oling" oynalari kerak emas */try{if(window.Capacitor||/UyChizmaApp/.test(navigator.userAgent))document.documentElement.classList.add('capapp');}catch(e){}</script><style>html.capapp #appDl,html.capapp #installBtn,html.capapp #iosDl,html.capapp #appSplash{display:none!important}/* Xato maydonlar aniq qizil: ramka (fokusda ham) va ostidagi yozuv */
@@ -264,7 +293,7 @@ section[data-screen]{display:flex;flex-direction:column;gap:28px}
 .catbar{display:flex;gap:10px;align-items:center;margin:10px 0;flex-wrap:wrap}.catbar input:not([type=checkbox]){flex:1;min-width:200px}.catbar select{padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit}.catfit{display:flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap}.maket .catno{position:absolute;left:8px;top:8px;background:rgba(8,14,28,.75);color:#fff;font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px}.maket{position:relative}
 .gpats{display:flex;flex-wrap:wrap;gap:8px}.gpats button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;border:2px solid var(--line);border-radius:10px;background:var(--paper);cursor:pointer;font-size:12px;min-width:84px}.gpats button[aria-pressed="true"]{border-color:var(--accent)}
 .disc{font-size:12px;line-height:1.45;background:#FFF6E0;color:#6A4A00;border:1px solid #F0D9A0;border-radius:10px;padding:8px 10px;margin:8px 0 0}
-.qmode{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.qm{display:flex;flex-direction:column;gap:3px;text-align:left;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--paper);cursor:pointer}.qm b{font-size:16px}.qm small{color:var(--muted,#6b7280);font-size:12.5px}.qm[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px rgba(31,95,224,.12)}
+.qmode{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.qpick .qm{min-height:120px;justify-content:center}.qpick .qm b{font-size:19px}.qm{display:flex;flex-direction:column;gap:3px;text-align:left;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--paper);cursor:pointer}.qm b{font-size:16px}.qm small{color:var(--muted,#6b7280);font-size:12.5px}.qm[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px rgba(31,95,224,.12)}
 .quick{display:flex;flex-direction:column;gap:14px}
 .wskip{margin-right:auto}
 @media (max-width:640px){.qmode{grid-template-columns:1fr}}
@@ -941,7 +970,7 @@ main.wrap{min-height:calc(100vh - var(--hdrH,104px) - 84px)} /* "Fikrlarni o'qis
       <div class="eyebrow" id="stepLabel">1 / 6 · Yer uchastkasi</div>
 
       <div data-step="0" class="field" style="gap:16px">
-        <div class="qmode" role="group" aria-label="Rejim"><button type="button" class="qm" data-m="tez" aria-pressed="true"><b>⚡ Tez</b><small>6 ta savol, 1 daqiqa</small></button><button type="button" class="qm" data-m="toliq" aria-pressed="false"><b>🧩 To'liq sozlash</b><small>9 qadam, hamma narsani o'zingiz tanlaysiz</small></button><button type="button" class="qm" data-m="chizma" aria-pressed="false"><b>📐 Chizmam bor</b><small>Chizmangiz bo'yicha uy, 1 daqiqa</small></button></div>
+        <div class="qpick" id="qPick"><h2 style="font-size:24px;margin:0 0 4px">Qanday boshlaymiz?</h2><p class="note" style="margin:0 0 12px">Birini tanlang. Keyin istalgan payt orqaga qaytishingiz mumkin.</p><div class="qmode" role="group" aria-label="Rejim"><button type="button" class="qm" data-m="tez" aria-pressed="true"><b>😊 Oson</b><small>Har bir savol alohida sahifada, 2 daqiqa</small></button><button type="button" class="qm" data-m="toliq" aria-pressed="false"><b>🧩 To'liq sozlash</b><small>9 qadam, hamma narsani o'zingiz tanlaysiz</small></button><button type="button" class="qm" data-m="chizma" aria-pressed="false"><b>📐 Chizmam bor</b><small>Chizmangiz bo'yicha uy, 1 daqiqa</small></button></div></div><button type="button" class="btn small qback" id="modeBack" hidden style="justify-self:start;background:#E5484D;border-color:#E5484D;color:#fff">← Orqaga</button>
         <div class="cplan" id="cplan" hidden>
           <h2 style="font-size:22px;margin:0">📐 Chizmangiz bo'yicha uy</h2>
         <div class="dream" id="yerBox">
@@ -989,6 +1018,19 @@ main.wrap{min-height:calc(100vh - var(--hdrH,104px) - 84px)} /* "Fikrlarni o'qis
         </div>
         <div class="quick" id="quick">
           <h2 style="font-size:22px">Uyingiz haqida bir necha savol</h2><p style="margin:-4px 0 6px"><a href="#vguide" id="qVid" style="font-weight:600">📹 Qanday ishlaydi? Video qo'llanmani ko'rish</a></p>
+          <div class="field qyer" id="qYer"><span class="flabel">Yeringiz shakli qanday?</span>
+            <p class="note" style="margin:0">Pastdagi maydonga barmog'ingiz yoki sichqoncha bilan yeringiz chegarasini <b>imzo qo'ygandek</b> chizing. Yoki tayyor shakllardan birini tanlang. Pastki tomoni: ko'cha.</p>
+            <div class="yshapes" id="yShapes">
+              <button type="button" data-s="rect"><svg viewBox="0 0 40 30"><path d="M6 26H34V4H6Z"/></svg>To'rtburchak</button>
+              <button type="button" data-s="tri"><svg viewBox="0 0 40 30"><path d="M4 26H36L20 4Z"/></svg>Uchburchak</button>
+              <button type="button" data-s="tri2"><svg viewBox="0 0 40 30"><path d="M20 26L36 4H4Z"/></svg>Teskari uchburchak</button>
+              <button type="button" data-s="trap"><svg viewBox="0 0 40 30"><path d="M4 26H36L28 4H12Z"/></svg>Trapetsiya</button>
+              <button type="button" data-s="qiy"><svg viewBox="0 0 40 30"><path d="M6 26H34V4L6 10Z"/></svg>Bir tomoni qiyshiq</button>
+              <button type="button" data-s="ing"><svg viewBox="0 0 40 30"><path d="M14 26H26V4H14Z"/></svg>Ingichka uzun</button>
+            </div>
+            <div class="ydraw"><canvas id="yCan" width="600" height="600" aria-label="Yer shaklini chizish maydoni"></canvas><span class="ycha">⬇ Ko'cha</span><button type="button" class="btn ghost small" id="yClr">↺ Tozalash</button></div>
+            <div class="row2"><div class="field"><label for="ySot">Yer maydoni, sotix</label><input id="ySot" type="number" inputmode="decimal" min="1" max="100" step="0.5" placeholder="masalan 6"></div><div class="field"><span class="flabel">&nbsp;</span><span class="note" id="yInfo" style="padding-top:12px">Shakl chizilmagan: oddiy to'rtburchak yer olinadi.</span></div></div>
+          </div>
           <div class="row2" hidden><div class="field"><label for="qW">1. Yer eni (ko'cha tomoni), m</label><input id="qW" type="number" inputmode="decimal" min="9" max="60" step="0.5" value="18"></div><div class="field"><label for="qL">Yer uzunligi, m</label><input id="qL" type="number" inputmode="decimal" min="15" max="80" step="0.5" value="30"></div></div>
           <div class="row2"><div class="field"><label for="qHW">1. Uy eni, m</label><input id="qHW" class="hsz" data-k="houseW" type="number" inputmode="decimal" min="6" max="40" step="0.1" placeholder="masalan 12"></div><div class="field"><label for="qHL">Uy uzunligi, m</label><input id="qHL" class="hsz" data-k="houseL" type="number" inputmode="decimal" min="6" max="40" step="0.1" placeholder="masalan 10"></div></div>
                     <div class="field"><span class="flabel">2. Necha qavat?</span><div class="seg" id="qFloors"><button type="button" data-v="1">1 qavat</button><button type="button" data-v="2">2 qavat</button></div></div>
@@ -1333,9 +1375,10 @@ const regOf=A=>(A&&A.region&&REGK[A.region]!==undefined)?A.region:((typeof S!=='
 const LUXA = {oddiy:0.9, orta:1, hashamatli:1.22};
 const WALL_ORDER = ['oq','bej','qum','gisht'];
 function luxOf(A){ if(A.lux && A.lux!=='auto') return A.lux; return A.budget<90000?'oddiy':(A.budget<220000?'orta':'hashamatli'); }
-function plotPoly(A){ const W=A.plotW, L=A.plotL; if(A.plotShape==='tri') return [[0,0],[W,0],[W/2,L]]; if(A.plotShape==='trap'){ const b=Math.min(60,Math.max(2,A.plotBackW||W)); return [[0,0],[W,0],[(W+b)/2,L],[(W-b)/2,L]]; } return [[0,0],[W,0],[W,L],[0,L]]; }
-function backWidth(A){ return A.plotShape==='tri'?0:(A.plotShape==='trap'?Math.min(60,Math.max(2,A.plotBackW||A.plotW)):A.plotW); }
-function widthAt(A,y){ const W=A.plotW; return W+(backWidth(A)-W)*Math.min(1,Math.max(0,y/A.plotL)); }
+function plotPoly(A){ const W=A.plotW, L=A.plotL; if(A.plotShape==='poly'&&Array.isArray(A.poly)&&A.poly.length>=3) return A.poly.map(p=>[p[0],p[1]]); if(A.plotShape==='tri') return [[0,0],[W,0],[W/2,L]]; if(A.plotShape==='trap'){ const b=Math.min(60,Math.max(2,A.plotBackW||W)); return [[0,0],[W,0],[(W+b)/2,L],[(W-b)/2,L]]; } return [[0,0],[W,0],[W,L],[0,L]]; }
+function polySpan(P,y){ const xs=[]; for(let i=0,j=P.length-1;i<P.length;j=i++){ const [xi,yi]=P[i],[xj,yj]=P[j]; if((yi>y)!==(yj>y)) xs.push(xi+(y-yi)*(xj-xi)/(yj-yi)); } return xs.length>=2?Math.max(...xs)-Math.min(...xs):0; }
+function backWidth(A){ if(A.plotShape==='poly') return polySpan(plotPoly(A),A.plotL*0.97); return A.plotShape==='tri'?0:(A.plotShape==='trap'?Math.min(60,Math.max(2,A.plotBackW||A.plotW)):A.plotW); }
+function widthAt(A,y){ if(A.plotShape==='poly') return polySpan(plotPoly(A),Math.min(A.plotL*0.999,Math.max(0.001,y))); const W=A.plotW; return W+(backWidth(A)-W)*Math.min(1,Math.max(0,y/A.plotL)); }
 function plotArea(A){ const p=plotPoly(A); let s=0; for(let i=0;i<p.length;i++){ const [x1,y1]=p[i],[x2,y2]=p[(i+1)%p.length]; s+=x1*y2-x2*y1; } return Math.abs(s)/2; }
 function inPoly(p,x,y){ let c=false; for(let i=0,j=p.length-1;i<p.length;j=i++){ const [xi,yi]=p[i],[xj,yj]=p[j]; if(((yi>y)!==(yj>y)) && (x<(xj-xi)*(y-yi)/(yj-yi)+xi)) c=!c; } return c; }
 
@@ -2236,7 +2279,7 @@ function siteSVG(v,A){
   { const gw2=(+A.gateW||4)/2; o.push(`<line x1="${Y0.gateX-gw2}" y1="0" x2="${Y0.gateX+gw2}" y2="0" stroke="#FFFFFF" stroke-width="0.3"></line><text x="${Y0.gateX}" y="1.3" font-size="0.42" text-anchor="middle" fill="#333">darvoza ${fmt1(+A.gateW||4)} m</text>`); }
   o.push(`<g stroke="#222" stroke-width="0.05"><line x1="0" y1="4.2" x2="${A.plotW}" y2="4.2"></line><line x1="0" y1="3.8" x2="0" y2="4.6"></line><line x1="${A.plotW}" y1="3.8" x2="${A.plotW}" y2="4.6"></line><line x1="-1.2" y1="0" x2="-1.2" y2="${-L}"></line></g>`);
   o.push(`<text x="${A.plotW/2}" y="4.05" font-size="0.5" text-anchor="middle" font-family="JetBrains Mono, monospace">${fmt(A.plotW*1000)}</text><text transform="translate(-1.4 ${-L/2}) rotate(-90)" font-size="0.5" text-anchor="middle" font-family="JetBrains Mono, monospace">${fmt(L*1000)}</text>`);
-  if(A.plotShape!=='rect') o.push(`<text x="${A.plotW/2}" y="${-L-0.5}" font-size="0.5" text-anchor="middle" font-family="JetBrains Mono, monospace">${A.plotShape==='tri'?'uchburchak uchi':'orqa eni '+fmt(backWidth(A)*1000)}</text>`);
+  if(A.plotShape!=='rect') o.push(`<text x="${A.plotW/2}" y="${-L-0.5}" font-size="0.5" text-anchor="middle" font-family="JetBrains Mono, monospace">${A.plotShape==='poly'?'siz chizgan yer':A.plotShape==='tri'?'uchburchak uchi':'orqa eni '+fmt(backWidth(A)*1000)}</text>`);
   o.push(`<text x="${W}" y="${-L-1}" font-size="0.45" text-anchor="end" fill="#555">Yer: ${fmt1(plotArea(A))} m² ≈ ${fmt1(plotArea(A)/100)} sotix</text></svg>`);
   return o.join('');
 }
@@ -3296,7 +3339,7 @@ function buildHouse(v,A){
 /* ================== Usta (builder) package ================== */
 const ART_URL='https://claude.ai/artifact/B8zyx7ev9s3vKLu8QknXbn';
 const FLAG_KEYS=['bigZal','darvoza','garage','ayvon','sauna','pool','gulzor','gazebo','tandir','playground','fountain','supa','podval','tight'];
-function encProject(A,vi,st){ return ['q',{rect:'r',trap:'z',tri:'t'}[A.plotShape]||'r',A.plotW,A.plotL,A.plotBackW||0,A.floors,A.family,A.beds,A.targetArea||0,FLAG_KEYS.map(k=>A[k]?1:0).join(''),A.trees|0,({auto:'a',oddiy:'d',orta:'o',hashamatli:'h'})[A.lux||'auto']||'a',A.style[0],(/^#/.test(A.wall)?'x'+A.wall.slice(1):A.wall),Math.round(A.budget/1000),A.rateManual?A.rate:0,vi,(st||A.style)[0]+({auto:'a',tekis:'t',ikki:'i',tort:'r',mansard:'s'}[A.roofShape]||'a')+({metall:'m',keramik:'k',yumshoq:'y',profnastil:'p'}[A.roofMat]||'a')+({auto:'a',grafit:'g',jigar:'j',qizil:'q',yashil:'y',kok:'k'}[A.roofCol]||(/^#/.test(A.roofCol||'')?'x':'a'))+'.'+(A.seed|0).toString(36)+'.'+(/^#/.test(A.roofCol||'')?A.roofCol.slice(1):'')+'.'+({auto:'a',ixcham:'c',erker:'e',L:'l',U:'u',orqaL:'m',orqaU:'n',darvoza:'d',ochiq:'o',custom:'k'}[A.layout||'auto']||'a')+(A.styleFixed?1:0)+(A.wallFixed?1:0)+(MK_ALPH[Math.max(0,MK_IDS().indexOf(A.massing||'auto'))]||'0')+Math.max(0,SUB_K.indexOf(A.sub||'')).toString(36)+Math.max(0,GATE_PAT_K.indexOf(A.gatePat||'oddiy')).toString(36)+Math.max(0,GATE_COL_K.indexOf(A.gateCol||'qora')).toString(36)+Math.max(0,['gisht','panjara','yaxlit','yoq'].indexOf(A.fence||'gisht'))+Math.max(0,Object.keys(REGK).indexOf(regOf(A))).toString(36)+Math.max(0,['auto','klassik','markaz','orqa'].indexOf(A.plan||'auto'))+'.'+encOpen(A)].join('-')+(hasEdits(A)?'-'+b64u(JSON.stringify(A.rooms)):'')+(A.layout==='custom'&&A.custom?'-K'+b64u(JSON.stringify(cpClean(A.custom))):'')+(A.tight&&A.houseW?'-H'+Math.round(A.houseW*10)+'x'+Math.round(A.houseL*10):'')+(A.tight&&A.cnt&&Object.keys(A.cnt).length?'-C'+Object.keys(CNT).map(k=>A.cnt[k]==null?'a':A.cnt[k]).join(''):''); }
+function encProject(A,vi,st){ return ['q',{rect:'r',trap:'z',tri:'t',poly:'p'}[A.plotShape]||'r',A.plotW,A.plotL,A.plotBackW||0,A.floors,A.family,A.beds,A.targetArea||0,FLAG_KEYS.map(k=>A[k]?1:0).join(''),A.trees|0,({auto:'a',oddiy:'d',orta:'o',hashamatli:'h'})[A.lux||'auto']||'a',A.style[0],(/^#/.test(A.wall)?'x'+A.wall.slice(1):A.wall),Math.round(A.budget/1000),A.rateManual?A.rate:0,vi,(st||A.style)[0]+({auto:'a',tekis:'t',ikki:'i',tort:'r',mansard:'s'}[A.roofShape]||'a')+({metall:'m',keramik:'k',yumshoq:'y',profnastil:'p'}[A.roofMat]||'a')+({auto:'a',grafit:'g',jigar:'j',qizil:'q',yashil:'y',kok:'k'}[A.roofCol]||(/^#/.test(A.roofCol||'')?'x':'a'))+'.'+(A.seed|0).toString(36)+'.'+(/^#/.test(A.roofCol||'')?A.roofCol.slice(1):'')+'.'+({auto:'a',ixcham:'c',erker:'e',L:'l',U:'u',orqaL:'m',orqaU:'n',darvoza:'d',ochiq:'o',custom:'k'}[A.layout||'auto']||'a')+(A.styleFixed?1:0)+(A.wallFixed?1:0)+(MK_ALPH[Math.max(0,MK_IDS().indexOf(A.massing||'auto'))]||'0')+Math.max(0,SUB_K.indexOf(A.sub||'')).toString(36)+Math.max(0,GATE_PAT_K.indexOf(A.gatePat||'oddiy')).toString(36)+Math.max(0,GATE_COL_K.indexOf(A.gateCol||'qora')).toString(36)+Math.max(0,['gisht','panjara','yaxlit','yoq'].indexOf(A.fence||'gisht'))+Math.max(0,Object.keys(REGK).indexOf(regOf(A))).toString(36)+Math.max(0,['auto','klassik','markaz','orqa'].indexOf(A.plan||'auto'))+'.'+encOpen(A)].join('-')+(hasEdits(A)?'-'+b64u(JSON.stringify(A.rooms)):'')+(A.layout==='custom'&&A.custom?'-K'+b64u(JSON.stringify(cpClean(A.custom))):'')+(A.plotShape==='poly'&&A.poly?'-P'+A.poly.map(q=>Math.round(q[0]*10)+'_'+Math.round(q[1]*10)).join('_'):'')+(A.tight&&A.houseW?'-H'+Math.round(A.houseW*10)+'x'+Math.round(A.houseL*10):'')+(A.tight&&A.cnt&&Object.keys(A.cnt).length?'-C'+Object.keys(CNT).map(k=>A.cnt[k]==null?'a':A.cnt[k]).join(''):''); }
 const GATE_PAT={oddiy:"Oddiy panjara",yaxlit:"Yaxlit list",panjara:"Kovka (bezakli)",kvadrat:"Katakli",shamol:"Quyosh nurlari",arka:"Arkasimon",naqsh:"Milliy naqsh"};
 const GATE_PAT_K=Object.keys(GATE_PAT), GATE_COL={qora:'#1E2023',grafit:'#3E4349',jigar:'#5A3A26',oq:'#EEEDE8',yashil:'#2F4A3A',kok:'#2A3F5E',oltin:'#9C7A3C',qizil:'#7A2E24'}, GATE_COL_K=Object.keys(GATE_COL);
 const GATE_COLN={qora:'Qora',grafit:'Grafit',jigar:'Jigarrang',oq:'Oq',yashil:"To'q yashil",kok:"To'q ko'k",oltin:'Oltin (bronza)',qizil:"To'q qizil"};
@@ -3320,11 +3363,12 @@ function decFurn(A,s){ if(s==null) return; const all=['tv','divan','kreslo','sto
 function b64u(s){ return btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'_').replace(/\//g,'.').replace(/=+$/,''); }
 function ub64(s){ return decodeURIComponent(escape(atob(s.replace(/_/g,'+').replace(/\./g,'/')))); }
 function decProject(s){ const p=s.split('-'); if(p[0]!=='q'||p.length<18) return null; const sty=c=>({z:'zamonaviy',k:'klassik',m:'milliy'}[c]||'klassik');
-  const A=Object.assign({},DEF,{plotShape:{r:'rect',z:'trap',t:'tri'}[p[1]]||'rect',plotW:+p[2],plotL:+p[3],plotBackW:+p[4],floors:+p[5]===1?1:2,family:+p[6],beds:Math.min(6,Math.max(2,+p[7])),targetArea:+p[8]||0,trees:Math.min(16,Math.max(0,+p[10]||0)),lux:{a:'auto',d:'oddiy',o:'orta',h:'hashamatli'}[p[11]]||'auto',style:sty(p[12]),wall:WALLC[p[13]]?p[13]:(/^x[0-9a-fA-F]{6}$/.test(p[13]||'')?'#'+p[13].slice(1).toLowerCase():'oq'),budget:(+p[14]||120)*1000});
+  const A=Object.assign({},DEF,{plotShape:{r:'rect',z:'trap',t:'tri',p:'poly'}[p[1]]||'rect',plotW:+p[2],plotL:+p[3],plotBackW:+p[4],floors:+p[5]===1?1:2,family:+p[6],beds:Math.min(6,Math.max(2,+p[7])),targetArea:+p[8]||0,trees:Math.min(16,Math.max(0,+p[10]||0)),lux:{a:'auto',d:'oddiy',o:'orta',h:'hashamatli'}[p[11]]||'auto',style:sty(p[12]),wall:WALLC[p[13]]?p[13]:(/^x[0-9a-fA-F]{6}$/.test(p[13]||'')?'#'+p[13].slice(1).toLowerCase():'oq'),budget:(+p[14]||120)*1000});
   FLAG_KEYS.forEach((k,i)=>{ A[k]=(p[9]||'')[i]==='1'; });
   if(+p[15]>0){ A.rate=+p[15]; A.rateManual=true; } else A.rateManual=false;
   { const r=p[17]||''; A.roofShape={a:'auto',t:'tekis',i:'ikki',r:'tort',s:'mansard'}[r[1]]||'auto'; A.roofMat={m:'metall',k:'keramik',y:'yumshoq',p:'profnastil'}[r[2]]||'auto'; A.roofCol={a:'auto',g:'grafit',j:'jigar',q:'qizil',y:'yashil',k:'kok'}[r[3]]||'auto';
     const ex=r.split('.'); A.seed=parseInt(ex[1]||'0',36)||0; if(r[3]==='x'&&/^[0-9a-fA-F]{6}$/.test(ex[2]||'')) A.roofCol='#'+ex[2].toLowerCase(); const lc=ex[3]||''; A.layout={a:'auto',c:'ixcham',e:'erker',l:'L',u:'U',m:'orqaL',n:'orqaU',d:'darvoza',o:'ochiq',k:'custom'}[lc[0]]||'auto'; A.styleFixed=lc[1]==='1'; A.wallFixed=lc[2]==='1'; A.massing=MK_IDS()[Math.max(0,MK_ALPH.indexOf(lc[3]||'0'))]||'auto'; A.plan=['auto','klassik','markaz','orqa'][+(lc[9]||0)]||'auto'; A.sub=SUB_K[parseInt(lc[4]||'0',36)]||''; A.gatePat=GATE_PAT_K[parseInt(lc[5]||'0',36)]||'oddiy'; A.gateCol=GATE_COL_K[parseInt(lc[6]||'0',36)]||'qora'; A.fence=['gisht','panjara','yaxlit','yoq'][+(lc[7]||0)]||'gisht'; if(lc[8]) A.region=Object.keys(REGK)[parseInt(lc[8],36)]||undefined; if(A.sub&&SUBS[A.sub]) A.style=SUBS[A.sub].b; decOpen(A,ex[4]); decFurn(A,ex[5]); }
+  { const pi=p.findIndex((x,i)=>i>=18&&/^P[\d_]+$/.test(x)); if(pi>=0){ const n=p[pi].slice(1).split('_').map(Number), P=[]; for(let i=0;i+1<n.length;i+=2) P.push([n[i]/10,n[i+1]/10]); if(P.length>=3&&P.length<=40){ A.poly=P; A.plotShape='poly'; A.plotW=Math.max(...P.map(q=>q[0])); A.plotL=Math.max(...P.map(q=>q[1])); } p.splice(pi,1); } else if(A.plotShape==='poly') A.plotShape='rect'; }
   { const hi=p.findIndex((x,i)=>i>=18&&/^H\d+x\d+$/.test(x)); if(hi>=0){ const m=p[hi].match(/^H(\d+)x(\d+)$/); A.houseW=Math.min(40,Math.max(6,+m[1]/10)); A.houseL=Math.min(40,Math.max(6,+m[2]/10)); p.splice(hi,1); } }
   { const ci=p.findIndex((x,i)=>i>=18&&/^C[0-9a]{9}$/.test(x)); if(ci>=0){ const c={}; Object.keys(CNT).forEach((k,j)=>{ const ch=p[ci][j+1]; if(ch!=='a') c[k]=Math.max(CNT[k].min,Math.min(CNT[k].max,+ch)); }); A.cnt=c; p.splice(ci,1); } }
   { const ki=p.findIndex((x,i)=>i>=18&&x[0]==='K'); if(ki>=0){ try{ A.custom=cpClean(JSON.parse(ub64(p[ki].slice(1)))); }catch(e){} p.splice(ki,1); } if(A.layout==='custom'&&!A.custom) A.layout='auto'; }
@@ -3530,7 +3574,7 @@ function show(name){
   if(name==='projects') renderProjects();
   if(name==='result' && resV && resV.ok) setTimeout(()=>resV._resize(),30);
 }
-function go(t){ if(t==='start'){ if(!S.user) return show('register'); const w=()=>{ S.step=0; renderStep(); show('wizard'); }; if(window.payStart&&!payStart(w)) return; return w(); } show(t); }
+function go(t){ if(t==='start'){ if(!S.user) return show('register'); const w=()=>{ S.step=0; S.modePicked=false; renderStep(); show('wizard'); }; if(window.payStart&&!payStart(w)) return; return w(); } show(t); }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-go]'); if(b){ go(b.dataset.go); } });
 /* Xizmatlar sahifalaridagi menyudan kelganda (?go=projects / ?go=aloqa) shu bo'lim ochiladi */
 addEventListener('load',()=>{ try{ const g=new URLSearchParams(location.search).get('go'); if(g==='projects'||g==='aloqa'){ go(g); history.replaceState(null,'',location.pathname+location.hash); } }catch(_){} });
@@ -4361,7 +4405,7 @@ function fitGuard(eSel,retry){ const A=S.A; { const he=houseSizeErr(A); if(he){ 
     (opts.length?`<span style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">${opts.map((o,i)=>`<button type="button" class="btn ghost" data-fit="${i}" style="border-color:var(--danger);color:var(--danger)">${o.t}</button>`).join('')}</span>`:'<br>Yer kattaroq bo\'lishi kerak yoki xonalar sonini kamaytiring.');
   e.style.fontSize='14px'; e.querySelectorAll('[data-fit]').forEach(b=>b.onclick=()=>{ Object.assign(S.A,opts[+b.dataset.fit].p); saveDraft(); try{ syncInputs(); syncQuick(); }catch(_){} e.textContent=''; if(retry) retry(); else $('#wizNext').click(); });
   e.scrollIntoView({block:'center',behavior:'smooth'}); return false; }
-$('#editAnswers').onclick=()=>{ S.qmode='toliq'; S.step=0; renderStep(); show('wizard'); };
+$('#editAnswers').onclick=()=>{ S.qmode='toliq'; S.modePicked=true; S.step=0; renderStep(); show('wizard'); };
 
 /* ===== Arxitektor tekshiruvi arizasi + fikr bildirish (Firebase'ga yoziladi) ===== */
 const TG_USER='amirhonsh'; // Telegram username (masalan 'uychizma_admin'): ariza shu yerga ham yuboriladi
@@ -4421,11 +4465,13 @@ const CONTACT_TG=TG_USER;
   if(tg){ const t=b.querySelector('.ct-tg'); t.href=tg; t.textContent='✈️ Telegram: @'+CONTACT_TG; t.hidden=false; } })();
 /* ===== Tez rejim: 4 savol ===== */
 function syncQuick(){ const A=S.A; document.querySelectorAll('.hsz').forEach(o=>{ if(document.activeElement!==o) o.value=A[o.dataset.k]?A[o.dataset.k]:''; }); if(S.qmode!=='toliq'&&S.qmode!=='chizma') S.qmode='tez'; const m=S.qmode; $$('.qm').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));
-  const q=$('#quick'), f=$('#fullStart'); if(q) q.hidden=m!=='tez'; if(f) f.hidden=m!=='toliq'; const cpn=$('#cplan'); if(cpn){ const was=cpn.hidden; cpn.hidden=m!=='chizma'; if(was&&!cpn.hidden&&S.cp) try{ cpOpen(); }catch(e){ console.error(e); } try{ cpNeedSync(); }catch(e){} } const nr=document.querySelector('[data-screen="wizard"] .navrow'); if(nr) nr.hidden=(m!=='toliq'&&S.step===0); const qz=(m!=='toliq'&&S.step===0); $('#prog').hidden=qz; $('#stepLabel').hidden=qz;
+  const pk=!!S.modePicked||S.step>0; const qpk=$('#qPick'); if(qpk) qpk.hidden=pk; const mb=$('#modeBack'); if(mb) mb.hidden=!pk||m==='tez'||S.step>0;
+  const q=$('#quick'), f=$('#fullStart'); if(q) q.hidden=!pk||m!=='tez'; if(f) f.hidden=!pk||m!=='toliq'; const cpn=$('#cplan'); if(cpn){ const was=cpn.hidden; cpn.hidden=!pk||m!=='chizma'; if(was&&!cpn.hidden&&S.cp) try{ cpOpen(); }catch(e){ console.error(e); } try{ cpNeedSync(); }catch(e){} } const nr=document.querySelector('[data-screen="wizard"] .navrow'); if(nr) nr.hidden=(m!=='toliq'&&S.step===0)||(!pk&&S.step===0); const qz=(m!=='toliq'&&S.step===0); $('#prog').hidden=qz; $('#stepLabel').hidden=qz;
   if(document.activeElement!==$('#qW')) $('#qW').value=A.plotW; if(document.activeElement!==$('#qL')) $('#qL').value=A.plotL;
   $$('#qFloors button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===A.floors))); $$('#qBeds button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===A.beds))); $$('#qStyle button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===A.style&&!A.sub)));
   const sk=$('#wizSkip'); if(sk) sk.hidden=S.step<1||S.step>=NSTEP-1; try{ renderCnt(); }catch(_){} }
-document.addEventListener('click',e=>{ const m=e.target.closest('.qm'); if(m){ S.qmode=m.dataset.m; if(S.qmode!=='chizma'&&S.A.layout==='custom'){ S.A.layout='auto'; try{ syncMakets(); }catch(_){} } syncQuick(); return; }
+document.addEventListener('input',e=>{ if(e.target.classList&&e.target.classList.contains('hsz')) delete S.A._autoHouse; });
+document.addEventListener('click',e=>{ const m=e.target.closest('.qm'); if(m){ S.modePicked=true; S.qmode=m.dataset.m; if(S.qmode==='tez') setTimeout(()=>qGoPage(0,0),0); if(S.qmode!=='chizma'&&S.A.layout==='custom'){ S.A.layout='auto'; try{ syncMakets(); }catch(_){} } syncQuick(); return; }
   const b=e.target.closest('#qFloors button,#qBeds button,#qStyle button'); if(!b) return; const A=S.A, p=b.parentElement.id;
   if(p==='qFloors') A.floors=+b.dataset.v; else if(p==='qBeds') A.beds=+b.dataset.v; else { A.style=b.dataset.v; A.sub=''; A.rateManual=false; } syncInputs(); syncQuick(); });
 /* Xonalar soni hisoblagichlari (tez rejim) */
@@ -4446,7 +4492,89 @@ function houseSizeErr(A){ const hw=+A.houseW||0, hl=+A.houseL||0; if(!hw&&!hl) r
   if(hw>A.plotW-1.2) return `Uy eni (${fmt1(hw)} m) yer enidan (${fmt1(A.plotW)} m) katta, uy yerga sig'maydi. Uy enini ${fmt1(Math.max(6,A.plotW-1.2))} m gacha qiling.`;
   if(hl>A.plotL-4) return `Uy chuqurligi (${fmt1(hl)} m) yer uzunligiga (${fmt1(A.plotL)} m) sig'maydi: oldida kamida 4 m hovli kerak. ${fmt1(Math.max(6,A.plotL-4))} m gacha qiling.`;
   return ''; }
-function quickGo(){ const A=S.A; if(S.yerBusy){ toast("Chizma o'qilyapti. Bir necha soniya kuting, keyin «Uyimni ko'rsat» ni bosing."); return; } { const hw=+A.houseW||0, hl=+A.houseL||0; const he=(!hw||!hl)?"Uy enini va uzunligini yozing.":((hw<6||hw>40||hl<6||hl>40)?"Uy eni va uzunligi 6–40 m oralig'ida bo'lsin.":''); if(he){ $('#qErr').textContent=he; $('#qHW').focus(); return; } } $('#qErr').textContent=''; A.tight=true;
+/* ===== Oson rejim: 1 savol = 1 sahifa, kitob varag'idek o'tadi ===== */
+let QP=[], qPi=0;
+function qBuildPages(){ const Q=$('#quick'); if(!Q||Q.dataset.paged) return; Q.dataset.paged='1';
+  const items=[...Q.children].filter(el=>el.matches('.field,.row2')&&!el.hidden);
+  const box=document.createElement('div'); box.className='qpages'; box.id='qPages';
+  items.forEach(el=>el.querySelectorAll('.flabel,label').forEach(l=>{ const t=l.firstChild; if(t&&t.nodeType===3) t.nodeValue=t.nodeValue.replace(/^\s*\d+\.\s*/,''); }));
+  items.forEach(el=>{ const pg=document.createElement('div'); pg.className='qpage'; el.before(pg); pg.appendChild(el); box.appendChild(pg); });
+  const sum=document.createElement('div'); sum.className='qpage'; sum.innerHTML='<div class="field"><span class="flabel">Hammasi to\'g\'rimi?</span><div class="qsum" id="qSum"></div><p class="note" style="margin:0">Tasdiqlang: sayt uy loyihasini chizadi. Keyin natijada istagan narsani o\'zgartirasiz.</p></div>'; box.appendChild(sum);
+  const h=Q.querySelector('h2'); const cnt=document.createElement('div'); cnt.className='qcount'; cnt.id='qCount'; (h||Q.firstChild).after(cnt); cnt.after(box);
+  const nav=document.createElement('div'); nav.className='qnav'; nav.innerHTML='<button type="button" class="btn qback" id="qPrev">← Orqaga</button><button type="button" class="btn ghost qauto" id="qAuto">🤖 Sayt o\'zi tanlasin</button><button type="button" class="btn primary qnext" id="qNext">Keyingi →</button>'; box.after(nav);
+  const er=$('#qErr'); if(er) nav.after(er); [...Q.children].forEach(el=>{ if(el.matches('p.note')||el.id==='qGo') el.hidden=true; });
+  QP=[...box.children];
+  $('#qPrev').onclick=()=>{ if(qPi===0){ S.modePicked=false; syncQuick(); return; } qGoPage(qPi-1,-1); };
+  $('#qNext').onclick=()=>{ if(!qCheck()) return; if(qPi===QP.length-1){ quickGo(); return; } qGoPage(qPi+1,1); };
+  $('#qAuto').onclick=()=>{ qAutoFill(); if(qPi<QP.length-1) qGoPage(qPi+1,1); }; }
+function qPageOf(sel){ return QP.findIndex(p=>p.querySelector(sel)); }
+function qCheck(){ const A=S.A, er=$('#qErr'); er.textContent=''; const pg=QP[qPi];
+  if(pg.querySelector('#qHW')){ const hw=+A.houseW||0, hl=+A.houseL||0;
+    if(!hw&&!hl){ if(A.plotShape==='poly'&&A.poly){ A._autoHouse=true; return true; } er.textContent="Uy enini va uzunligini yozing yoki «Sayt o'zi tanlasin» ni bosing."; return false; }
+    if(!hw||!hl||hw<6||hw>40||hl<6||hl>40){ er.textContent="Uy eni va uzunligi 6–40 m oralig'ida bo'lsin."; return false; }
+    if(A.plotShape==='poly'&&A.poly&&!polyFit(A.poly,hw,hl,1)){ er.textContent=`${fmt1(hw)} × ${fmt1(hl)} m uy chizgan yeringizga sig'maydi. Kichikroq yozing yoki «Sayt o'zi tanlasin».`; return false; } delete A._autoHouse; }
+  return true; }
+function qAutoFill(){ const A=S.A, pg=QP[qPi]; $('#qErr').textContent='';
+  if(pg.querySelector('#yCan')){ const b=$('#yShapes button[data-s="rect"]'); if(b) b.click(); }
+  else if(pg.querySelector('#qHW')){ if(A.plotShape==='poly'&&A.poly){ A.houseW=0; A.houseL=0; A._autoHouse=true; } else { A.houseW=12; A.houseL=10; } }
+  else if(pg.querySelector('#qCnt')){ A.cnt={}; }
+  else if(pg.querySelector('[data-key="catGrp"]')){ A.catGrp='auto'; }
+  else if(pg.querySelector('[data-key="winCount"]')){ A.winCount='orta'; }
+  else if(pg.querySelector('[data-key="plan"]')){ A.plan='auto'; }
+  try{ syncInputs(); syncQuick(); }catch(_){} }
+function qSummary(){ const A=S.A, r=[]; const sh={rect:"To'rtburchak",tri:'Uchburchak',trap:'Trapetsiya',poly:'Siz chizgan shakl'}[A.plotShape]||"To'rtburchak";
+  r.push(['Yer',sh+(A.plotShape==='poly'?`, ${fmt1(A.sotix||6)} sotix`:'')]);
+  r.push(['Uy o\'lchami',(A._autoHouse||!(+A.houseW))?(A.plotShape==='poly'?"Sayt yeringizga moslab tanlaydi":'—'):`${fmt1(A.houseW)} × ${fmt1(A.houseL)} m`]);
+  r.push(['Qavat',(A.floors||2)+' qavat']); r.push(['Yotoqxona',(A.beds||3)+' ta']);
+  const c=A.cnt||{}; const cn=Object.keys(c).filter(k=>c[k]!=null&&CNT[k]).map(k=>CNT[k].lb.split(' (')[0]+': '+c[k]); r.push(['Boshqa xonalar',cn.length?cn.join(', '):'Sayt o\'zi tanlaydi']);
+  const ex=['garage','ayvon','podval','sauna'].filter(k=>A[k]).map(k=>({garage:'Garaj',ayvon:'Ayvon',podval:'Podval',sauna:'Sauna'})[k]); r.push(['Qo\'shimcha',ex.join(', ')||'Yo\'q']);
+  r.push(['Uslub',(SUBS[A.sub]&&SUBS[A.sub].n)||STYLE_NAME[A.style]||A.style||'Avto']);
+  $('#qSum').innerHTML=r.map(([a,b])=>`<div><span>${esc(a)}</span><b>${esc(String(b))}</b></div>`).join(''); }
+function qGoPage(i,dir){ qBuildPages(); if(!QP.length) return; i=Math.max(0,Math.min(QP.length-1,i)); const old=QP[qPi], nw=QP[i];
+  if(i===QP.length-1) qSummary();
+  QP.forEach(p=>{ if(p!==old&&p!==nw) p.className='qpage'; });
+  if(dir&&old&&old!==nw&&!matchMedia('(prefers-reduced-motion: reduce)').matches){ old.className='qpage '+(dir>0?'flipOut':'flipOutB'); nw.className='qpage on '+(dir>0?'flipIn':'flipInB'); setTimeout(()=>{ old.className='qpage'; nw.className='qpage on'; },650); }
+  else { if(old) old.className='qpage'; nw.className='qpage on'; }
+  qPi=i; $('#qCount').textContent=`${i+1} / ${QP.length}`; $('#qNext').textContent=i===QP.length-1?'✅ Tasdiqlash':'Keyingi →'; $('#qAuto').hidden=i===QP.length-1; $('#qPrev').textContent=i===0?'← Rejimlar':'← Orqaga';
+  if(nw.querySelector('#yCan')) setTimeout(yDraw,30); const sec=document.querySelector('[data-screen="wizard"]'); if(sec&&dir) sec.scrollIntoView({block:'start',behavior:'smooth'}); }
+$('#modeBack').onclick=()=>{ S.modePicked=false; syncQuick(); };
+/* ===== Yer shaklini chizish (imzo qo'ygandek) va tayyor shakllar ===== */
+const YSH={rect:[[0,0],[1,0],[1,1],[0,1]],tri:[[0,0],[1,0],[0.5,1]],tri2:[[0.5,0],[1,1],[0,1]],trap:[[0,0],[1,0],[0.78,1],[0.22,1]],qiy:[[0,0],[1,0],[1,1],[0,0.72]],ing:[[0,0],[0.32,0],[0.32,1],[0,1]]};
+let yPts=[], yNorm=null;
+function rdp(P,e){ if(P.length<3) return P; let d=0,k=0; const [x1,y1]=P[0],[x2,y2]=P[P.length-1], L=Math.hypot(x2-x1,y2-y1)||1; for(let i=1;i<P.length-1;i++){ const t=Math.abs((y2-y1)*P[i][0]-(x2-x1)*P[i][1]+x2*y1-y2*x1)/L; if(t>d){ d=t; k=i; } } return d>e?rdp(P.slice(0,k+1),e).slice(0,-1).concat(rdp(P.slice(k),e)):[P[0],P[P.length-1]]; }
+function polyArea(P){ let a=0; for(let i=0;i<P.length;i++){ const [x1,y1]=P[i],[x2,y2]=P[(i+1)%P.length]; a+=x1*y2-x2*y1; } return a/2; }
+/* chizilgan shaklni metrga o'tkazish: maydon = sotix × 100 m², pastki tomoni ko'cha (y=0) */
+function yApply(){ const A=S.A; const sot=+$('#ySot').value||0;
+  if(!yNorm||yNorm.length<3){ if(A.plotShape==='poly'){ A.plotShape='rect'; delete A.poly; } $('#yInfo').textContent="Shakl chizilmagan: oddiy to'rtburchak yer olinadi."; return; }
+  const ar=Math.abs(polyArea(yNorm)); const target=(sot>0?sot:6)*100, k=Math.sqrt(target/ar); let P=yNorm.map(([x,y])=>[x*k,y*k]); const x0=Math.min(...P.map(p=>p[0])), y0=Math.min(...P.map(p=>p[1])); P=P.map(([x,y])=>[+(x-x0).toFixed(2),+(y-y0).toFixed(2)]); if(polyArea(P)<0) P.reverse();
+  A.plotShape='poly'; A.poly=P; A.plotW=+Math.max(...P.map(p=>p[0])).toFixed(2); A.plotL=+Math.max(...P.map(p=>p[1])).toFixed(2); A.sotix=sot||6;
+  $('#yInfo').textContent=`Yer: ${fmt1(A.plotW)} × ${fmt1(A.plotL)} m gacha, ${fmt1(A.sotix)} sotix (${Math.round(target)} m²). Uy shu shaklga moslab joylashtiriladi.`; try{ saveDraft(); }catch(_){} }
+function yDraw(){ const c=$('#yCan'); if(!c) return; const g=c.getContext('2d'), W=c.width; g.clearRect(0,0,W,W); const ac=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#1f7a8c';
+  const pts=yNorm?yNorm.map(([x,y])=>[40+x*(W-80),W-40-y*(W-80)]):yPts; if(!pts.length){ g.fillStyle='rgba(127,127,127,.55)'; g.font='600 26px system-ui'; g.textAlign='center'; g.fillText("Shu yerga yer chegarasini chizing",W/2,W/2); return; }
+  g.lineWidth=6; g.lineJoin='round'; g.strokeStyle=ac; g.beginPath(); pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])); if(yNorm){ g.closePath(); g.fillStyle=ac+'33'; g.fill(); } g.stroke();
+  if(yNorm){ g.fillStyle=ac; pts.forEach(p=>{ g.beginPath(); g.arc(p[0],p[1],8,0,7); g.fill(); }); } }
+(function(){ const c=$('#yCan'); if(!c) return; let down=false; const pos=e=>{ const r=c.getBoundingClientRect(); return [(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]; };
+  c.addEventListener('pointerdown',e=>{ down=true; c.setPointerCapture(e.pointerId); yNorm=null; yPts=[pos(e)]; $$('#yShapes button').forEach(b=>b.setAttribute('aria-pressed','false')); yDraw(); e.preventDefault(); });
+  c.addEventListener('pointermove',e=>{ if(!down) return; const p=pos(e), l=yPts[yPts.length-1]; if(Math.hypot(p[0]-l[0],p[1]-l[1])>4){ yPts.push(p); yDraw(); } });
+  const up=()=>{ if(!down) return; down=false; let P=rdp(yPts,14); if(P.length>3&&Math.hypot(P[0][0]-P[P.length-1][0],P[0][1]-P[P.length-1][1])<60) P.pop();
+    if(P.length<3||Math.abs(polyArea(P))<4000){ yPts=[]; yNorm=null; yDraw(); toast("Yerni yopiq shakl qilib, kattaroq chizing"); yApply(); return; }
+    const W=c.width, xs=P.map(p=>p[0]), ys=P.map(p=>p[1]), sc=Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys));
+    yNorm=P.map(([x,y])=>[(x-Math.min(...xs))/sc,(Math.max(...ys)-y)/sc]); yDraw(); yApply(); };
+  c.addEventListener('pointerup',up); c.addEventListener('pointercancel',up);
+  $('#yShapes').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; $$('#yShapes button').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); yNorm=YSH[b.dataset.s].map(p=>p.slice()); if(b.dataset.s==='rect'){ yNorm=null; yPts=[]; S.A.plotShape='rect'; delete S.A.poly; } yDraw(); yApply(); if(b.dataset.s==='rect') $('#yInfo').textContent="To'rtburchak yer: uy o'lchamiga qarab olinadi."; });
+  $('#yClr').onclick=()=>{ yPts=[]; yNorm=null; $$('#yShapes button').forEach(b=>b.setAttribute('aria-pressed','false')); yDraw(); yApply(); };
+  $('#ySot').addEventListener('input',()=>yApply()); yDraw(); })();
+/* Chizilgan yerga uy sig'adigan joy: chegaradan 1 m ichkarida, ko'chaga yaqin va o'rtada */
+function polyFit(P,w,h,m){ m=m==null?1:m; const xs=P.map(p=>p[0]), ys=P.map(p=>p[1]), X1=Math.max(...xs), Y1=Math.max(...ys); let best=null;
+  const ok=(x,y)=>{ for(let i=0;i<=6;i++) for(let j=0;j<=6;j++){ const px=x-m+(w+2*m)*i/6, py=y-m+(h+2*m)*j/6; if(!inPoly(P,px,py)) return false; } return true; };
+  for(let y=m;y+h+m<=Y1+1e-6;y+=0.25){ for(let x=m;x+w+m<=X1+1e-6;x+=0.25){ if(!ok(x,y)) continue; const cx=Math.abs((x+w/2)-polySpanMid(P,y+h/2)); const sc=y*3+cx; if(!best||sc<best.sc) best={x,y,sc}; } if(best&&y>best.y+2) break; } return best; }
+function polySpanMid(P,y){ const xs=[]; for(let i=0,j=P.length-1;i<P.length;j=i++){ const [xi,yi]=P[i],[xj,yj]=P[j]; if((yi>y)!==(yj>y)) xs.push(xi+(y-yi)*(xj-xi)/(yj-yi)); } return xs.length?(Math.min(...xs)+Math.max(...xs))/2:0; }
+/* uy o'lchami "sayt o'zi tanlasin": shaklga sig'adigan eng katta uy (6–40 m) */
+function polyBestHouse(P){ let best=null; for(let w=40;w>=6;w-=0.5) for(let h=40;h>=6;h-=0.5){ const a=w*h; if(best&&a<=best.a) continue; if(w/h>2.2||h/w>2.2) continue; if(polyFit(P,w,h,1)) best={w,h,a}; } return best; }
+function quickGo(){ const A=S.A; if(S.yerBusy){ toast("Chizma o'qilyapti. Bir necha soniya kuting, keyin «Uyimni ko'rsat» ni bosing."); return; }
+  if(A.plotShape==='poly'&&A.poly){ if(!(+A.houseW)||!(+A.houseL)||A._autoHouse){ const b=polyBestHouse(A.poly); if(!b){ $('#qErr').textContent="Bu yerga uy sig'maydi: yer maydonini (sotix) kattaroq yozing."; return; } A.houseW=b.w; A.houseL=b.h; A._autoHouse=true; }
+    else if(!polyFit(A.poly,+A.houseW,+A.houseL,1)){ $('#qErr').textContent=`${fmt1(A.houseW)} × ${fmt1(A.houseL)} m uy bu yerga sig'maydi. Kichikroq yozing yoki "Sayt o'zi tanlasin" ni bosing.`; return; } }
+  { const hw=+A.houseW||0, hl=+A.houseL||0; const he=(!hw||!hl)?"Uy enini va uzunligini yozing.":((hw<6||hw>40||hl<6||hl>40)?"Uy eni va uzunligi 6–40 m oralig'ida bo'lsin.":''); if(he){ $('#qErr').textContent=he; $('#qHW').focus(); return; } } $('#qErr').textContent=''; A.tight=true;
   /* Tayyor model: tanlangan guruhdan uy o'lchami va qavatiga eng mosi olinadi (uy o'lchami baribir aynan qoladi) */
   if(A.catGrp&&A.catGrp!=='auto'){ const fl=+A.floors||2; const l=catBuild().filter(c=>c.grp===A.catGrp&&c.fl===fl).map(c=>[catFit(c,A),c]).sort((a,b)=>a[0]-b[0]); const pick=l.length?l[Math.floor(Math.random()*Math.min(5,l.length))][1]:null;
     if(pick){ Object.assign(A,{catNo:pick.no,massing:pick.mk,layout:pick.layout,style:pick.style||pick.st,sub:pick.sub,styleFixed:true,roofShape:pick.roof,wall:pick.wc,wallFixed:true,_catQ:true}); if(pick.mk==='ayvon') A.ayvon=true; toast(`Model #${pick.no}: ${pick.n}`); } }
@@ -4469,9 +4597,9 @@ function buildTight(A){
   /* zabor uydan har tomonga 1 m: yer = uy (ayvon bilan) + 2 m */
   const span=v=>{ let x0=1e9,x1=-1e9; v.floors.forEach(f=>f.blocks.concat(f.open).forEach(b=>{ x0=Math.min(x0,b.x); x1=Math.max(x1,b.x+b.w); })); return [x0,x1]; };
   const q=n=>Math.round(n*100)/100;
-  const pw=q(hw+2), pl=q(hl+2);
-  Object.assign(A,NOYARD,{plotShape:'rect',plotW:pw,plotL:pl});
-  vs.forEach(v=>{ const s=span(v); v.pos={x:q(1-s[0]),y:q(1-v.minY)}; v.notes=(v.notes||[]).filter(n=>!/\byer|chegara|chiqib ketishi|qo'shni|Siz so'ragan uy o'lchami/i.test(n)); { const g=v.floors[0].rooms.find(r=>r.t==='garage'); if(g&&Math.max(g.w,g.h)<5.2) v.notes.push("Garaj chuqurligi "+fmt2(Math.max(g.w,g.h))+" m: kichik yengil mashina sig'adi. Kattaroq mashina uchun uy uzunligini oshiring."); } if(A.cnt&&Object.keys(A.cnt).length&&v.floors.some(f=>f.rooms.some(r=>!r.part&&r.t!=='circ'&&r.t!=='stair'&&Math.min(r.w,r.h)<1.15))) v.notes.push("Shu o'lchamdagi uyga xonalar ko'p: ba'zi xonalar tor (1 m atrofida) chiqdi. Xonalar sonini kamaytiring yoki uyni kattaroq yozing."); v.yard=placeYard(v,A); v.total=v.cost+v.yard.cost+v.podCost; });
+  const pw=q(hw+2), pl=q(hl+2), PF=(A.plotShape==='poly'&&A.poly)?polyFit(A.poly,hw,hl,1):null;
+  if(PF) Object.assign(A,NOYARD); else Object.assign(A,NOYARD,{plotShape:'rect',plotW:pw,plotL:pl});
+  vs.forEach(v=>{ const s=span(v); v.pos=PF?{x:q(PF.x-s[0]),y:q(PF.y-v.minY)}:{x:q(1-s[0]),y:q(1-v.minY)}; v.notes=(v.notes||[]).filter(n=>!/\byer|chegara|chiqib ketishi|qo'shni|Siz so'ragan uy o'lchami/i.test(n)); { const g=v.floors[0].rooms.find(r=>r.t==='garage'); if(g&&Math.max(g.w,g.h)<5.2) v.notes.push("Garaj chuqurligi "+fmt2(Math.max(g.w,g.h))+" m: kichik yengil mashina sig'adi. Kattaroq mashina uchun uy uzunligini oshiring."); } if(A.cnt&&Object.keys(A.cnt).length&&v.floors.some(f=>f.rooms.some(r=>!r.part&&r.t!=='circ'&&r.t!=='stair'&&Math.min(r.w,r.h)<1.15))) v.notes.push("Shu o'lchamdagi uyga xonalar ko'p: ba'zi xonalar tor (1 m atrofida) chiqdi. Xonalar sonini kamaytiring yoki uyni kattaroq yozing."); v.yard=placeYard(v,A); v.total=v.cost+v.yard.cost+v.podCost; });
   return vs; }
 function generate(keep){ S.introSeen={};
   S.variants=(S.A.tight&&S.A.layout!=='custom')?buildTight(S.A):buildVariants(S.A); S.active=Math.min(keep||0,S.variants.length-1); S.edit=cloneEdits(S.A.rooms);
