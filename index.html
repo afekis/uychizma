@@ -1033,6 +1033,10 @@ main.wrap{min-height:calc(100vh - var(--hdrH,104px) - 84px)} /* "Fikrlarni o'qis
         </div>
         <div class="quick" id="quick">
           <h2 style="font-size:22px">Uyingiz haqida bir necha savol</h2><p style="margin:-4px 0 6px"><a href="#vguide" id="qVid" style="font-weight:600">📹 Qanday ishlaydi? Video qo'llanmani ko'rish</a></p>
+          <div class="field" id="qPlotF"><span class="flabel">Yeringiz (uchastka) o'lchami qancha?</span>
+            <p class="note" style="margin:0">Zabor shu chegaradan tortiladi. Keyin uy shu yerga sig'adigan qilib so'raladi.</p>
+            <div class="row2"><div class="field"><label for="qW">Yer eni (ko'cha tomoni), m</label><input id="qW" type="number" inputmode="decimal" min="9" max="60" step="0.5" placeholder="masalan 20"></div><div class="field"><label for="qL">Yer uzunligi (chuqurligi), m</label><input id="qL" type="number" inputmode="decimal" min="12" max="80" step="0.5" placeholder="masalan 30"></div></div>
+            <p class="note" id="qPlotInfo" style="margin:0"></p></div>
           <div class="field qyer" id="qYer"><span class="flabel">Uyingiz (bino) shakli qanday?</span>
             <p class="note" style="margin:0">Uyingizni tepadan qaraganda qanday ko'rinishini barmog'ingiz yoki sichqoncha bilan <b>imzo qo'ygandek</b> chizing. Yoki tayyor shakllardan birini tanlang. Pastki tomoni: ko'cha (kirish eshigi).</p>
             <div class="yshapes" id="yShapes">
@@ -1046,8 +1050,7 @@ main.wrap{min-height:calc(100vh - var(--hdrH,104px) - 84px)} /* "Fikrlarni o'qis
             <div class="ydraw"><canvas id="yCan" width="600" height="600" aria-label="Yer shaklini chizish maydoni"></canvas><span class="ycha">⬇ Ko'cha, kirish</span><button type="button" class="btn ghost small" id="yClr">↺ Tozalash</button></div>
             <p class="note" id="yInfo" style="margin:6px 0 0;text-align:center">Shakl tanlanmagan: oddiy to'rtburchak uy.</p>
           </div>
-          <div class="row2" hidden><div class="field"><label for="qW">1. Yer eni (ko'cha tomoni), m</label><input id="qW" type="number" inputmode="decimal" min="9" max="60" step="0.5" value="18"></div><div class="field"><label for="qL">Yer uzunligi, m</label><input id="qL" type="number" inputmode="decimal" min="15" max="80" step="0.5" value="30"></div></div>
-          <div class="row2"><div class="field"><label for="qHW">1. Uy eni, m</label><input id="qHW" class="hsz" data-k="houseW" type="number" inputmode="decimal" min="6" max="40" step="0.1" placeholder="masalan 12"></div><div class="field"><label for="qHL">Uy uzunligi, m</label><input id="qHL" class="hsz" data-k="houseL" type="number" inputmode="decimal" min="6" max="40" step="0.1" placeholder="masalan 10"></div></div>
+          <div class="field" id="qHouseF"><span class="flabel">Uyingiz (binoning o'zi) o'lchami qancha?</span><p class="note" style="margin:0">Hovlisiz, faqat bino. Shakl chizgan bo'lsangiz, eng keng joyidan o'lchang.</p><div class="row2"><div class="field"><label for="qHW">Uy (bino) eni, m</label><input id="qHW" class="hsz" data-k="houseW" type="number" inputmode="decimal" min="6" max="40" step="0.1" placeholder="masalan 12"></div><div class="field"><label for="qHL">Uy (bino) uzunligi, m</label><input id="qHL" class="hsz" data-k="houseL" type="number" inputmode="decimal" min="6" max="40" step="0.1" placeholder="masalan 10"></div><p class="note" id="qHFit" style="margin:0;grid-column:1/-1"></p></div></div>
                     <div class="field"><span class="flabel">2. Necha qavat?</span><div class="seg" id="qFloors"><button type="button" data-v="1">1 qavat</button><button type="button" data-v="2">2 qavat</button></div></div>
           <div class="field"><span class="flabel">3. Nechta yotoqxona?</span><div class="seg" id="qBeds"><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button><button type="button" data-v="6">6</button></div></div>
           <div class="field"><span class="flabel">Yana qanday xonalar kerak? <small class="note" style="font-weight:400">(avto — sayt o'zi tanlaydi)</small></span><div class="qcnt" id="qCnt"></div></div>
@@ -1978,11 +1981,11 @@ function finalize(v,A){
   let mx=v.D; v.floors.forEach(f=>f.blocks.concat(f.open).forEach(b=>{ mx=Math.max(mx,b.y+b.h); })); v.maxY=mx;
   v.bedCount = v.floors.reduce((s,f)=>s+f.rooms.filter(r=>r.t==='bed'&&!r.part&&/Yotoq|Ota-ona|Mehmon yotoq/.test(r.n)).length,0);
   v.rate = A.rateManual ? A.rate : Math.round(RATE[v.style]*LUXK[v.lux]*(REGK[regOf(A)]||1)/10)*10; v.region=regOf(A);
+  if(v.hshapeN) applyHShape(v,v.hshapeN);
   v.mat = materials(v,A);
   v.yard = placeYard(v,A);
   v.cost = v.area*v.rate;
   v.podA = A.podval ? Math.round(v.floors[0].blocks.reduce((s,b)=>s+b.w*b.h,0)*10)/10 : 0; v.podCost = Math.round(v.podA*v.rate*0.55/100)*100;
-  if(v.hshapeN) applyHShape(v,v.hshapeN);
   v.total = v.cost + v.yard.cost + v.podCost;
 }
 /* ===== Bino shakli (chizilgan qavariq ko'pburchak) ===== */
@@ -2013,8 +2016,14 @@ function pOffset(P,d){ const n=P.length, L=[]; for(let i=0;i<n;i++){ const a=P[i
   return L.map((l,i)=>X(L[(i+n-1)%n],l)); }
 function applyHShape(v,shape){ const f0=v.floors[0]; let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9; f0.blocks.forEach(b=>{ x0=Math.min(x0,b.x); x1=Math.max(x1,b.x+b.w); y0=Math.min(y0,b.y); y1=Math.max(y1,b.y+b.h); });
   v.hshapeN=shape; let H=shape.map(([x,y])=>[x0+x*(x1-x0),y0+y*(y1-y0)]); if(pArea(H)<0) H.reverse(); v.hpoly=H; v.hbox=[x0,y0,x1,y1];
-  v.floors.forEach(f=>{ f.open=f.open.filter(b=>{ const c=[b.x+b.w/2,b.y+b.h/2]; return inPoly(H,c[0],c[1]); });
+  v.floors.forEach(f=>{ f.open=f.open.filter(b=>{ const cl=(x,y)=>inPoly(H,Math.max(x0+0.3,Math.min(x1-0.3,x)),Math.max(y0+0.3,Math.min(y1-0.3,y))); const cy=b.y+b.h/2; return cl(b.x+0.2,cy)&&cl(b.x+b.w-0.2,cy)&&cl(b.x+b.w/2,cy); });
     f.rooms.forEach(r=>{ const A0=r.w*r.h, cp=pClip(rectP(r),H), ca=cp.length>=3?Math.abs(pArea(cp)):0; delete r.cpoly; delete r.gone; delete r.ca; if(ca<A0-0.05){ r.cpoly=cp; r.ca=ca; if(ca<2.0) r.gone=true; } }); });
+  v.floors.forEach((f,k)=>{ if(!f.openings||!f.segs) return; f.openings=f.openings.filter(o=>{ const sg=f.segs[o.si]; if(!sg) return true; const L=Math.hypot(sg.x1-sg.x0,sg.y1-sg.y0)||1, ux=(sg.x1-sg.x0)/L, uy=(sg.y1-sg.y0)/L;
+      const ins=t=>inPoly(H,sg.x0+ux*t-sg.nx*0.35,sg.y0+uy*t-sg.ny*0.35);
+      if(o.kind==='door'&&k===0){ /* kirish eshigi: xonaning ko'rinadigan devori o'rtasiga */ const r=o.room; let a0=0,a1=L; if(r){ const pr=[[r.x,r.y],[r.x+r.w,r.y],[r.x,r.y+r.h],[r.x+r.w,r.y+r.h]].map(([x,y])=>(x-sg.x0)*ux+(y-sg.y0)*uy); a0=Math.max(0,Math.min(...pr)); a1=Math.min(L,Math.max(...pr)); }
+        let best=null, cur=null; for(let t=a0+0.05;t<=a1-0.05+1e-6;t+=0.05){ if(ins(t)&&ins(t-0.04)&&ins(t+0.04)){ if(!cur) cur=[t,t]; else cur[1]=t; if(!best||cur[1]-cur[0]>best[1]-best[0]) best=[cur[0],cur[1]]; } else cur=null; }
+        if(best&&best[1]-best[0]>=o.w+0.3) o.c=(best[0]+best[1])/2; return true; }
+      return ins(o.c-o.w/2+0.1)&&ins(o.c+o.w/2-0.1); }); });
   { const oldA=v.area||0, fa=Math.abs(pArea(H)); const nA=Math.round(fa*v.floors.length*100)/100; if(oldA>0){ const k=nA/oldA; v.area=nA; if(v.cost) v.cost=Math.round(v.cost*k); } }
   return v; }
 function hShapeOK(v){ const H=v.hpoly; if(!H) return true; const f0=v.floors[0];
@@ -3406,19 +3415,30 @@ function buildHouse(v,A){
   let basement=null; if(A.podval){ try{ basement=buildBasement(v,A,M); g.add(basement); }catch(e){ console.warn('podval',e); } }
   /* chizilgan bino shakli: uy qiyshiq devorlar bilan, ortiqchasi qirqiladi, chodir tom */
   if(v.hpoly&&v.hpoly.length>=3){ try{ const H=v.hpoly, [bx0,by0,bx1,by1]=v.hbox, OFF=0.01; const planes=[];
-    for(let i=0;i<H.length;i++){ const a=H[i], b=H[(i+1)%H.length], dx=b[0]-a[0], dy=b[1]-a[1], L=Math.hypot(dx,dy)||1; const nx=-dy/L, ny=dx/L; const n3=new THREE.Vector3(nx,0,-ny); planes.push(new THREE.Plane(n3,-(nx*a[0]+(-ny)*(-a[1]))+OFF)); }
+    const onB=(p,q)=>Math.abs(p-q)<0.02, axE=(a,b)=>(onB(a[0],b[0])&&(onB(a[0],bx0)||onB(a[0],bx1)))||(onB(a[1],b[1])&&(onB(a[1],by0)||onB(a[1],by1)));
+    /* faqat qiyshiq qirralar qirqadi: to'g'ri devorlardagi ayvon, zinapoya, kozirek saqlanadi */
+    for(let i=0;i<H.length;i++){ const a=H[i], b=H[(i+1)%H.length]; if(axE(a,b)) continue; const dx=b[0]-a[0], dy=b[1]-a[1], L=Math.hypot(dx,dy)||1; const nx=-dy/L, ny=dx/L; const n3=new THREE.Vector3(nx,0,-ny); planes.push(new THREE.Plane(n3,-(nx*a[0]+(-ny)*(-a[1]))+OFF)); }
     const planesL=planes.map(q=>q.clone()); g.userData.hclip={L:planesL,W:planes}; HCLIP.add(g); if(HCLIP.size>24) HCLIP.delete(HCLIP.values().next().value);
     const cl=new Map(); const clipM=m=>{ if(!m) return m; if(Array.isArray(m)) return m.map(clipM); if(!cl.has(m)){ const c=m.clone(); c.clippingPlanes=planes; c.clipShadows=true; cl.set(m,c); } return cl.get(m); };
     g.children.forEach(G=>{ if(G===site||G===roof) return; G.traverse(o=>{ if(o.isMesh||o.isLine||o.isPoints||o.isLineSegments) o.material=clipM(o.material); }); });
     const topBox=new THREE.Box3(); floors.forEach(F=>topBox.expandByObject(F.shell)); const Htop=isFinite(topBox.max.y)?topBox.max.y:v.floors.length*3.2, nF=v.floors.length, FHh=Htop/nF;
-    const wm=(M&&(M.wall||M.white))||new THREE.MeshStandardMaterial({color:0xEDE7DC}), gm=(M&&M.glass)||new THREE.MeshStandardMaterial({color:0x8FB8D6,metalness:0.3,roughness:0.1});
-    const on=(p,q)=>Math.abs(p-q)<0.02;
-    H.forEach((a,i)=>{ const b=H[(i+1)%H.length]; const ax=(on(a[0],b[0])&&(on(a[0],bx0)||on(a[0],bx1)))||(on(a[1],b[1])&&(on(a[1],by0)||on(a[1],by1))); if(ax) return;
+    const wm=(M&&(M.wall||M.white))||new THREE.MeshStandardMaterial({color:0xEDE7DC});
+    const gm=new THREE.MeshStandardMaterial({color:0x6F92AD,metalness:0.4,roughness:0.08,emissive:0x1A2633}), frm=(M&&M.frame)||new THREE.MeshStandardMaterial({color:0x2E3236}), sillM=(M&&M.white)||wm;
+    /* har qavat uchun asl devorning qoplamasi (tosh, yog'och, g'isht) olinadi */
+    /* qavat devori asl devor qoplamasi bilan bir xil: pastda M.ground, tepada M.wall */
+    const flM=floors.map((F,k)=>(M&&(k===0?(M.ground||M.wall):M.wall))||wm);
+    H.forEach((a,i)=>{ const b=H[(i+1)%H.length]; if(axE(a,b)) return;
       const X0=a[0],Z0=-a[1],X1=b[0],Z1=-b[1], L=Math.hypot(X1-X0,Z1-Z0); if(L<0.2) return; const ang=-Math.atan2(Z1-Z0,X1-X0);
-      const w=new THREE.Mesh(new THREE.BoxGeometry(L+WT,Htop,WT),wm); w.position.set((X0+X1)/2,Htop/2,(Z0+Z1)/2); w.rotation.y=ang; w.castShadow=true; w.receiveShadow=true; floors[0].shell.add(w);
-      const nx=-(b[1]-a[1])/L, ny=(b[0]-a[0])/L, nW=Math.floor((L-0.8)/3);
-      for(let k=0;k<nF;k++) for(let j=0;j<nW;j++){ const t=(j+0.5)/nW; const px=X0+(X1-X0)*t-nx*(WT/2+0.05), pz=Z0+(Z1-Z0)*t+ny*(WT/2+0.05); const gl=new THREE.Mesh(new THREE.PlaneGeometry(1.2,1.4),gm); gl.position.set(px,k*FHh+1.55,pz); gl.rotation.y=ang+Math.PI; floors[k].shell.add(gl);
-        const fr=new THREE.Mesh(new THREE.BoxGeometry(1.36,1.56,0.06),(M&&M.white)||wm); fr.position.set(px+nx*0.05,k*FHh+1.55,pz-ny*0.05); fr.rotation.y=ang; floors[k].shell.add(fr); fr.renderOrder=-1; } });
+      /* har qavat devori o'z qavatiga: ichki ko'rinishda yuqori qavat devori yashirinadi */
+      for(let k=0;k<nF;k++){ const yb=k===0?0:PL+k*FH, yt=k===nF-1?Htop:PL+(k+1)*FH, hh=Math.max(0.2,yt-yb); const w=new THREE.Mesh(new THREE.BoxGeometry(L+WT,hh,WT),flM[k]||wm); w.position.set((X0+X1)/2,yb+hh/2,(Z0+Z1)/2); w.rotation.y=ang; w.castShadow=true; w.receiveShadow=true; floors[k].shell.add(w); }
+      const nx=-(b[1]-a[1])/L, ny=(b[0]-a[0])/L, nW=Math.max(0,Math.floor((L-1.0)/3.2));
+      const put=(F,geo,mat,t,y,off)=>{ const m=new THREE.Mesh(geo,mat); m.position.set(X0+(X1-X0)*t-nx*off,y,Z0+(Z1-Z0)*t+ny*off); m.rotation.y=ang; F.add(m); return m; };
+      for(let k=0;k<nF;k++) for(let j=0;j<nW;j++){ const t=(j+0.5)/nW, wy=(k===0?PL:PL+k*FH)+1.5, F=floors[k].shell, ww=1.3, wh=1.5, fr=0.08, o=WT/2;
+        put(F,new THREE.BoxGeometry(ww-fr,wh-fr,0.03),gm,t,wy,o+0.015);
+        put(F,new THREE.BoxGeometry(ww,fr,0.1),frm,t,wy+wh/2-fr/2,o+0.05); put(F,new THREE.BoxGeometry(ww,fr,0.1),frm,t,wy-wh/2+fr/2,o+0.05);
+        [-1,1].forEach(sd=>{ const m=put(F,new THREE.BoxGeometry(fr,wh,0.1),frm,t,wy,o+0.05); m.position.x+=Math.cos(ang)*sd*(ww/2-fr/2); m.position.z+=-Math.sin(ang)*sd*(ww/2-fr/2); });
+        put(F,new THREE.BoxGeometry(0.07,wh-fr*2,0.08),frm,t,wy,o+0.045);
+        put(F,new THREE.BoxGeometry(ww+0.2,0.06,0.2),sillM,t,wy-wh/2-0.03,o+0.1); } });
     while(roof.children.length) roof.remove(roof.children[0]);
     const c=pCentroid(H), ov=0.55, O=H.map(([x,y])=>{ const dx=x-c[0], dy=y-c[1], d=Math.hypot(dx,dy)||1; return [x+dx/d*ov*1.25, y+dy/d*ov*1.25]; });
     const flat=(typeof RF!=='undefined'&&RF&&RF.shape==='tekis');
@@ -4103,7 +4123,7 @@ function cpFromAi(P){ if(!P||!Array.isArray(P.floors)) return 0; const n=v=>{ if
   const A=S.A; if(n(P.plotW)>=9&&n(P.plotW)<=60){ A.plotW=n(P.plotW); A.plotShape='rect'; } if(n(P.plotL)>=15&&n(P.plotL)<=80) A.plotL=n(P.plotL);
   if(P.pool===true) A.pool=true;
   const B=cpBox(C); if(B.W>A.plotW){ A.plotW=Math.min(60,Math.ceil(B.W*2)/2); } { const need=B.D+(C.hy||SB); const given=n(P.plotL)>=10; if(given?need>A.plotL+0.05:need+3>A.plotL) A.plotL=Math.min(80,Math.max(A.plotL,Math.ceil(need+(given?0.5:6)))); }
-  try{ $('#qW').value=A.plotW; $('#qL').value=A.plotL; }catch(e){}
+  try{ $('#qW').value=A.uPlotW||''; $('#qL').value=A.uPlotL||''; }catch(e){}
   cpOpen(); cpApply(); return fl.reduce((s,f)=>s+f.length,0); }
 function yerMsg(h){ const o=$('#yerOut'); o.hidden=!h; o.innerHTML=h||''; }
 // Ko'p sahifali PDF: reja (xona nomlari va o'lcham raqamlari ko'p) bo'lgan sahifani tanlaydi
@@ -4575,7 +4595,7 @@ const CONTACT_TG=TG_USER;
 function syncQuick(){ const A=S.A; document.querySelectorAll('.hsz').forEach(o=>{ if(document.activeElement!==o) o.value=A[o.dataset.k]?A[o.dataset.k]:''; }); if(S.qmode!=='toliq'&&S.qmode!=='chizma') S.qmode='tez'; const m=S.qmode; $$('.qm').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));
   const pk=!!S.modePicked||S.step>0; const qpk=$('#qPick'); if(qpk) qpk.hidden=pk; const mb=$('#modeBack'); if(mb) mb.hidden=!pk||m==='tez'||m==='toliq'||S.step>0; { const sc=document.querySelector('[data-screen="wizard"]'); if(sc) sc.classList.toggle('wzMin',m==='toliq'&&pk); }
   const q=$('#quick'), f=$('#fullStart'); if(q) q.hidden=!pk||m!=='tez'; if(f) f.hidden=!pk||m!=='toliq'; const cpn=$('#cplan'); if(cpn){ const was=cpn.hidden; cpn.hidden=!pk||m!=='chizma'; if(was&&!cpn.hidden&&S.cp) try{ cpOpen(); }catch(e){ console.error(e); } try{ cpNeedSync(); }catch(e){} } const nr=document.querySelector('[data-screen="wizard"] .navrow'); if(nr) nr.hidden=(m!=='toliq'&&S.step===0)||(!pk&&S.step===0); const qz=(m!=='toliq'&&S.step===0); $('#prog').hidden=qz; $('#stepLabel').hidden=qz;
-  if(document.activeElement!==$('#qW')) $('#qW').value=A.plotW; if(document.activeElement!==$('#qL')) $('#qL').value=A.plotL;
+  if(document.activeElement!==$('#qW')) $('#qW').value=A.uPlotW||''; if(document.activeElement!==$('#qL')) $('#qL').value=A.uPlotL||''; try{ qPlotInfo(); }catch(_){}
   $$('#qFloors button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===A.floors))); $$('#qBeds button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===A.beds))); $$('#qStyle button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===A.style&&!A.sub)));
   const sk=$('#wizSkip'); if(sk) sk.hidden=S.step<1||S.step>=NSTEP-1; try{ renderCnt(); }catch(_){} }
 document.addEventListener('input',e=>{ if(e.target.classList&&e.target.classList.contains('hsz')) delete S.A._autoHouse; });
@@ -4594,9 +4614,12 @@ document.addEventListener('click',e=>{ const b=e.target.closest('#qCnt button');
   /* minimumdan pastga bossa yana "avto"ga qaytadi */
   if(cur!=null&&cur<=T.min&&d<0) delete A.cnt[k]; else A.cnt[k]=Math.max(T.min,Math.min(T.max,v));
   try{ saveDraft(); }catch(_){} renderCnt(); });
-['qW','qL'].forEach(id=>$('#'+id).addEventListener('input',e=>{ const v=parseFloat(String(e.target.value).replace(',','.')); if(!isNaN(v)){ if(id==='qW') S.A.plotW=v; else S.A.plotL=v; } }));
+['qW','qL'].forEach(id=>$('#'+id).addEventListener('input',e=>{ const v=parseFloat(String(e.target.value).replace(',','.')), A=S.A, k=id==='qW'?'uPlotW':'uPlotL'; A[k]=isNaN(v)?0:v; if(!isNaN(v)) A[id==='qW'?'plotW':'plotL']=v; qPlotInfo(); $('#qErr').textContent=''; try{ saveDraft(); }catch(_){} }));
+/* yer o'lchamiga qarab uyning eng katta o'lchami: yon tomonlar va orqada kamida 1 m, oldida kamida 2 m */
+function qMaxHouse(A){ const pw=+A.uPlotW||0, pl=+A.uPlotL||0; return pw&&pl?{w:Math.round((pw-2)*10)/10,l:Math.round((pl-3)*10)/10}:null; }
+function qPlotInfo(){ const A=S.A, m=qMaxHouse(A), a=$('#qPlotInfo'), h=$('#qHFit'); if(a) a.textContent=m?`Yer maydoni ${fmt1(A.uPlotW*A.uPlotL)} m² (${fmt1(A.uPlotW*A.uPlotL/100)} sotix).`:''; if(h) h.textContent=m?`Yeringiz ${fmt1(A.uPlotW)} × ${fmt1(A.uPlotL)} m: uy eni ko'pi bilan ${fmt1(m.w)} m, uzunligi ko'pi bilan ${fmt1(m.l)} m bo'lishi mumkin.`:''; }
 /* Uy o'lchami maydonlari (ikkala formada) */
-document.querySelectorAll('.hsz').forEach(inp=>{ inp.addEventListener('input',()=>{ const v=parseFloat(String(inp.value).replace(',','.')); S.A[inp.dataset.k]=isNaN(v)?0:v; document.querySelectorAll('.hsz[data-k="'+inp.dataset.k+'"]').forEach(o=>{ if(o!==inp) o.value=inp.value; }); try{ saveDraft(); }catch(_){} }); });
+document.querySelectorAll('.hsz').forEach(inp=>{ inp.addEventListener('input',()=>{ const v=parseFloat(String(inp.value).replace(',','.')); S.A[inp.dataset.k]=isNaN(v)?0:v; { const e=$('#qErr'); if(e) e.textContent=''; } try{ qPlotInfo(); }catch(_){} document.querySelectorAll('.hsz[data-k="'+inp.dataset.k+'"]').forEach(o=>{ if(o!==inp) o.value=inp.value; }); try{ saveDraft(); }catch(_){} }); });
 function houseSizeErr(A){ const hw=+A.houseW||0, hl=+A.houseL||0; if(!hw&&!hl) return '';
   if((hw&&hw<6)||(hl&&hl<6)) return "Uyning o'zi eni va chuqurligi kamida 6 m bo'lishi kerak.";
   if((hw&&!hl)||(hl&&!hw)) return "Uyning o'zi uchun ham enini, ham chuqurligini yozing (yoki ikkalasini bo'sh qoldiring).";
@@ -4620,15 +4643,23 @@ function qBuildPages(){ const Q=$('#quick'); if(!Q||Q.dataset.paged) return; Q.d
   $('#qNext').onclick=()=>{ if(!qCheck()) return; if(qPi===QP.length-1){ quickGo(); return; } qGoPage(qPi+1,1); };
   $('#qAuto').onclick=()=>{ qAutoFill(); if(qPi<QP.length-1) qGoPage(qPi+1,1); }; }
 function qPageOf(sel){ return QP.findIndex(p=>p.querySelector(sel)); }
+function qFitErr(A){ const m=qMaxHouse(A), hw=+A.houseW||0, hl=+A.houseL||0; if(!m) return '';
+  if(hw>m.w) return `Uy eni ${fmt1(hw)} m: yeringizga (${fmt1(A.uPlotW)} m) sig'maydi. Ko'pi bilan ${fmt1(m.w)} m yozing.`;
+  if(hl>m.l) return `Uy uzunligi ${fmt1(hl)} m: yeringizga (${fmt1(A.uPlotL)} m) sig'maydi. Ko'pi bilan ${fmt1(m.l)} m yozing.`; return ''; }
 function qCheck(){ const A=S.A, er=$('#qErr'); er.textContent=''; const pg=QP[qPi];
+  if(pg.querySelector('#qW')){ const pw=+A.uPlotW||0, pl=+A.uPlotL||0;
+    if(!pw||!pl){ er.textContent="Yeringiz enini va uzunligini yozing yoki «Sayt o'zi tanlasin» ni bosing."; return false; }
+    if(pw<9||pw>60||pl<12||pl>80){ er.textContent="Yer eni 9–60 m, uzunligi 12–80 m oralig'ida bo'lsin."; return false; } }
   if(pg.querySelector('#qHW')){ const hw=+A.houseW||0, hl=+A.houseL||0;
     if(!hw&&!hl){ er.textContent="Uy enini va uzunligini yozing yoki «Sayt o'zi tanlasin» ni bosing."; return false; }
     if(!hw||!hl||hw<6||hw>40||hl<6||hl>40){ er.textContent="Uy eni va uzunligi 6–40 m oralig'ida bo'lsin."; return false; }
+    const fe=qFitErr(A); if(fe){ er.textContent=fe; return false; }
     delete A._autoHouse; }
   return true; }
 function qAutoFill(){ const A=S.A, pg=QP[qPi]; $('#qErr').textContent='';
-  if(pg.querySelector('#yCan')){ const b=$('#yShapes button[data-s="rect"]'); if(b) b.click(); }
-  else if(pg.querySelector('#qHW')){ A.houseW=12; A.houseL=10; }
+  if(pg.querySelector('#qW')){ A.uPlotW=A.plotW=20; A.uPlotL=A.plotL=30; qPlotInfo(); }
+  else if(pg.querySelector('#yCan')){ const b=$('#yShapes button[data-s="rect"]'); if(b) b.click(); }
+  else if(pg.querySelector('#qHW')){ const m=qMaxHouse(A); A.houseW=m?Math.max(6,Math.min(14,Math.floor(m.w))):12; A.houseL=m?Math.max(6,Math.min(12,Math.floor(m.l*0.55))):10; }
   else if(pg.querySelector('#qCnt')){ A.cnt={}; }
   else if(pg.querySelector('#qHovli')){ Object.assign(A,{yardQ:1,parking:1,gazebo:true,supa:false,playground:false,tandir:true,pool:false,trees:6,gulzor:true,fountain:false}); syncYQ(); }
   else if(pg.querySelector('[data-key="catGrp"]')){ A.catGrp='auto'; }
@@ -4636,6 +4667,7 @@ function qAutoFill(){ const A=S.A, pg=QP[qPi]; $('#qErr').textContent='';
   else if(pg.querySelector('[data-key="plan"]')){ A.plan='auto'; }
   try{ syncInputs(); syncQuick(); }catch(_){} }
 function qSummary(){ const A=S.A, r=[];
+  if(+A.uPlotW) r.push(['Yer',`${fmt1(A.uPlotW)} × ${fmt1(A.uPlotL)} m (${fmt1(A.uPlotW*A.uPlotL/100)} sotix)`]);
   r.push(['Uy shakli',A.hshape?'Siz chizgan shakl':"To'rtburchak"]);
   r.push(['Uy o\'lchami',+A.houseW?`${fmt1(A.houseW)} × ${fmt1(A.houseL)} m`:'—']);
   r.push(['Qavat',(A.floors||2)+' qavat']); r.push(['Yotoqxona',(A.beds||3)+' ta']);
@@ -4690,7 +4722,7 @@ function polySpanMid(P,y){ const xs=[]; for(let i=0,j=P.length-1;i<P.length;j=i+
 /* uy o'lchami "sayt o'zi tanlasin": shaklga sig'adigan eng katta uy (6–40 m) */
 function polyBestHouse(P){ let best=null; for(let w=40;w>=6;w-=0.5) for(let h=40;h>=6;h-=0.5){ const a=w*h; if(best&&a<=best.a) continue; if(w/h>2.2||h/w>2.2) continue; if(polyFit(P,w,h,1)) best={w,h,a}; } return best; }
 function quickGo(){ const A=S.A; if(S.yerBusy){ toast("Chizma o'qilyapti. Bir necha soniya kuting, keyin «Uyimni ko'rsat» ni bosing."); return; }
-  { const hw=+A.houseW||0, hl=+A.houseL||0; const he=(!hw||!hl)?"Uy enini va uzunligini yozing.":((hw<6||hw>40||hl<6||hl>40)?"Uy eni va uzunligi 6–40 m oralig'ida bo'lsin.":''); if(he){ $('#qErr').textContent=he; $('#qHW').focus(); return; } } $('#qErr').textContent=''; A.tight=true;
+  { const hw=+A.houseW||0, hl=+A.houseL||0; const he=(!hw||!hl)?"Uy enini va uzunligini yozing.":((hw<6||hw>40||hl<6||hl>40)?"Uy eni va uzunligi 6–40 m oralig'ida bo'lsin.":''); const fe=he||qFitErr(A); if(fe){ $('#qErr').textContent=fe; $('#qHW').focus(); return; } } $('#qErr').textContent=''; A.tight=true; A.qPlot=!!(+A.uPlotW&&+A.uPlotL);
   /* Tayyor model: tanlangan guruhdan uy o'lchami va qavatiga eng mosi olinadi (uy o'lchami baribir aynan qoladi) */
   if(A.catGrp&&A.catGrp!=='auto'){ const fl=+A.floors||2; const l=catBuild().filter(c=>c.grp===A.catGrp&&c.fl===fl).map(c=>[catFit(c,A),c]).sort((a,b)=>a[0]-b[0]); const pick=l.length?l[Math.floor(Math.random()*Math.min(5,l.length))][1]:null;
     if(pick){ Object.assign(A,{catNo:pick.no,massing:pick.mk,layout:pick.layout,style:pick.style||pick.st,sub:pick.sub,styleFixed:true,roofShape:pick.roof,wall:pick.wc,wallFixed:true,_catQ:true}); if(pick.mk==='ayvon') A.ayvon=true; toast(`Model #${pick.no}: ${pick.n}`); } }
@@ -4716,6 +4748,10 @@ function buildTight(A){
   /* chizilgan bino shakli: xonalar shaklga qirqiladi; zina yoki kirish eshigi shakldan chiqib qolsa boshqa reja olinadi */
   if(Array.isArray(A.hshape)&&A.hshape.length>=3){ const sh=A.hshape; vs.forEach(v=>applyHShape(v,sh)); const good=vs.filter(hShapeOK), seen=new Set(good.map(v=>v.key));
     for(let t=1;good.length<vs.length&&t<=8;t++){ const alt=buildVariants(Object.assign({},Av,{seed:(Av.seed|0)+97*t,plan:['klassik','orqa','markaz','auto'][t%4]})); for(const v of alt){ applyHShape(v,sh); if(hShapeOK(v)&&good.length<vs.length){ v.key=vs[good.length].key; v.label=vs[good.length].label||v.label; good.push(v); } } }
+    /* kirish eshigi old devor o'rtasiga yaqin bo'lgan rejalar afzal */
+    const dSc=v=>{ const f=v.floors[0], d=(f.openings||[]).find(o=>o.kind==='door'); if(!d) return 9; const sg=f.segs[d.si]; if(!sg) return 9; if(!(sg.ny<0)) return 1.5; const L=Math.hypot(sg.x1-sg.x0,sg.y1-sg.y0)||1, px=sg.x0+(sg.x1-sg.x0)/L*d.c; const [bx0,,bx1]=v.hbox; return Math.abs(px-(bx0+bx1)/2)/((bx1-bx0)||1); };
+    if(good.length&&Math.min(...good.map(dSc))>0.22){ const t0=performance.now(); for(let t=9;t<=16&&performance.now()-t0<1500;t++){ const alt=buildVariants(Object.assign({},Av,{seed:(Av.seed|0)+97*t,plan:['klassik','orqa','markaz','auto'][t%4]})); for(const v of alt){ applyHShape(v,sh); if(hShapeOK(v)) good.push(v); } if(good.some(v=>dSc(v)<=0.15)) break; } }
+    good.sort((a,b)=>dSc(a)-dSc(b)); good.splice(vs.length);
     if(good.length) { const keep=good.concat(vs.filter(v=>!good.includes(v))).slice(0,vs.length); keep.forEach((v,i)=>{ v.key=vs[i].key; }); vs.splice(0,vs.length,...keep); }
     vs.forEach(v=>{ const gn=v.floors.flatMap(f=>f.rooms.filter(r=>r.gone&&!r.part).map(r=>r.n)); if(gn.length){ v.notes=(v.notes||[]); v.notes.push("Bu shaklga hamma xonalar sig'madi ("+gn.join(', ')+"). Uyni kattaroq yozing."); } });
     vs.forEach(v=>{ if(!hShapeOK(v)){ v.notes=(v.notes||[]); v.notes.push("Chizilgan shaklda zina yoki kirish eshigi joyi tor chiqdi. Uyni kattaroq yozing yoki shaklni kengroq chizing."); } }); }
@@ -4724,6 +4760,13 @@ function buildTight(A){
   const q=n=>Math.round(n*100)/100;
   const pw=q(hw+2), pl=q(hl+2); let SH=null;
   /* chizilgan shakldagi uy: yer ham shu shaklda, zabor uydan har tomonga 1 m */
+  if(A.qPlot&&+A.uPlotW&&+A.uPlotL){
+    /* Oson rejim: avval so'ralgan yer o'lchami. Uy shu yer ichida: yon tomonlardan teng, oldida hovli, orqasida qolgan joy */
+    let PW=+A.uPlotW, PL=+A.uPlotL; vs.forEach(v=>{ const s2=span(v); PW=Math.max(PW,q(s2[1]-s2[0]+2)); PL=Math.max(PL,q(v.maxY-v.minY+3)); });
+    delete A.poly; Object.assign(A,NOYARD,{plotShape:'rect',plotW:PW,plotL:PL});
+    vs.forEach(v=>{ const s2=span(v), d=v.maxY-v.minY, room=PL-d; let g=Math.max(2,Math.min(YQ&&(+A.parking||0)>0?7:5,room*0.4)); if(YQ&&(+A.parking||0)>0&&room-1>=6.5) g=Math.max(g,6.5); g=Math.min(g,room-1); v.pos={x:q((PW-(s2[1]-s2[0]))/2-s2[0]),y:q(g-v.minY)}; });
+    vs.forEach(v=>{ v.notes=(v.notes||[]).filter(n=>!/\byer|chegara|chiqib ketishi|qo'shni|Siz so'ragan uy o'lchami/i.test(n)); if(PW>+A.uPlotW||PL>+A.uPlotL) v.notes.push("Ayvon yoki zinapoya bilan uy yeringizdan biroz chiqdi: yer "+fmt1(PW)+" × "+fmt1(PL)+" m qilib olindi."); v.yard=placeYard(v,A); v.total=v.cost+v.yard.cost+v.podCost; });
+    return vs; }
   if(vs[0]&&vs[0].hpoly){ const O=pOffset(vs[0].hpoly,1), ox=Math.min(...O.map(p=>p[0])), oy=Math.min(...O.map(p=>p[1])); const P=O.map(([x,y])=>[q(x-ox),q(y-oy)]); SH={dx:-ox,dy:-oy}; Object.assign(A,NOYARD,{plotShape:'poly',poly:P,plotW:q(Math.max(...P.map(p=>p[0]))),plotL:q(Math.max(...P.map(p=>p[1])))}); }
   else { delete A.poly; Object.assign(A,NOYARD,{plotShape:'rect',plotW:YQ?q(hw+2*ySide):pw,plotL:YQ?q(hl+yFront+yBack):pl}); }
   vs.forEach(v=>{ const s=span(v); v.pos=SH?{x:q(SH.dx),y:q(SH.dy)}:{x:q((YQ?ySide:1)-s[0]),y:q((YQ?yFront:1)-v.minY)}; v.notes=(v.notes||[]).filter(n=>!/\byer|chegara|chiqib ketishi|qo'shni|Siz so'ragan uy o'lchami/i.test(n)); { const g=v.floors[0].rooms.find(r=>r.t==='garage'); if(g&&Math.max(g.w,g.h)<5.2) v.notes.push("Garaj chuqurligi "+fmt2(Math.max(g.w,g.h))+" m: kichik yengil mashina sig'adi. Kattaroq mashina uchun uy uzunligini oshiring."); } if(A.cnt&&Object.keys(A.cnt).length&&v.floors.some(f=>f.rooms.some(r=>!r.part&&r.t!=='circ'&&r.t!=='stair'&&Math.min(r.w,r.h)<1.15))) v.notes.push("Shu o'lchamdagi uyga xonalar ko'p: ba'zi xonalar tor (1 m atrofida) chiqdi. Xonalar sonini kamaytiring yoki uyni kattaroq yozing."); v.yard=placeYard(v,A); v.total=v.cost+v.yard.cost+v.podCost; });
