@@ -4797,7 +4797,9 @@ function aiApply(J,L){ const A=S.A, n=(v,a,b)=>{ v=parseFloat(v); return isNaN(v
   hw=Math.min(hw,pw-2); hl=Math.min(hl,pl-3); if(hw<6||hl<6){ pw=Math.max(pw,hw+2,8); pl=Math.max(pl,hl+3,9); hw=Math.max(6,hw); hl=Math.max(6,hl); }
   Object.assign(A,{uPlotW:pw,uPlotL:pl,plotW:pw,plotL:pl,houseW:Math.round(hw*10)/10,houseL:Math.round(hl*10)/10});
   const fl=n(J.floors,1,2); if(fl){ A.floors=Math.round(fl); got.push('qavat'); } const bd=n(J.beds,2,6); if(bd){ A.beds=Math.round(bd); got.push('yotoqxona'); }
-  if(J.cnt&&typeof J.cnt==='object'){ A.cnt={}; Object.keys(J.cnt).forEach(k=>{ const T=CNT[k], v=n(J.cnt[k],0,9); if(T&&v!=null) A.cnt[k]=Math.max(T.min,Math.min(T.max,Math.round(v))); }); if(Object.keys(A.cnt).length) got.push('xonalar'); }
+  /* AI ba'zan aytilmagan xonalarga ham 0 yoki 1 yozadi: faqat matnda tilga olingan xonalar olinadi */
+  const KW={hoj:/hojat|tualet|туалет|санузл|wc/,van:/vanna|hammom|душ|ванн/,osh:/oshxona|кухн/,zal:/zal|mehmonxona|гостин/,ish:/ish xona|kabinet|кабинет/,kir:/kir yuv|прачеч|стирал/,omb:/ombor|кладов/,gar:/garderob|гардероб/,esh:/eshik|kirish|двер|вход/}, TX=String(S._aiText||'').toLowerCase();
+  if(J.cnt&&typeof J.cnt==='object'){ A.cnt={}; Object.keys(J.cnt).forEach(k=>{ const T=CNT[k], v=n(J.cnt[k],0,9); if(T&&v!=null&&(!KW[k]||KW[k].test(TX))) A.cnt[k]=Math.max(T.min,Math.min(T.max,Math.round(v))); }); if(Object.keys(A.cnt).length) got.push('xonalar'); }
   ['garage','ayvon','podval','sauna','bigZal'].forEach(k=>{ if(J[k]!=null) A[k]=!!J[k]; });
   if(J.yard&&typeof J.yard==='object'){ const y=J.yard; Object.assign(A,{yardQ:1,parking:y.parking?1:0,gazebo:!!y.gazebo,supa:!!y.supa,playground:!!y.playground,tandir:!!y.tandir,pool:!!y.pool,trees:y.trees?6:0,gulzor:!!y.gulzor,fountain:!!y.fountain}); got.push('hovli'); }
   if(STYLE_NAME[J.style]){ A.style=J.style; A.sub=''; A.rateManual=false; got.push('uslub'); }
@@ -4807,7 +4809,7 @@ function aiApply(J,L){ const A=S.A, n=(v,a,b)=>{ v=parseFloat(v); return isNaN(v
 async function aiGo(){ const t=$('#aiTxt').value.trim(), er=$('#aiErr'), who=$('#aiWho'), bt=$('#aiGo'); er.textContent='';
   if(t.length<8){ er.textContent="Uyingiz haqida bir-ikki gap yozing: yer o'lchami, necha qavat, nechta xona."; $('#aiTxt').focus(); return; }
   bt.disabled=true; const old=bt.textContent; bt.textContent='⏳ AI o\'qiyapti...'; who.textContent='';
-  let res=null; try{ res=await aiAsk(t); }catch(_){ res=null; } const L=aiLocal(t);
+  S._aiText=t; let res=null; try{ res=await aiAsk(t); }catch(_){ res=null; } const L=aiLocal(t);
   const got=aiApply(res&&res.data,L); bt.disabled=false; bt.textContent=old;
   who.textContent=res?`${res.ai} tushundi: ${got.join(', ')||'umumiy'}.`+(res.data&&res.data.izoh?' '+String(res.data.izoh).slice(0,200):''):"AI hozir band edi, matnni sayt o'zi o'qidi: "+(got.join(', ')||'umumiy')+'.';
   try{ saveDraft(); }catch(_){} S.qmode='tez'; S.modePicked=true; try{ syncInputs(); }catch(_){} syncQuick(); qBuildPages(); qPi=0; qGoPage(QP.length-1,1);
