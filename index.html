@@ -996,6 +996,7 @@ main.wrap{min-height:calc(100vh - var(--hdrH,104px) - 84px)} /* "Fikrlarni o'qis
           <p class="note" style="margin:0">Uyingizni odamga gapirgandek yozing: yer o'lchami, uy kattaligi, necha qavat, nechta xona, hovlida nima bo'lsin. AI o'qib, hammasini o'zi to'ldiradi. Keyin tekshirib, tasdiqlaysiz.</p>
           <textarea id="aiTxt" rows="6" maxlength="2000" placeholder="Masalan: Yerim 20 ga 30 metr. Uy 2 qavatli, 13 ga 11 bo'lsin. 4 ta yotoqxona, 2 ta hojatxona, katta zal. Garaj kerak. Hovlida so'ri, tandir va mevali daraxtlar bo'lsin. Zamonaviy uslubda."></textarea>
           <div class="aiex" id="aiEx"><button type="button" class="btn ghost small">6 sotix yer, 1 qavatli, 3 xonali, oddiy uy</button><button type="button" class="btn ghost small">Yer 18×25 m, 2 qavat, 5 yotoqxona, basseyn va mashina joyi</button><button type="button" class="btn ghost small">Uchburchak shakldagi uy, 2 qavat, klassik, ayvonli</button></div>
+          <label class="check" style="margin:0"><input type="checkbox" id="aiDz" checked><span><b>🎨 AI dizayner o'zidan ham qo'shsin</b><small>Siz aytmagan rang, tom, fasad, hovli bezagini o'zi his qilib, bir-biriga mos tanlaydi</small></span></label>
           <p class="err" id="aiErr" role="alert"></p>
           <button class="btn primary" id="aiGo" type="button" style="min-height:52px;font-size:17px">🤖 AI loyihani tuzsin</button>
           <p class="note" id="aiWho" style="margin:0"></p>
@@ -4783,6 +4784,7 @@ function qSummary(){ const A=S.A, r=[];
   { const yq=[['parking','Mashina joyi'],['gazebo','Dam olish burchagi'],['supa',"So'ri"],['playground','Bolalar maydonchasi'],['tandir','Tandir'],['pool','Basseyn'],['trees','Daraxtlar'],['gulzor','Gulzor'],['fountain','Favvora']].filter(([k])=>A.yardQ&&(k==='parking'||k==='trees'?+A[k]>0:A[k])).map(x=>x[1]); r.push(['Hovlida',yq.join(', ')||"Faqat maysa"]); }
   r.push(['Uslub',(SUBS[A.sub]&&SUBS[A.sub].n)||STYLE_NAME[A.style]||A.style||'Avto']);
   { const d=[]; if(A.facade&&A.facade!=='auto') d.push('fasad: '+A.facade); if(A.wallFixed&&A.wall) d.push('devor: '+(A.wall[0]==='#'?A.wall:A.wall)); if(A.roofShape&&A.roofShape!=='auto') d.push(ROOFSH[A.roofShape]||A.roofShape); if(A.roofMat&&A.roofMat!=='auto') d.push((ROOFM[A.roofMat]||{}).n||A.roofMat); if(A.roofCol&&A.roofCol!=='auto') d.push('tom: '+(ROOFCN[A.roofCol]||A.roofCol)); if(A.winSize&&A.winSize!=='auto') d.push('deraza: '+A.winSize); if(A.lux&&A.lux!=='auto') d.push(A.lux); if(d.length) r.push(['Dizayn',d.join(', ')]); }
+  if(A._aiAdd&&A._aiAdd.length) r.push(['🎨 Dizayner qo\'shdi'+(A._aiKitN?' ('+A._aiKitN+')':''),A._aiAdd.join(', ')+(A._aiTakIzoh?'. '+A._aiTakIzoh:'')]);
   if(A._aiNo&&A._aiNo.length) r.push(['Hozircha chiza olmaydi',A._aiNo.join(', ')]);
   $('#qSum').innerHTML=r.map(([a,b])=>`<div><span>${esc(a)}</span><b>${esc(String(b))}</b></div>`).join(''); }
 /* butun oq varaqni kitob varag'idek aylantirish (Oson va To'liq rejimlar uchun bitta) */
@@ -4840,8 +4842,12 @@ function quickGo(){ const A=S.A; if(S.yerBusy){ toast("Chizma o'qilyapti. Bir ne
 $('#qGo').onclick=quickGo;
 /* ===== ✍️ Yozib bering: odam yozgan matndan AI loyiha parametrlarini oladi =====
    Worker 5 ta bepul AI ni navbat bilan sinaydi (limit tugasa keyingisi). Hammasi ishlamasa: brauzerdan Pollinations, oxiri sayt o'zi matnni o'qiydi. */
-const AI_SYS=`Sen UyChizma saytining yordamchisisan. Foydalanuvchi uyini o'zbek yoki rus tilida, oddiy so'zlar bilan yozadi. Faqat bitta JSON obyekt qaytar, boshqa hech narsa yozma. Aytilmagan maydonni umuman qo'yma (o'zingdan to'qima).
-Maydonlar:
+const AI_SYS=`Sen UyChizma saytining tajribali o'zbek me'mor-dizayneri. Foydalanuvchi uyini o'zbek yoki rus tilida, oddiy so'zlar bilan yozadi. Faqat bitta JSON obyekt qaytar, boshqa hech narsa yozma:
+{"data":{...odam aytgan narsalar...},"taklif":{...sen dizayner sifatida o'zingdan qo'shganlar...},"taklifIzoh":"..."}
+data: faqat odam aniq aytgan narsalar, o'zingdan to'qima.
+taklif: odam aytmagan tashqi ko'rinish va hovlini o'zing his qilib, bir-biriga mos, chiroyli qilib tanla (o'zbek oilasi yoqtiradigan). Odam aytganiga zid bo'lmasin. Faqat shu maydonlar: sub, wall, facade, roofShape, roofMat, roofCol, winSize, winFrame, erker, court, garType, ayvon, yard, gateType, gatePat, gateCol, fence.
+taklifIzoh: o'zbekcha 1 gap: qanday uslub va kayfiyat tanlading.
+Maydonlar (data va taklif uchun bir xil):
 plotW, plotL: yer (uchastka) eni (ko'cha tomoni) va uzunligi, metr. "6 sotix" = 600 m2: plotW ~ 20, plotL ~ 30 kabi bo'l.
 houseW, houseL: uyning (binoning o'zi) eni va uzunligi, metr.
 shape: uy shakli tepadan: "rect" | "tri" (uchburchak) | "tri2" (teskari uchburchak) | "trap" (trapetsiya) | "qiy" (bir tomoni qiyshiq) | "olti" (burchaklari kesik).
@@ -4863,7 +4869,7 @@ lux: "oddiy" | "orta" | "hashamatli". family: oila a'zolari soni. targetArea: uy
 intStyle: ichki uslub "zamonaviy" | "klassik" | "neoklassik" | "milliy" | "loft" | "skandinav". floorType: "laminat" | "parket" | "kafel" | "marmar". ceiling: "oddiy" | "gips" | "ganch".
 qilolmaydi: odam so'ragan, lekin yuqoridagi maydonlarga to'g'ri kelmaydigan narsalar ro'yxati (qisqa, o'zbekcha), masalan ["lift", "tomda basseyn"]. Hech narsani tashlab ketma: yoki maydonga yoz, yoki shu ro'yxatga.
 court: hovli tuzilishi: 0 = faqat uy; 1 = bir tomonda yon bino (yozgi oshxona, mehmonxona, L shakl); 2 = ikki yon bino, o'rtada favvorali hovli (U shakl, ichki hovli); 3 = to'rt tomoni yopiq hovli, ko'chada darvozaxona.
-izoh: o'zbekcha 1 gap, nimani tushunding.`;
+izoh: o'zbekcha 1 gap, odamdan nimani tushunding (data ichida).`;
 const AI_NUM={bir:1,ikki:2,uch:3,"to'rt":4,tort:4,besh:5,olti:6,yetti:7,sakkiz:8,"to'qqiz":9,"o'n":10,"один":1,"два":2,"две":2,"три":3,"четыре":4,"пять":5,"шесть":6};
 /* AI ishlamasa ham ishlaydi: matndan sonlar va kalit so'zlarni o'qish */
 function aiLocal(t){ let x=' '+String(t||'').toLowerCase().replace(/[‘’ʻʼ`]/g,"'").replace(/,(\d)/g,'.$1')+' '; Object.keys(AI_NUM).forEach(w=>{ x=x.replace(new RegExp('(^|[^a-zа-я\'])'+w+'(?=[^a-zа-я\'])','g'),'$1'+AI_NUM[w]); });
@@ -4910,6 +4916,7 @@ function aiApply(J,L){ const A=S.A, n=(v,a,b)=>{ v=parseFloat(v); return isNaN(v
       intStyle:/ichki|interyer|интерьер|xonalar uslub/,floorType:/pol|parket|laminat|kafel|marmar|пол|паркет|ламинат|мрамор/,ceiling:/shift|potolok|gips|ganch|потол/,court:/hovli|yon bino|yozgi oshxona|darvozaxona|shakl|двор|кухн/};
     Object.keys(G).forEach(k=>{ if(J[k]!=null&&!G[k].test(T)) delete J[k]; });
     if(J.yard&&typeof J.yard==='object'){ const Y={parking:/mashina|parkovka|avto|машин|парков/,gazebo:/shiypon|dam olish|беседк/,supa:/so'ri|сури|топчан|tapchan/,playground:/bolalar|o'yin|детск/,tandir:/tandir|тандыр/,pool:/basseyn|бассейн/,trees:/daraxt|bog'|дерев|сад/,gulzor:/gul|цвет|клумб/,fountain:/favvora|фонтан/}; const y={}; Object.keys(J.yard).forEach(k=>{ if(Y[k]&&Y[k].test(T)&&J.yard[k]) y[k]=true; }); J.yard=Object.keys(y).length?y:undefined; } }
+  S._aiKeep=new Set(Object.keys(J||{}).filter(k=>J[k]!=null));
   J=Object.assign({},L||{},J||{}); if(L&&L.yard&&J.yard!==L.yard) J.yard=Object.assign({},L.yard,J.yard||{}); if(L&&L.cnt&&J.cnt!==L.cnt) J.cnt=Object.assign({},L.cnt,J.cnt||{});
   let pw=n(J.plotW,9,60), pl=n(J.plotL,12,80), hw=n(J.houseW,6,40), hl=n(J.houseL,6,40);
   if(pw&&pl&&pw>pl&&pw>30){ const t=pw; pw=pl; pl=t; }
@@ -4933,12 +4940,40 @@ function aiApply(J,L){ const A=S.A, n=(v,a,b)=>{ v=parseFloat(v); return isNaN(v
   if([0,1,2,3].includes(+J.court)&&J.court!=null){ A.court=String(+J.court); if(+J.court) got.push('hovli tuzilishi'); }
   try{ if(YSH[J.shape]&&J.shape!=='rect'){ $$('#yShapes button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===J.shape))); yNorm=YSH[J.shape].map(p=>p.slice()); yApply(); got.push('shakl'); } else { yNorm=null; yPts=[]; $$('#yShapes button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s==='rect'))); yApply(); } }catch(_){ }
   return got; }
+/* AI band bo'lsa: dizayner to'plamlari (bir-biriga mos rang, tom, fasad, hovli). Odam aytgan uslubga mosi tanlanadi */
+const AI_KIT=[
+  {st:'klassik',n:"Toshkent klassikasi",sub:'saroy',wall:'#efe3cc',roofShape:'tort',roofMat:'metall',roofCol:'kok',winSize:'katta',winFrame:'oq',erker:true,court:'2',garType:'naves',yard:{fountain:true,gulzor:true,trees:true,parking:true},gateType:'ochiladigan',gatePat:'panjara',gateCol:'oltin',fence:'gisht'},
+  {st:'klassik',n:"Oq yevro-klassika",wall:'oq',roofShape:'tort',roofMat:'metall',roofCol:'grafit',winSize:'katta',winFrame:'oq',ayvon:true,court:'1',garType:'naves',yard:{gulzor:true,supa:true,trees:true},gateType:'surma',gatePat:'kvadrat',gateCol:'grafit',fence:'gisht'},
+  {st:'zamonaviy',n:"Zamonaviy minimal",sub:'minimal',wall:'oq',roofShape:'tekis',roofMat:'metall',roofCol:'grafit',winSize:'panorama',winFrame:'antrasit',garType:'naves',yard:{gulzor:true,pool:true},gateType:'surma',gatePat:'yaxlit',gateCol:'grafit',fence:'yaxlit'},
+  {st:'zamonaviy',n:"Tosh va yog'och",sub:'zamtosh',wall:'#d9cbb0',roofShape:'tekis',roofMat:'metall',roofCol:'grafit',winSize:'panorama',winFrame:'antrasit',garType:'naves',yard:{gazebo:true,gulzor:true,trees:true},gateType:'surma',gatePat:'shamol',gateCol:'qora',fence:'panjara'},
+  {st:'milliy',n:"O'zbek hovlisi",wall:'bej',roofShape:'tort',roofMat:'keramik',roofCol:'jigar',winSize:'orta',winFrame:'yogoch',ayvon:true,court:'2',garType:'naves',yard:{supa:true,tandir:true,trees:true,gulzor:true},gateType:'naqshli',gatePat:'naqsh',gateCol:'jigar',fence:'gisht'},
+  {st:'milliy',n:"Buxorocha",sub:'buxoro',wall:'#e4d3b6',roofShape:'tort',roofMat:'keramik',roofCol:'jigar',winSize:'orta',winFrame:'yogoch',ayvon:true,court:'3',yard:{supa:true,tandir:true,fountain:true,trees:true},gateType:'naqshli',gatePat:'naqsh',gateCol:'jigar',fence:'gisht'}];
+function aiKit(A,said){ const st=A.sub&&SUBS[A.sub]?SUBS[A.sub].b:A.style; const L=said.has('style')||said.has('sub')?AI_KIT.filter(k=>k.st===st):AI_KIT; const P=L.length?L:AI_KIT; const k=P[Math.floor(Math.random()*P.length)]; const o=Object.assign({},k); delete o.st; delete o.n; return {o,n:k.n}; }
+/* dizayner taklifini qo'llash: odam aytgan maydonga tegmaydi, faqat bo'sh joylarni to'ldiradi */
+function aiTaklif(T,said){ const A=S.A, add=[]; if(!T||typeof T!=='object') return add; const has=k=>said.has(k);
+  const NM={sub:'uslub',wall:'devor rangi',facade:'fasad',roofShape:'tom shakli',roofMat:'tom materiali',roofCol:'tom rangi',winSize:'derazalar',winFrame:'romlar',erker:'yumaloq erker',court:'hovli tuzilishi',garType:'ochiq garaj',ayvon:'ayvon',yard:'hovli bezagi',gateType:'darvoza',gatePat:'darvoza naqshi',gateCol:'darvoza rangi',fence:'zabor'};
+  const V={facade:['suvoq','gisht','tosh','travertin','yogoch','metall','kombi','shale','zamtosh'],roofShape:Object.keys(ROOFSH),roofMat:Object.keys(ROOFM),roofCol:Object.keys(ROOFC),winSize:['kichik','orta','katta','panorama'],winFrame:['oq','antrasit','yogoch'],garType:['naves','yopiq'],gateType:['ochiladigan','surma','naqshli'],gatePat:['oddiy','yaxlit','panjara','kvadrat','shamol','arka','naqsh'],gateCol:Object.keys(GATE_COLN),fence:['gisht','panjara','yaxlit','yoq']};
+  if(T.sub&&SUBS[T.sub]&&!has('sub')&&!(has('style')&&SUBS[T.sub].b!==A.style)){ A.sub=T.sub; A.style=SUBS[T.sub].b; A.styleFixed=true; A.rateManual=false; add.push(NM.sub+': '+SUBS[T.sub].n); }
+  if(T.wall&&!has('wall')){ const w=String(T.wall).toLowerCase(); if(WALLC[w]||/^#[0-9a-f]{6}$/.test(w)){ A.wall=w; A.wallFixed=true; add.push(NM.wall); } }
+  Object.keys(V).forEach(k=>{ if(T[k]!=null&&!has(k)&&V[k].includes(String(T[k]))){ A[k]=String(T[k]); if(k==='garType'&&!A.garage) return; add.push(NM[k]); } });
+  if(T.erker&&!has('erker')){ A.erker=true; add.push(NM.erker); }
+  if(T.ayvon!=null&&!has('ayvon')) A.ayvon=!!T.ayvon;
+  if(T.court!=null&&!has('court')){ const c=String(+T.court); const big=+A.uPlotW>=24&&+A.uPlotL>=30; if(['0','1','2','3'].includes(c)&&(c==='0'||c==='1'||big)){ A.court=c; if(c!=='0') add.push(NM.court); } }
+  if(T.yard&&typeof T.yard==='object'&&!has('yard')){ const y=T.yard; Object.assign(A,{yardQ:1,parking:y.parking?1:0,gazebo:!!y.gazebo,supa:!!y.supa,playground:!!y.playground,tandir:!!y.tandir,pool:!!y.pool,trees:y.trees?6:0,gulzor:!!y.gulzor,fountain:!!y.fountain}); add.push(NM.yard); }
+  return add; }
 async function aiGo(){ const t=$('#aiTxt').value.trim(), er=$('#aiErr'), who=$('#aiWho'), bt=$('#aiGo'); er.textContent='';
   if(t.length<8){ er.textContent="Uyingiz haqida bir-ikki gap yozing: yer o'lchami, necha qavat, nechta xona."; $('#aiTxt').focus(); return; }
   bt.disabled=true; const old=bt.textContent; bt.textContent='⏳ AI o\'qiyapti...'; who.textContent='';
   S._aiText=t; let res=null; try{ res=await aiAsk(t); }catch(_){ res=null; } const L=aiLocal(t);
-  const got=aiApply(res&&res.data,L); bt.disabled=false; bt.textContent=old;
-  who.textContent=res?`${res.ai} tushundi: ${got.join(', ')||'umumiy'}.`+(res.data&&res.data.izoh?' '+String(res.data.izoh).slice(0,200):''):"AI hozir band edi, matnni sayt o'zi o'qidi: "+(got.join(', ')||'umumiy')+'.';
+  const R0=res&&res.data, D=R0&&R0.data&&typeof R0.data==='object'?R0.data:R0, TK=R0&&R0.taklif&&typeof R0.taklif==='object'?R0.taklif:null;
+  /* har safar toza boshlanadi: oldingi matndan qolgan rang yoki tom aralashmaydi */
+  S.A=Object.assign({},DEF,{seed:S.A.seed||1+Math.floor(Math.random()*90000)});
+  const got=aiApply(D,L);
+  const said=new Set(Object.keys(L||{}).concat([...(S._aiKeep||[])]));
+  let add=[], kitN=''; if(!$('#aiDz')||$('#aiDz').checked){ if(TK) add=aiTaklif(TK,said); if(!add.length){ const K=aiKit(S.A,said); kitN=K.n; add=aiTaklif(K.o,said); } }
+  S.A._aiAdd=add; S.A._aiKitN=kitN; S.A._aiTakIzoh=TK&&R0.taklifIzoh?String(R0.taklifIzoh).slice(0,200):'';
+  bt.disabled=false; bt.textContent=old;
+  who.textContent=(res?`${res.ai} tushundi: ${got.join(', ')||'umumiy'}.`:"AI hozir band edi, matnni sayt o'zi o'qidi: "+(got.join(', ')||'umumiy')+'.')+(add.length?` 🎨 Dizayner qo'shdi: ${add.join(', ')}.`:'');
   try{ saveDraft(); }catch(_){} S.qmode='tez'; S.modePicked=true; try{ syncInputs(); }catch(_){} syncQuick(); qBuildPages(); qPi=0; qGoPage(QP.length-1,1);
   toast(res?"AI hammasini to'ldirdi. Tekshirib, tasdiqlang yoki orqaga qaytib o'zgartiring.":"Matndan o'qildi. Tekshirib, tasdiqlang."); }
 $('#aiGo').onclick=aiGo;
