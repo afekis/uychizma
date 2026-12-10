@@ -307,7 +307,7 @@ section[data-screen]{display:flex;flex-direction:column;gap:28px}
 .catbar{display:flex;gap:10px;align-items:center;margin:10px 0;flex-wrap:wrap}.catbar input:not([type=checkbox]){flex:1;min-width:200px}.catbar select{padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit}.catfit{display:flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap}.maket .catno{position:absolute;left:8px;top:8px;background:rgba(8,14,28,.75);color:#fff;font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px}.maket{position:relative}
 .gpats{display:flex;flex-wrap:wrap;gap:8px}.gpats button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;border:2px solid var(--line);border-radius:10px;background:var(--paper);cursor:pointer;font-size:12px;min-width:84px}.gpats button[aria-pressed="true"]{border-color:var(--accent)}
 .disc{font-size:12px;line-height:1.45;background:#FFF6E0;color:#6A4A00;border:1px solid #F0D9A0;border-radius:10px;padding:8px 10px;margin:8px 0 0}
-.qmode{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.qpick .qm{min-height:120px;justify-content:center}.qpick .qm b{font-size:19px}.qm{display:flex;flex-direction:column;gap:3px;text-align:left;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--paper);cursor:pointer}.qm b{font-size:16px}.qm small{color:var(--muted,#6b7280);font-size:12.5px}.qm[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px rgba(31,95,224,.12)}
+.qmode{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.aitext{display:grid;gap:12px}.aitext textarea{width:100%;min-height:150px;font:inherit;font-size:16px;line-height:1.5;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--paper);color:inherit;resize:vertical}.aitext textarea:focus{outline:none;border-color:var(--accent)}.aiex{display:flex;flex-wrap:wrap;gap:8px}.aiex .btn{font-weight:500;text-align:left}.qpick .qm{min-height:120px;justify-content:center}.qpick .qm b{font-size:19px}.qm{display:flex;flex-direction:column;gap:3px;text-align:left;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--paper);cursor:pointer}.qm b{font-size:16px}.qm small{color:var(--muted,#6b7280);font-size:12.5px}.qm[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px rgba(31,95,224,.12)}
 .quick{display:flex;flex-direction:column;gap:14px}
 .wskip{margin-right:auto}
 @media (max-width:640px){.qmode{grid-template-columns:1fr}}
@@ -985,7 +985,16 @@ main.wrap{min-height:calc(100vh - var(--hdrH,104px) - 84px)} /* "Fikrlarni o'qis
       <div class="eyebrow" id="stepLabel">1 / 6 · Yer uchastkasi</div>
 
       <div data-step="0" class="field" style="gap:16px">
-        <div class="qpick" id="qPick"><h2 style="font-size:24px;margin:0 0 4px">Qanday boshlaymiz?</h2><p class="note" style="margin:0 0 12px">Birini tanlang. Keyin istalgan payt orqaga qaytishingiz mumkin.</p><div class="qmode" role="group" aria-label="Rejim"><button type="button" class="qm" data-m="tez" aria-pressed="true"><b>😊 Oson</b><small>Har bir savol alohida sahifada, 2 daqiqa</small></button><button type="button" class="qm" data-m="toliq" aria-pressed="false"><b>🧩 To'liq sozlash</b><small>9 qadam, hamma narsani o'zingiz tanlaysiz</small></button><button type="button" class="qm" data-m="chizma" aria-pressed="false"><b>📐 Chizmam bor</b><small>Chizmangiz bo'yicha uy, 1 daqiqa</small></button></div></div><button type="button" class="btn small qback" id="modeBack" hidden style="justify-self:start;background:#E5484D;border-color:#E5484D;color:#fff">← Orqaga</button>
+        <div class="qpick" id="qPick"><h2 style="font-size:24px;margin:0 0 4px">Qanday boshlaymiz?</h2><p class="note" style="margin:0 0 12px">Birini tanlang. Keyin istalgan payt orqaga qaytishingiz mumkin.</p><div class="qmode" role="group" aria-label="Rejim"><button type="button" class="qm" data-m="tez" aria-pressed="true"><b>😊 Oson</b><small>Har bir savol alohida sahifada, 2 daqiqa</small></button><button type="button" class="qm" data-m="toliq" aria-pressed="false"><b>🧩 To'liq sozlash</b><small>9 qadam, hamma narsani o'zingiz tanlaysiz</small></button><button type="button" class="qm" data-m="chizma" aria-pressed="false"><b>📐 Chizmam bor</b><small>Chizmangiz bo'yicha uy, 1 daqiqa</small></button><button type="button" class="qm" data-m="ai" aria-pressed="false"><b>✍️ Yozib bering</b><small>Uyingizni o'z so'zingiz bilan yozasiz, AI tushunib chizadi</small></button></div></div>
+        <div class="aitext" id="aiBox" hidden>
+          <h2 style="font-size:22px;margin:0">✍️ Uyingizni o'z so'zingiz bilan yozing</h2>
+          <p class="note" style="margin:0">Odamga gapirgandek yozing: yer o'lchami, uy kattaligi, necha qavat, nechta xona, hovlida nima bo'lsin. AI o'qib, hammasini o'zi to'ldiradi. Keyin tekshirib, tasdiqlaysiz.</p>
+          <textarea id="aiTxt" rows="6" maxlength="2000" placeholder="Masalan: Yerim 20 ga 30 metr. Uy 2 qavatli, 13 ga 11 bo'lsin. 4 ta yotoqxona, 2 ta hojatxona, katta zal. Garaj kerak. Hovlida so'ri, tandir va mevali daraxtlar bo'lsin. Zamonaviy uslubda."></textarea>
+          <div class="aiex" id="aiEx"><button type="button" class="btn ghost small">6 sotix yer, 1 qavatli, 3 xonali, oddiy uy</button><button type="button" class="btn ghost small">Yer 18×25 m, 2 qavat, 5 yotoqxona, basseyn va mashina joyi</button><button type="button" class="btn ghost small">Uchburchak shakldagi uy, 2 qavat, klassik, ayvonli</button></div>
+          <p class="err" id="aiErr" role="alert"></p>
+          <button class="btn primary" id="aiGo" type="button" style="min-height:52px;font-size:17px">🤖 AI loyihani tuzsin</button>
+          <p class="note" id="aiWho" style="margin:0"></p>
+        </div><button type="button" class="btn small qback" id="modeBack" hidden style="justify-self:start;background:#E5484D;border-color:#E5484D;color:#fff">← Orqaga</button>
         <div class="cplan" id="cplan" hidden>
           <h2 style="font-size:22px;margin:0">📐 Chizmangiz bo'yicha uy</h2>
         <div class="dream" id="yerBox">
@@ -4601,9 +4610,9 @@ const CONTACT_TG=TG_USER;
   document.querySelectorAll('.cf-tel').forEach(a=>{ a.href=tel||tg; if(!tel){ a.target='_blank'; a.innerHTML='✈️ Yoki hoziroq Telegramda yozing: @'+CONTACT_TG; } a.hidden=false; });
   if(tg){ const t=b.querySelector('.ct-tg'); t.href=tg; t.textContent='✈️ Telegram: @'+CONTACT_TG; t.hidden=false; } })();
 /* ===== Tez rejim: 4 savol ===== */
-function syncQuick(){ const A=S.A; document.querySelectorAll('.hsz').forEach(o=>{ if(document.activeElement!==o) o.value=A[o.dataset.k]?A[o.dataset.k]:''; }); if(S.qmode!=='toliq'&&S.qmode!=='chizma') S.qmode='tez'; const m=S.qmode; $$('.qm').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));
+function syncQuick(){ const A=S.A; document.querySelectorAll('.hsz').forEach(o=>{ if(document.activeElement!==o) o.value=A[o.dataset.k]?A[o.dataset.k]:''; }); if(S.qmode!=='toliq'&&S.qmode!=='chizma'&&S.qmode!=='ai') S.qmode='tez'; const m=S.qmode; $$('.qm').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));
   const pk=!!S.modePicked||S.step>0; const qpk=$('#qPick'); if(qpk) qpk.hidden=pk; const mb=$('#modeBack'); if(mb) mb.hidden=!pk||m==='tez'||m==='toliq'||S.step>0; { const sc=document.querySelector('[data-screen="wizard"]'); if(sc) sc.classList.toggle('wzMin',m==='toliq'&&pk); }
-  const q=$('#quick'), f=$('#fullStart'); if(q) q.hidden=!pk||m!=='tez'; if(f) f.hidden=!pk||m!=='toliq'; const cpn=$('#cplan'); if(cpn){ const was=cpn.hidden; cpn.hidden=!pk||m!=='chizma'; if(was&&!cpn.hidden&&S.cp) try{ cpOpen(); }catch(e){ console.error(e); } try{ cpNeedSync(); }catch(e){} } const nr=document.querySelector('[data-screen="wizard"] .navrow'); if(nr) nr.hidden=(m!=='toliq'&&S.step===0)||(!pk&&S.step===0); const qz=(m!=='toliq'&&S.step===0); $('#prog').hidden=qz; $('#stepLabel').hidden=qz;
+  const q=$('#quick'), f=$('#fullStart'), ab=$('#aiBox'); if(ab) ab.hidden=!pk||m!=='ai'; if(q) q.hidden=!pk||m!=='tez'; if(f) f.hidden=!pk||m!=='toliq'; const cpn=$('#cplan'); if(cpn){ const was=cpn.hidden; cpn.hidden=!pk||m!=='chizma'; if(was&&!cpn.hidden&&S.cp) try{ cpOpen(); }catch(e){ console.error(e); } try{ cpNeedSync(); }catch(e){} } const nr=document.querySelector('[data-screen="wizard"] .navrow'); if(nr) nr.hidden=(m!=='toliq'&&S.step===0)||(!pk&&S.step===0); const qz=(m!=='toliq'&&S.step===0); $('#prog').hidden=qz; $('#stepLabel').hidden=qz;
   if(document.activeElement!==$('#qW')) $('#qW').value=A.uPlotW||''; if(document.activeElement!==$('#qL')) $('#qL').value=A.uPlotL||''; try{ qPlotInfo(); }catch(_){}
   $$('#qFloors button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===A.floors))); $$('#qBeds button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===A.beds))); $$('#qStyle button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===A.style&&!A.sub)));
   const sk=$('#wizSkip'); if(sk) sk.hidden=S.step<1||S.step>=NSTEP-1; try{ renderCnt(); }catch(_){} }
@@ -4738,6 +4747,68 @@ function quickGo(){ const A=S.A; if(S.yerBusy){ toast("Chizma o'qilyapti. Bir ne
   else if(A._catQ){ delete A._catQ; delete A.catNo; A.layout='auto'; A.massing=''; A.styleFixed=false; A.wallFixed=false; delete A.roofShape; }
   A.plotShape=A.plotShape||'rect'; A.rateManual=false; if(!A.seed) A.seed=1+Math.floor(Math.random()*90000); try{ saveDraft(); }catch(e){} if(!payGate(()=>{ generate(); show('result'); })) return; generate(); show('result'); }
 $('#qGo').onclick=quickGo;
+/* ===== ✍️ Yozib bering: odam yozgan matndan AI loyiha parametrlarini oladi =====
+   Worker 5 ta bepul AI ni navbat bilan sinaydi (limit tugasa keyingisi). Hammasi ishlamasa: brauzerdan Pollinations, oxiri sayt o'zi matnni o'qiydi. */
+const AI_SYS=`Sen UyChizma saytining yordamchisisan. Foydalanuvchi uyini o'zbek yoki rus tilida, oddiy so'zlar bilan yozadi. Faqat bitta JSON obyekt qaytar, boshqa hech narsa yozma. Aytilmagan maydonni umuman qo'yma (o'zingdan to'qima).
+Maydonlar:
+plotW, plotL: yer (uchastka) eni (ko'cha tomoni) va uzunligi, metr. "6 sotix" = 600 m2: plotW ~ 20, plotL ~ 30 kabi bo'l.
+houseW, houseL: uyning (binoning o'zi) eni va uzunligi, metr.
+shape: uy shakli tepadan: "rect" | "tri" (uchburchak) | "tri2" (teskari uchburchak) | "trap" (trapetsiya) | "qiy" (bir tomoni qiyshiq) | "olti" (burchaklari kesik).
+floors: 1 yoki 2. beds: yotoqxonalar soni 2..6.
+cnt: xona soni obyekti, faqat aytilganlari: hoj (hojatxona 1-5), van (vanna/hammom 0-4), osh (oshxona 1-2), zal (zal/mehmonxona 1-3), ish (ish xonasi 0-2), kir (kir yuvish 0-2), omb (omborxona 0-3), gar (garderob 0-4), esh (tashqi eshik 1-3).
+garage, ayvon, podval, sauna, bigZal: true/false.
+yard: hovli, faqat aytilganlari true: parking (mashina joyi), gazebo (shiypon, dam olish burchagi), supa (so'ri), playground (bolalar maydonchasi), tandir, pool (basseyn), trees (mevali daraxtlar), gulzor (gul, gulzor), fountain (favvora).
+style: "zamonaviy" | "klassik" | "milliy" (yevro, hi-tech, minimalizm = zamonaviy).
+winCount: "kam" | "orta" | "kop" (derazalar).
+izoh: o'zbekcha 1 gap, nimani tushunding.`;
+const AI_NUM={bir:1,ikki:2,uch:3,"to'rt":4,tort:4,besh:5,olti:6,yetti:7,sakkiz:8,"to'qqiz":9,"o'n":10,"один":1,"два":2,"две":2,"три":3,"четыре":4,"пять":5,"шесть":6};
+/* AI ishlamasa ham ishlaydi: matndan sonlar va kalit so'zlarni o'qish */
+function aiLocal(t){ let x=' '+String(t||'').toLowerCase().replace(/[‘’ʻʼ`]/g,"'").replace(/,(\d)/g,'.$1')+' '; Object.keys(AI_NUM).forEach(w=>{ x=x.replace(new RegExp('(^|[^a-zа-я\'])'+w+'(?=[^a-zа-я\'])','g'),'$1'+AI_NUM[w]); });
+  const o={}, has=re=>re.test(x), num=re=>{ const m=x.match(re); return m?parseFloat(m[1]):null; };
+  const dims=[...x.matchAll(/(\d+(?:\.\d+)?)\s*(?:x|х|×|\*|ga|на)\s*(\d+(?:\.\d+)?)/g)].map(m=>({w:+m[1],l:+m[2],i:m.index}));
+  dims.forEach(d=>{ const pre=x.slice(Math.max(0,d.i-40),d.i); const isPlot=/(yer|uchastka|участ|земл|hovli)[^.]*$/.test(pre)&&!/(uy|bino|дом)[^.]*$/.test(pre.slice(-12)); if(isPlot&&!o.plotW){ o.plotW=d.w; o.plotL=d.l; } else if(!o.houseW&&(/(uy|bino|дом)[^.]*$/.test(pre)||o.plotW)){ o.houseW=d.w; o.houseL=d.l; } else if(!o.plotW){ o.plotW=d.w; o.plotL=d.l; } });
+  const sot=num(/(\d+(?:\.\d+)?)\s*(?:sotix|sotih|сотк|соток)/); if(sot&&!o.plotW){ const a=sot*100; o.plotW=Math.round(Math.sqrt(a/1.5)); o.plotL=Math.round(a/o.plotW); }
+  const fl=num(/(\d)\s*(?:-?\s*)(?:qavat|этаж)/); if(fl) o.floors=Math.max(1,Math.min(2,fl));
+  const bd=num(/(\d)\s*(?:ta\s*)?(?:yotoq|спал)/)||num(/(\d)\s*(?:ta\s*)?xona(?:li)?/)||num(/(\d)\s*(?:-?\s*)комнат/); if(bd) o.beds=Math.max(2,Math.min(6,bd));
+  const c={}; const h=num(/(\d)\s*(?:ta\s*)?(?:hojatxona|tualet|туалет|санузл)/); if(h) c.hoj=h; const v=num(/(\d)\s*(?:ta\s*)?(?:vanna|hammom|ванн)/); if(v) c.van=v; const z=num(/(\d)\s*(?:ta\s*)?(?:zal|mehmonxona|гостин)/); if(z) c.zal=z; if(Object.keys(c).length) o.cnt=c;
+  if(has(/garaj|гараж/)) o.garage=true; if(has(/ayvon|веранд|террас/)) o.ayvon=true; if(has(/podval|yerto'la|подвал/)) o.podval=true; if(has(/sauna|сауна|баня/)) o.sauna=true; if(has(/katta zal|to'y|большой зал/)) o.bigZal=true;
+  const y={}; if(has(/mashina|parkovka|avto ?turargoh|парков|машин/)) y.parking=true; if(has(/shiypon|dam olish|беседк/)) y.gazebo=true; if(has(/so'ri|сури|топчан/)) y.supa=true; if(has(/bolalar|o'yin maydon|детск/)) y.playground=true; if(has(/tandir|тандыр/)) y.tandir=true; if(has(/basseyn|бассейн/)) y.pool=true; if(has(/daraxt|bog'|дерев|сад/)) y.trees=true; if(has(/gul|цвет|клумб/)) y.gulzor=true; if(has(/favvora|фонтан/)) y.fountain=true; if(Object.keys(y).length) o.yard=y;
+  if(has(/uchburchak|треугол/)) o.shape=has(/teskari|перевер/)?'tri2':'tri'; else if(has(/trapets|трапец/)) o.shape='trap'; else if(has(/qiyshiq|кос/)) o.shape='qiy'; else if(has(/kesik|olti burchak|шестиуг/)) o.shape='olti';
+  if(has(/milliy|o'zbekcha|национ|узбекск/)) o.style='milliy'; else if(has(/klassik|класс/)) o.style='klassik'; else if(has(/zamonaviy|yevro|evro|modern|hi-?tech|minimal|соврем|евро/)) o.style='zamonaviy';
+  if(has(/deraza[^.]{0,20}(ko'p|katta)|oynasi ko'p|много окон/)) o.winCount='kop';
+  return o; }
+async function aiAsk(t){ const body=JSON.stringify({mode:'text',system:AI_SYS,text:t});
+  for(const u of CF_AIS){ try{ const ctl=new AbortController(), tm=setTimeout(()=>ctl.abort(),45000); const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body,signal:ctl.signal}); clearTimeout(tm); if(r.ok){ const j=await r.json(); if(j&&j.data) return {data:j.data,ai:j.ai}; } }catch(_){ } }
+  try{ const ctl=new AbortController(), tm=setTimeout(()=>ctl.abort(),45000); const r=await fetch('https://text.pollinations.ai/openai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'openai',messages:[{role:'system',content:AI_SYS},{role:'user',content:t}]}),signal:ctl.signal}); clearTimeout(tm);
+    if(r.ok){ const j=await r.json(); const c=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content; const m=String(c||'').match(/\{[\s\S]*\}/); if(m) return {data:JSON.parse(m[0]),ai:'Pollinations'}; } }catch(_){ }
+  return null; }
+/* AI javobini loyiha sozlamalariga o'tkazish. AI aytmaganini matndan o'qilgani to'ldiradi, keyin yerga sig'ishi tekshiriladi */
+function aiApply(J,L){ const A=S.A, n=(v,a,b)=>{ v=parseFloat(v); return isNaN(v)?null:Math.max(a,Math.min(b,v)); }, got=[];
+  J=Object.assign({},L||{},J||{}); if(L&&L.yard&&J.yard!==L.yard) J.yard=Object.assign({},L.yard,J.yard||{}); if(L&&L.cnt&&J.cnt!==L.cnt) J.cnt=Object.assign({},L.cnt,J.cnt||{});
+  let pw=n(J.plotW,9,60), pl=n(J.plotL,12,80), hw=n(J.houseW,6,40), hl=n(J.houseL,6,40);
+  if(pw&&pl&&pw>pl&&pw>30){ const t=pw; pw=pl; pl=t; }
+  if(!pw||!pl){ if(hw&&hl){ pw=Math.min(60,Math.ceil(hw+8)); pl=Math.min(80,Math.ceil(hl+14)); } else { pw=20; pl=30; } } else got.push('yer');
+  if(hw&&hl) got.push('uy'); else { hw=Math.max(6,Math.min(14,Math.floor(pw-4))); hl=Math.max(6,Math.min(12,Math.floor((pl-3)*0.55))); }
+  hw=Math.min(hw,pw-2); hl=Math.min(hl,pl-3); if(hw<6||hl<6){ pw=Math.max(pw,hw+2,8); pl=Math.max(pl,hl+3,9); hw=Math.max(6,hw); hl=Math.max(6,hl); }
+  Object.assign(A,{uPlotW:pw,uPlotL:pl,plotW:pw,plotL:pl,houseW:Math.round(hw*10)/10,houseL:Math.round(hl*10)/10});
+  const fl=n(J.floors,1,2); if(fl){ A.floors=Math.round(fl); got.push('qavat'); } const bd=n(J.beds,2,6); if(bd){ A.beds=Math.round(bd); got.push('yotoqxona'); }
+  if(J.cnt&&typeof J.cnt==='object'){ A.cnt={}; Object.keys(J.cnt).forEach(k=>{ const T=CNT[k], v=n(J.cnt[k],0,9); if(T&&v!=null) A.cnt[k]=Math.max(T.min,Math.min(T.max,Math.round(v))); }); if(Object.keys(A.cnt).length) got.push('xonalar'); }
+  ['garage','ayvon','podval','sauna','bigZal'].forEach(k=>{ if(J[k]!=null) A[k]=!!J[k]; });
+  if(J.yard&&typeof J.yard==='object'){ const y=J.yard; Object.assign(A,{yardQ:1,parking:y.parking?1:0,gazebo:!!y.gazebo,supa:!!y.supa,playground:!!y.playground,tandir:!!y.tandir,pool:!!y.pool,trees:y.trees?6:0,gulzor:!!y.gulzor,fountain:!!y.fountain}); got.push('hovli'); }
+  if(STYLE_NAME[J.style]){ A.style=J.style; A.sub=''; A.rateManual=false; got.push('uslub'); }
+  if(['kam','orta','kop'].includes(J.winCount)) A.winCount=J.winCount;
+  try{ if(YSH[J.shape]&&J.shape!=='rect'){ $$('#yShapes button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===J.shape))); yNorm=YSH[J.shape].map(p=>p.slice()); yApply(); got.push('shakl'); } else { yNorm=null; yPts=[]; $$('#yShapes button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s==='rect'))); yApply(); } }catch(_){ }
+  return got; }
+async function aiGo(){ const t=$('#aiTxt').value.trim(), er=$('#aiErr'), who=$('#aiWho'), bt=$('#aiGo'); er.textContent='';
+  if(t.length<8){ er.textContent="Uyingiz haqida bir-ikki gap yozing: yer o'lchami, necha qavat, nechta xona."; $('#aiTxt').focus(); return; }
+  bt.disabled=true; const old=bt.textContent; bt.textContent='⏳ AI o\'qiyapti...'; who.textContent='';
+  let res=null; try{ res=await aiAsk(t); }catch(_){ res=null; } const L=aiLocal(t);
+  const got=aiApply(res&&res.data,L); bt.disabled=false; bt.textContent=old;
+  who.textContent=res?`${res.ai} tushundi: ${got.join(', ')||'umumiy'}.`+(res.data&&res.data.izoh?' '+String(res.data.izoh).slice(0,200):''):"AI hozir band edi, matnni sayt o'zi o'qidi: "+(got.join(', ')||'umumiy')+'.';
+  try{ saveDraft(); }catch(_){} S.qmode='tez'; S.modePicked=true; try{ syncInputs(); }catch(_){} syncQuick(); qBuildPages(); qPi=0; qGoPage(QP.length-1,1);
+  toast(res?"AI hammasini to'ldirdi. Tekshirib, tasdiqlang yoki orqaga qaytib o'zgartiring.":"Matndan o'qildi. Tekshirib, tasdiqlang."); }
+$('#aiGo').onclick=aiGo;
+$('#aiEx').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; $('#aiTxt').value=b.textContent; $('#aiTxt').focus(); });
 $('#wizSkip').onclick=()=>{ S.A.tight=false; if(!S.A.seed) S.A.seed=1+Math.floor(Math.random()*90000); try{ saveDraft(); }catch(e){} if(!payGate(()=>{ generate(); show('result'); })) return; generate(); show('result'); };
 
 /* result */
