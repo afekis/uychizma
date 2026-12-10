@@ -2511,6 +2511,9 @@ class Viewer{
     R.setPixelRatio(UC_PR()); R.shadowMap.enabled=true; R.shadowMap.type=UC_MOB()?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
     R.outputEncoding=THREE.sRGBEncoding; R.toneMapping=THREE.ACESFilmicToneMapping; R.toneMappingExposure=1.05;
     R.domElement.tabIndex=0;
+    /* WebGL konteksti yo'qolsa (Safari, xotira kam): qora ekran o'rniga qayta tiklanadi */
+    R.domElement.addEventListener('webglcontextlost',e=>{ e.preventDefault(); this._lost=true; },false);
+    R.domElement.addEventListener('webglcontextrestored',()=>{ this._lost=false; this._lk=''; try{ this.renderer.render(this.scene,this.cam); }catch(_){} },false);
     el.prepend(R.domElement);
     const sc=this.scene=new THREE.Scene(); sc.fog=new THREE.Fog(0xD5E3EE,90,260);
     const skyGeo=new THREE.SphereGeometry(320,32,16); const cols=[]; const p=skyGeo.attributes.position; const top=new THREE.Color(0x5E95CF), hor=new THREE.Color(0xD8E6F1), bot=new THREE.Color(0xB9C4BF);
@@ -2531,7 +2534,7 @@ class Viewer{
     this._bind(); this._resize(); new ResizeObserver(()=>this._resize()).observe(el);
     /* Ko'rinmayotgan 3D oyna chizilmaydi — telefon qotmasligi uchun */
     this._vis=true; try{ new IntersectionObserver(es=>{ this._vis=es[0].isIntersecting; },{rootMargin:'100px'}).observe(this.el); }catch(_){}
-    const loop=()=>{ requestAnimationFrame(loop); if(!this.rec&&(document.hidden||!this._vis||!this.el.offsetParent)){ this.clock.getDelta(); return; } const dt=Math.min(0.05,this.clock.getDelta());
+    const loop=()=>{ requestAnimationFrame(loop); if(this._lost) return; if(!this.rec&&(document.hidden||!this._vis||!this.el.offsetParent)){ this.clock.getDelta(); return; } const dt=Math.min(0.05,this.clock.getDelta());
       if(this.walking) this._walkStep(dt);
       else if(this.building) this._buildStep(dt);
       else if(this.intro) this._introStep(dt);
@@ -2543,7 +2546,8 @@ class Viewer{
       R.render(sc,this.cam); if(this.rec) this._recFrame(); }; loop();
     if(this.opts.controls) this._controls();
   }
-  _resize(){ const w=this.el.clientWidth,h=this.el.clientHeight; if(!w||!h) return; this.renderer.setSize(w,h,false); this.cam.aspect=w/h; this.cam.updateProjectionMatrix(); }
+  /* o'lcham o'zgarmasa canvas qayta yaratilmaydi (Safari'da har setSize kanvasni qora qilib tozalaydi), o'zgarsa darhol qayta chiziladi */
+  _resize(){ const w=this.el.clientWidth,h=this.el.clientHeight; if(!w||!h) return; if(this._sw===w&&this._sh===h) return; this._sw=w; this._sh=h; this.renderer.setSize(w,h,false); this.cam.aspect=w/h; this.cam.updateProjectionMatrix(); try{ this._cam(); this.renderer.render(this.scene,this.cam); this._lr=performance.now(); }catch(_){} }
   _cam(){ const t=this.t, a=this.cam.aspect||1.3, r=this.r*((!this.walking&&a<1.25)?Math.min(1.7,Math.pow(1.25/a,0.85)):1); this.cam.position.set(t.x+r*Math.sin(this.ph)*Math.sin(this.th), t.y+r*Math.cos(this.ph), t.z+r*Math.sin(this.ph)*Math.cos(this.th)); this.cam.lookAt(t); }
   _bind(){
     const c=this.renderer.domElement; let lx=0,ly=0;
@@ -5718,7 +5722,7 @@ function ucFreshBuild(v,A){ const sT=Object.assign({},TEX), sM=Object.assign({},
     const R=Math.max(sz.x,sz.z,sz.y)*1.6+6, cam=new THREE.PerspectiveCamera(32,W/H,0.1,1000); cam.position.set(ct.x+Math.sin(P.yaw)*R, 1.7+sz.y*0.35, ct.z+Math.cos(P.yaw)*R); cam.lookAt(ct.x,sz.y*0.42,ct.z);
     /* 1-o'tish: rang (qora fonda); 2-o'tish: niqob (oq siluet) — teksturali devorlar shaffof chiqib qolmasligi uchun */
     r.setClearColor(0x000000,1); r.render(sc,cam); const cv=r.domElement, x=document.createElement('canvas'); x.width=W; x.height=H; const c2=x.getContext('2d'); c2.drawImage(cv,0,0);
-    const ov=new THREE.MeshBasicMaterial({color:0xffffff}); sc.overrideMaterial=ov; sc.children.forEach(o=>{ if(o.isLight) o.visible=false; }); r.render(sc,cam); const mk=document.createElement('canvas'); mk.width=W; mk.height=H; mk.getContext('2d').drawImage(cv,0,0); sc.overrideMaterial=null; ov.dispose(); sc.remove(G); r.dispose();
+    const ov=new THREE.MeshBasicMaterial({color:0xffffff}); sc.overrideMaterial=ov; sc.children.forEach(o=>{ if(o.isLight) o.visible=false; }); r.render(sc,cam); const mk=document.createElement('canvas'); mk.width=W; mk.height=H; mk.getContext('2d').drawImage(cv,0,0); sc.overrideMaterial=null; ov.dispose(); sc.remove(G); r.dispose(); try{ r.forceContextLoss(); }catch(_){}
     const im=c2.getImageData(0,0,W,H), md=mk.getContext('2d').getImageData(0,0,W,H).data; for(let i=0;i<im.data.length;i+=4) im.data[i+3]=md[i]; c2.putImageData(im,0,0);
     const d=im.data; let a=W,b=H,e=0,f=0; for(let yy=0;yy<H;yy+=2) for(let xx=0;xx<W;xx+=2){ if(d[(yy*W+xx)*4+3]>8){ if(xx<a)a=xx; if(xx>e)e=xx; if(yy<b)b=yy; if(yy>f)f=yy; } }
     if(e<=a||f<=b) return cv.toDataURL('image/png'); const o=document.createElement('canvas'); o.width=e-a+4; o.height=f-b+4; o.getContext('2d').drawImage(x,a-2,b-2,o.width,o.height,0,0,o.width,o.height); return o.toDataURL('image/png'); }
@@ -5783,7 +5787,7 @@ function ucFreshBuild(v,A){ const sT=Object.assign({},TEX), sM=Object.assign({},
     const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}); r.localClippingEnabled=true; hcWrap(r); r.setSize(W,H); r.setClearColor(0x000000,0);
     const sc=new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xffffff,0x667788,0.9)); const dl=new THREE.DirectionalLight(0xffffff,0.7); dl.position.set(-20,40,25); sc.add(dl); sc.add(P.g);
     const cam=new THREE.OrthographicCamera(-P.w/2,P.w/2,P.l/2,-P.l/2,0.1,200); cam.position.set(0,100,0); cam.up.set(0,0,-1); cam.lookAt(0,0,0);
-    r.render(sc,cam); const u=r.domElement.toDataURL('image/png'); sc.remove(P.g); r.dispose(); return u; }
+    r.render(sc,cam); const u=r.domElement.toDataURL('image/png'); sc.remove(P.g); r.dispose(); try{ r.forceContextLoss(); }catch(_){} return u; }
   function css(){ if($g('geoCss')) return; const s=document.createElement('style'); s.id='geoCss'; s.textContent=`
     #geoBox{position:fixed;inset:0;z-index:260;background:#0A1120;color:#fff;display:flex;flex-direction:column}#geoBox[hidden]{display:none}
     #geoBox .gTop{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#0E1626}#geoBox .gTop b{flex:1;font-size:15px}
@@ -5833,7 +5837,7 @@ function ucFreshBuild(v,A){ const sT=Object.assign({},TEX), sM=Object.assign({},
           $g('geoInfo').innerHTML="✅ Joyingiz topildi va eslab qolindi, keyingi safar yana so'ralmaydi. Uy tepadan qanday ko'rinishi xaritada turibdi."+(acc>300?" <b>Joylashuv taxminiy</b> (±"+Math.round(acc)+" m). Ramkani surib, aniq yeringizga qo'ying.":" Kerak bo'lsa ramkani surib to'g'rilang va <b>✅ Shu yerga joylash</b>ni bosing."); },
         ()=>{ $g('geoInfo').textContent="Joylashuvga ruxsat berilmadi. Manzilni yozib qidiring yoki xaritada yeringizni topib bosing."; },{enableHighAccuracy:true,timeout:15000,maximumAge:60000}); } }
   /* ---- 3D: qo'shni binolar (OpenStreetMap) bilan ---- */
-  function stop3d(){ if(VIEW3){ cancelAnimationFrame(VIEW3.raf); VIEW3.r.dispose(); VIEW3=null; $g('geo3d').innerHTML=''; } }
+  function stop3d(){ if(VIEW3){ cancelAnimationFrame(VIEW3.raf); VIEW3.r.dispose(); try{ VIEW3.r.forceContextLoss(); }catch(_){} VIEW3=null; $g('geo3d').innerHTML=''; } }
   async function tiles(c){ const z=19, n=Math.pow(2,z), fx=(c.lng+180)/360*n, fy=(1-Math.log(Math.tan(c.lat*R2)+1/Math.cos(c.lat*R2))/Math.PI)/2*n, tx=Math.floor(fx), ty=Math.floor(fy), N=1;
     const cv=document.createElement('canvas'); cv.width=cv.height=256*(2*N+1); const x=cv.getContext('2d'); x.fillStyle='#6d7a5a'; x.fillRect(0,0,cv.width,cv.height);
     await Promise.all([...Array((2*N+1)**2)].map((_,i)=>new Promise(res=>{ const dx=i%(2*N+1)-N, dy=Math.floor(i/(2*N+1))-N, im=new Image(); im.crossOrigin='anonymous'; im.onload=()=>{ x.drawImage(im,(dx+N)*256,(dy+N)*256); res(); }; im.onerror=res; im.src=`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${ty+dy}/${tx+dx}`; })));
