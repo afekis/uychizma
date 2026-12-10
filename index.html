@@ -1446,7 +1446,9 @@ function genCompact(A,mw,opt){
   const mix=x=>{ x=(x|0)^0x9E3779B9; x^=x>>>16; x=Math.imul(x,0x45d9f3b); x^=x>>>16; x=Math.imul(x,0x45d9f3b); x^=x>>>16; return (x>>>0)%2147483000+1; };
   const SR=opt.salt?srand(mix((A.seed|0)*7+(opt.salt|0)*977+(A.beds|0)*13+A.floors)):null;
   const FO=[[zal,dah,osh],[osh,dah,zal],[dah,zal,osh],[zal,osh,dah],[osh,zal,dah],[dah,osh,zal]];
-  const front0 = SR ? FO[Math.floor(SR()*FO.length)].slice() : (opt.mirror ? [osh,dah,zal] : [zal,dah,osh]);
+  /* Oson rejimda kirish (dahliz) doim old qatorning o'rtasida: eshik old tomonda, o'rtada bo'ladi */
+  const FOk=A.tight?FO.slice(0,2):FO;
+  const front0 = SR ? FOk[Math.floor(SR()*FOk.length)].slice() : (opt.mirror ? [osh,dah,zal] : [zal,dah,osh]);
   if(SR){ const kf=0.88+SR()*0.3; dF=Math.max(4.2,dF*kf); dB=Math.max(4.4,dB*(2-kf)*0.95+SR()*0.4); D=dF+C+dB; }
   const kir = lux==='oddiy' ? [] : [{n:'Kir yuvish',t:'util',m:2.0}];
   const sauna = A.sauna ? [{n:'Sauna-hammom',t:'wet',m:3.0}] : [];
@@ -3444,8 +3446,15 @@ function buildHouse(v,A){
     const flat=(typeof RF!=='undefined'&&RF&&RF.shape==='tekis');
     if(flat){ const sh=new THREE.Shape(O.map(([x,y])=>new THREE.Vector2(x,y))); const g2=new THREE.ExtrudeGeometry(sh,{depth:0.35,bevelEnabled:false}); g2.rotateX(-Math.PI/2); const m2=new THREE.Mesh(g2,(M&&(M.roof||M.white))||wm); m2.position.y=Htop; m2.castShadow=true; roof.add(m2); }
     else { const rh=Math.min(3.2,Math.max(1.4,0.33*Math.sqrt(Math.abs(pArea(H))))); const pos=[]; O.forEach((p,i)=>{ const q=O[(i+1)%O.length]; pos.push(p[0],Htop+0.05,-p[1], q[0],Htop+0.05,-q[1], c[0],Htop+0.05+rh,-c[1]); });
-      const g3=new THREE.BufferGeometry(); g3.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g3.computeVertexNormals(); const rm=((M&&M.roof)||wm).clone(); rm.side=THREE.DoubleSide; const m3=new THREE.Mesh(g3,rm); m3.castShadow=true; roof.add(m3);
+      /* har qiyalikka UV: cherepitsa teksturasi tekis rang emas, qator-qator ko'rinadi */
+      const rmB=(M&&M.roof)||wm, tl=(rmB.map&&rmB.map.userData&&rmB.map.userData.tile)||2, uv=[]; O.forEach((p,i)=>{ const q=O[(i+1)%O.length], E=Math.hypot(q[0]-p[0],q[1]-p[1])||1, ux=(q[0]-p[0])/E, uy=(q[1]-p[1])/E, ax=c[0]-p[0], ay=c[1]-p[1], al=ax*ux+ay*uy, ad=Math.abs(-ax*uy+ay*ux), sl=Math.hypot(ad,rh); uv.push(0,0, E/tl,0, al/tl,sl/tl); });
+      const g3=new THREE.BufferGeometry(); g3.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g3.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); g3.computeVertexNormals(); const rm=rmB.clone(); rm.side=THREE.DoubleSide; const m3=new THREE.Mesh(g3,rm); m3.castShadow=true; m3.receiveShadow=true; roof.add(m3);
+      /* qirra (konyok) qoplamalari va tom cheti taxtasi */
+      const rid=(M&&(M.trim||M.frame))||wm; O.forEach(p=>{ const x0=p[0],z0=-p[1],y0=Htop+0.05, x1=c[0],z1=-c[1],y1=Htop+0.05+rh, L2=Math.hypot(x1-x0,y1-y0,z1-z0); const m=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.1,L2),rid); m.position.set((x0+x1)/2,(y0+y1)/2+0.04,(z0+z1)/2); m.lookAt(x1,y1+0.04,z1); roof.add(m); });
       const sh=new THREE.Shape(O.map(([x,y])=>new THREE.Vector2(x,y))); const g4=new THREE.ShapeGeometry(sh); g4.rotateX(Math.PI/2); const m4=new THREE.Mesh(g4,(M&&M.white)||wm); m4.position.y=Htop+0.04; roof.add(m4); }
+    { const fm=(M&&M.white)||wm; O.forEach((p,i)=>{ const q=O[(i+1)%O.length], L2=Math.hypot(q[0]-p[0],q[1]-p[1]); if(L2<0.1) return; const m=new THREE.Mesh(new THREE.BoxGeometry(L2+0.1,0.24,0.06),fm); m.position.set((p[0]+q[0])/2,Htop-0.06,-(p[1]+q[1])/2); m.rotation.y=-Math.atan2(-(q[1]-p[1]),q[0]-p[0]); roof.add(m); }); }
+    /* qavatlar orasida oq belbog' (karniz) qiyshiq devorlarda ham */
+    if(nF>1){ const bm=(M&&M.white)||wm; H.forEach((a,i)=>{ const b=H[(i+1)%H.length]; if(axE(a,b)) return; const L2=Math.hypot(b[0]-a[0],b[1]-a[1]), nx=-(b[1]-a[1])/L2, ny=(b[0]-a[0])/L2; for(let k=1;k<nF;k++){ const m=new THREE.Mesh(new THREE.BoxGeometry(L2+WT,0.18,0.08),bm); m.position.set((a[0]+b[0])/2-nx*(WT/2+0.04),PL+k*FH-0.05,-(a[1]+b[1])/2-ny*(WT/2+0.04)); m.rotation.y=-Math.atan2(-(b[1]-a[1]),b[0]-a[0]); floors[k].shell.add(m); } }); }
   }catch(e){ console.error('hshape 3D',e); } }
   return {basement,plotPts,group:g,floors,roof,cx:v.W/2,cz:-((v.minY||0)+(v.maxY||v.D))/2,colliders,roomLights,spawns,outSpawn,inPlot,yardG,fenceG,M,S,lux,stairs};
 }
@@ -4734,6 +4743,8 @@ $('#wizSkip').onclick=()=>{ S.A.tight=false; if(!S.A.seed) S.A.seed=1+Math.floor
 /* result */
 /* Egasining so'rovi: tez rejimda yer (hovli bilan) so'ralmaydi. Yer avtomatik uydan 1 m katta
    (har tomondan 0,5 m) bo'ladi va zabor shu chegaradan tortiladi. Uyning o'zi o'zgarmaydi. */
+/* kirish eshigi qanchalik old devor o'rtasida: 0 = aynan o'rtada, 0.5 = burchakda, 1.5 = old tomonda emas */
+function doorSc(v){ const f=v.floors[0], d=(f.openings||[]).find(o=>o.kind==='door'); if(!d) return 9; const sg=f.segs&&f.segs[d.si]; if(!sg) return 9; if(!(sg.ny<-0.5)) return 1.5; const L=Math.hypot(sg.x1-sg.x0,sg.y1-sg.y0)||1, px=sg.x0+(sg.x1-sg.x0)/L*d.c; let x0,x1; if(v.hbox){ x0=v.hbox[0]; x1=v.hbox[2]; } else { x0=1e9; x1=-1e9; f.blocks.forEach(b=>{ x0=Math.min(x0,b.x); x1=Math.max(x1,b.x+b.w); }); } return Math.abs(px-(x0+x1)/2)/((x1-x0)||1); }
 function buildTight(A){
   const hw=+A.houseW||0, hl=+A.houseL||0, YQ=A.yardQ||null, NOYARD=YQ?{}:{pool:false,gazebo:false,supa:false,trees:0,playground:false,fountain:false,tandir:false,gulzor:false,parking:0};
   /* hovli savoliga javob berilgan bo'lsa: yon tomonlarda zabor 1 m, oldi va orqasi tanlangan narsalarga yetadigan qilib kattalashadi */
@@ -4745,11 +4756,17 @@ function buildTight(A){
   /* qat'iy o'lchamda ba'zi rejalar (markaziy hol) xonalarni 1 m lik ensiz qilib qo'yadi: bunday variant o'rniga boshqa reja olinadi */
   const narrow=v=>v.floors.some(f=>f.rooms.some(r=>!r.part&&r.t!=='circ'&&r.t!=='stair'&&Math.min(r.w,r.h)<1.15));
   if(!A.plan||A.plan==='auto') for(let i=0;i<vs.length;i++){ if(!narrow(vs[i])) continue; for(const pl of ['klassik','orqa']){ const alt=buildVariants(Object.assign({},Av,{plan:pl,seed:(Av.seed|0)+31*(i+1)})); const ok=alt.find(v=>!narrow(v)); if(ok){ ok.key=vs[i].key; ok.label=vs[i].label||ok.label; vs[i]=ok; break; } } }
+  /* kirish eshigi old tomonda, imkon qadar o'rtada bo'lsin: burchakda qolgan variant o'rniga eshigi o'rtaroq reja olinadi */
+  if(!(Array.isArray(A.hshape)&&A.hshape.length>=3)&&A.layout!=='custom'){ const t0=performance.now(), used=new Set();
+    for(let i=0;i<vs.length&&performance.now()-t0<1800;i++){ if(doorSc(vs[i])<=0.2) continue; let best=null;
+      for(let t=1;t<=10&&performance.now()-t0<1800;t++){ const pl=(!A.plan||A.plan==='auto')?['markaz','klassik','auto','orqa'][(t+i)%4]:A.plan; const alt=buildVariants(Object.assign({},Av,{plan:pl,seed:(Av.seed|0)+131*t+17*i}));
+        for(const v of alt){ const sc=doorSc(v), k=v.name+'|'+v.label; if(narrow(v)||used.has(k)) continue; if(!best||sc<best[0]) best=[sc,v]; } if(best&&best[0]<=0.15) break; }
+      if(best&&best[0]<doorSc(vs[i])-0.1){ const v=best[1]; v.key=vs[i].key; v.label=vs[i].label||v.label; used.add(v.name+'|'+v.label); vs[i]=v; } } }
   /* chizilgan bino shakli: xonalar shaklga qirqiladi; zina yoki kirish eshigi shakldan chiqib qolsa boshqa reja olinadi */
   if(Array.isArray(A.hshape)&&A.hshape.length>=3){ const sh=A.hshape; vs.forEach(v=>applyHShape(v,sh)); const good=vs.filter(hShapeOK), seen=new Set(good.map(v=>v.key));
     for(let t=1;good.length<vs.length&&t<=8;t++){ const alt=buildVariants(Object.assign({},Av,{seed:(Av.seed|0)+97*t,plan:['klassik','orqa','markaz','auto'][t%4]})); for(const v of alt){ applyHShape(v,sh); if(hShapeOK(v)&&good.length<vs.length){ v.key=vs[good.length].key; v.label=vs[good.length].label||v.label; good.push(v); } } }
     /* kirish eshigi old devor o'rtasiga yaqin bo'lgan rejalar afzal */
-    const dSc=v=>{ const f=v.floors[0], d=(f.openings||[]).find(o=>o.kind==='door'); if(!d) return 9; const sg=f.segs[d.si]; if(!sg) return 9; if(!(sg.ny<0)) return 1.5; const L=Math.hypot(sg.x1-sg.x0,sg.y1-sg.y0)||1, px=sg.x0+(sg.x1-sg.x0)/L*d.c; const [bx0,,bx1]=v.hbox; return Math.abs(px-(bx0+bx1)/2)/((bx1-bx0)||1); };
+    const dSc=doorSc;
     if(good.length&&Math.min(...good.map(dSc))>0.22){ const t0=performance.now(); for(let t=9;t<=16&&performance.now()-t0<1500;t++){ const alt=buildVariants(Object.assign({},Av,{seed:(Av.seed|0)+97*t,plan:['klassik','orqa','markaz','auto'][t%4]})); for(const v of alt){ applyHShape(v,sh); if(hShapeOK(v)) good.push(v); } if(good.some(v=>dSc(v)<=0.15)) break; } }
     good.sort((a,b)=>dSc(a)-dSc(b)); good.splice(vs.length);
     if(good.length) { const keep=good.concat(vs.filter(v=>!good.includes(v))).slice(0,vs.length); keep.forEach((v,i)=>{ v.key=vs[i].key; }); vs.splice(0,vs.length,...keep); }
