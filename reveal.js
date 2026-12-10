@@ -17,10 +17,10 @@
   (document.head||root).appendChild(css);
 
   var WORDS='h1,h2,h3,h4,p,figcaption,.flabel,.eyebrow,.note,.hint,.sub,.lbl,.muted,li';
-  var BLOCKS='.card,.u,.i,.it,.plink,.panel,.field,.btn,.seg,.checks,.qcnt,.row2,.bjblk,.step3,.sc-card,.appdl,.viewer,.shtamp,.homego,.stylecard,.maket,.cplan,.tablebox,.svgbox,.chips,.plan,.price,.tips,.steps,.items,figure,table,img';
+  var BLOCKS='.card,.u,.i,.it,.plink,.panel,.field,.btn,.seg,.checks,.qcnt,.row2,.bjblk,.step3,.sc-card,.appdl,.shtamp,.homego,.stylecard,.maket,.cplan,.tablebox,.svgbox,.chips,.plan,.price,.tips,.steps,.items,figure,table,img';
   var NO='.qpages,.qnav,#qPick,header,nav,.snav,.top,#splash,.promo,.modal,.coach,.toast,.toast-host,[role=dialog],dialog,.sheet,.fab,.pop,#fbBox,.fb,svg,select,option,canvas,[contenteditable],[aria-live]';
   var STEP=50, MAXD=1300;
-  function bad(el){ if(el.closest(NO)) return true; var cs=getComputedStyle(el); if(cs.position==='fixed'||cs.position==='sticky') return true; for(var p=el.parentElement;p&&p!==document.body;p=p.parentElement){ var ps=getComputedStyle(p).position; if(ps==='fixed'||ps==='sticky') return true; } return false; }
+  function bad(el){ if(el.closest(NO)) return true; /* 3D oyna va uni o'z ichiga olgan bloklar xira bo'lib chiqmasin: darhol tiniq ko'rinadi */ if(el.matches&&el.matches('.viewer')) return true; if(el.querySelector&&el.querySelector('.viewer,canvas,#resViewer')) return true; var cs=getComputedStyle(el); if(cs.position==='fixed'||cs.position==='sticky') return true; for(var p=el.parentElement;p&&p!==document.body;p=p.parentElement){ var ps=getComputedStyle(p).position; if(ps==='fixed'||ps==='sticky') return true; } return false; }
   function split(el){ var pairs=[], i=0, tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,null), list=[], n;
     while((n=tw.nextNode())){ if(n.nodeValue.trim() && !(n.parentNode.closest&&n.parentNode.closest('button,select,textarea,svg'))) list.push(n); }
     list.forEach(function(t){ var wrap=document.createElement('span'); t.nodeValue.split(/(\s+)/).forEach(function(part){ if(!part) return; if(/^\s+$/.test(part)){ wrap.appendChild(document.createTextNode(part)); return; } var w=document.createElement('span'); w.className='rv-w'; w.style.transitionDelay=Math.min(i++*STEP,MAXD)+'ms'; w.textContent=part; wrap.appendChild(w); }); t.parentNode.replaceChild(wrap,t); pairs.push([wrap,t]); });
