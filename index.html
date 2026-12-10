@@ -2064,10 +2064,13 @@ function placeYard(v,A){
   const backStart=v.maxY+hy0+1.2;
   /* O'zbekcha hovli: yon tomonlarda bir qavatli bino (mehmonxona, yozgi oshxona, ustunli ayvon), o'rtada favvorali hovli */
   const yonCost=[]; let court=null;
-  if(+A.court>0&&A.plotShape==='rect'&&A.layout!=='custom'){ let hx=1e9,hX=-1e9,hy=1e9; v.floors[0].blocks.concat(v.floors[0].open).forEach(b=>{ const [x,y]=toP(b.x,b.y); hx=Math.min(hx,x); hX=Math.max(hX,x+b.w); hy=Math.min(hy,y); });
+  if(+A.court>0&&A.plotShape==='rect'&&A.layout!=='custom'){ let hx=1e9,hX=-1e9,hy=1e9,hY=-1e9; v.floors[0].blocks.forEach(b=>{ const [x,y]=toP(b.x,b.y); hx=Math.min(hx,x); hX=Math.max(hX,x+b.w); hy=Math.min(hy,y); hY=Math.max(hY,y+b.h); }); v.floors[0].open.forEach(b=>{ const [,y]=toP(b.x,b.y); hy=Math.min(hy,y); });
     const yEnd=hy-0.3, Lw=Math.min(yEnd-1.0,Math.max(10,Math.min(18,(hX-hx)*1.1))), y0=yEnd-Lw; let n=+A.court, ww=5.2; const cwOf=(n,ww)=>W-1.6-n*ww;
     while(n>0&&cwOf(n,ww)<7){ if(ww>4.2) ww=4.2; else n--; }
-    if(n>0&&Lw>=6){ const sides=n===2?['L','R']:[(hx-0.8>W-hX-0.8)?'L':'R']; sides.forEach(sd=>{ const x=sd==='L'?0.8:W-0.8-ww; const it={type:'yon',x,y:y0,w:ww,h:Lw,side:sd}; items.push(it); occ.push({x:x-0.3,y:y0-0.3,w:ww+0.6,h:Lw+0.6}); yonCost.push(Math.round(ww*Lw*(v.rate||400)*0.7)); });
+    if(n>0&&Lw>=6){ const sides=n===2?['L','R']:[(hx-0.8>W-hX-0.8)?'L':'R']; sides.forEach(sd=>{ const x=sd==='L'?0.8:W-0.8-ww;
+        /* yon bino uyga ulanadi: uy yonida bo'sh joy bo'lsa, qanot uy yoni bo'ylab davom etadi va ulovchi xona (o'tish yo'lagi) uy devoriga tegadi */
+        const gap=sd==='L'?hx-(x+ww):x-hX, along=Math.min(4.2,Math.max(0,hY-hy-1)); let h=Lw+0.3; if(gap>=0.3&&along>=2.5){ h=Lw+0.3+along; const lx=sd==='L'?x+ww-0.05:hX-0.05; items.push({type:'yonlink',x:lx,y:hy+0.3,w:gap+0.1,h:along-0.5,side:sd}); occ.push({x:lx,y:hy+0.3,w:gap+0.1,h:along-0.5}); yonCost.push(Math.round(gap*(along-0.5)*(v.rate||400)*0.7)); }
+        const it={type:'yon',x,y:y0,w:ww,h,side:sd}; items.push(it); occ.push({x:x-0.3,y:y0-0.3,w:ww+0.6,h:h+0.6}); yonCost.push(Math.round(ww*h*(v.rate||400)*0.7)); });
       const cx0=sides.includes('L')?0.8+ww+0.6:0.8, cx1=sides.includes('R')?W-0.8-ww-0.6:W-0.8; const py0=Math.max(1.4,y0); court={x:cx0,y:py0,w:cx1-cx0,h:Math.max(3,yEnd-py0-0.8)}; items.push(Object.assign({type:'parter'},court));
       occ.push({x:court.x+court.w/2-1.9,y:court.y+court.h/2-1.9,w:3.8,h:3.8});
       v.notes=(v.notes||[]).filter(n=>!/^Yon bino/.test(n)); v.notes.push(`Yon bino${n>1?'lar':''}: ${n} ta, har biri ${fmt1(ww)} × ${fmt1(Lw)} m (${fmt1(ww*Lw)} m²): mehmonxona, yozgi oshxona va ustunli ayvon. O'rtada favvorali hovli.`); }
@@ -3270,6 +3273,10 @@ function buildHouse(v,A){
         const ob=new THREE.Mesh(new THREE.TorusGeometry(ww/2+0.04,0.05,6,20,Math.PI),M.white); ob.rotation.y=inX>0?Math.PI/2:-Math.PI/2; ob.position.set(fx+inX*0.05,wy+wh/2,z); yardG.add(ob); }
       const rm=(M.roof||M.white); const r=hipRoof(cx-it.w/2-0.45,cz-len/2-0.45,it.w+0.9,len+0.9,0.42,rm); r.position.y=pl+H+0.28; r.traverse(o=>{ if(o.isMesh){ o.castShadow=true; } }); yardG.add(r);
       box(yardG,0.9,0.15,len-1,cx-inX*(it.w/2-0.4),pl+H+0.02,cz,M.white,false); }
+    if(it.type==='yonlink'){ /* ulovchi qism: yon bino bilan uy orasidagi yopiq o'tish, bir xil devor va tom */
+      const H=3.3, pl=0.45, wm=wallMat||M.white; box(yardG,it.w,pl,it.h,cx,pl/2,cz,M.plinth||M.white); box(yardG,it.w,H,it.h,cx,pl+H/2,cz,wm); box(yardG,it.w+0.1,0.22,it.h+0.12,cx,pl+H-0.11,cz,M.white); box(yardG,it.w+0.2,0.28,it.h+0.5,cx,pl+H+0.14,cz,M.white);
+      const r=gableRoof(cx-it.w/2-0.1,cz-it.h/2-0.25,it.w+0.2,it.h+0.5,0.42,M.roof||M.white,wm,0); r.position.y=pl+H+0.28; yardG.add(r);
+      const gl=mat(0x5D7E99,{roughness:0.08,metalness:0.5}); if(it.w>1.6) box(yardG,Math.min(1.4,it.w-0.6),1.6,0.05,cx,pl+1.9,cz+it.h/2+0.02,gl,false); }
     if(it.type==='parter'){ /* hovli: tosh yo'lakli maydon, panjara shaklidagi maysazorlar, dumaloq butalar */
       plane(yardG,it.w,it.h,cx,0.03,cz,M.pave); const pw=1.6, nx=it.w>=14?3:2, ny=it.h>=12?3:2, bw=(it.w-pw*(nx+1))/nx, bh=(it.h-pw*(ny+1))/ny, R2=rnd(Math.round(it.w*31+it.h*7));
       if(bw>1.2&&bh>1.2) for(let i=0;i<nx;i++) for(let j=0;j<ny;j++){ const bx=cx-it.w/2+pw+bw/2+i*(bw+pw), bz=cz+it.h/2-pw-bh/2-j*(bh+pw); if(Math.abs(bx-cx)<2.6&&Math.abs(bz-cz)<2.6&&nx%2&&ny%2) continue;
