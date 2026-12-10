@@ -1069,7 +1069,7 @@ main.wrap{min-height:calc(100vh - var(--hdrH,104px) - 84px)} /* "Fikrlarni o'qis
           <div class="field"><span class="flabel">3. Nechta yotoqxona?</span><div class="seg" id="qBeds"><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button><button type="button" data-v="6">6</button></div></div>
           <div class="field"><span class="flabel">Yana qanday xonalar kerak? <small class="note" style="font-weight:400">(avto — sayt o'zi tanlaydi)</small></span><div class="qcnt" id="qCnt"></div></div>
           <div class="field"><span class="flabel">Derazalar soni</span><div class="seg optseg" data-key="winCount"><button type="button" data-v="kam">Kamroq</button><button type="button" data-v="orta">O'rtacha</button><button type="button" data-v="kop">Ko'proq</button></div></div>
-          <div class="field"><span class="flabel">Yana nimalar bo'lsin?</span><div class="checks" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:8px"><label class="check"><input type="checkbox" data-key="garage"><span><b>Garaj</b><small>Uyga yopishgan</small></span></label><label class="check"><input type="checkbox" data-key="ayvon"><span><b>Ayvon</b><small>Ustunli, tomi bor</small></span></label><label class="check"><input type="checkbox" data-key="podval"><span><b>Podval (yerto'la)</b><small>Uy ostida</small></span></label><label class="check"><input type="checkbox" data-key="sauna"><span><b>Sauna</b><small>Bug' hammomi</small></span></label></div></div>
+          <div class="field"><span class="flabel">Yana nimalar bo'lsin?</span><div class="checks" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:8px"><label class="check"><input type="checkbox" data-key="garage"><span><b>Garaj</b><small>Uyga yopishgan</small></span></label><label class="check"><input type="checkbox" data-key="erker"><span><b>Yumaloq erker</b><small>Burchakda dumaloq minora-xona, konus tomli</small></span></label><label class="check"><input type="checkbox" data-key="ayvon"><span><b>Ayvon</b><small>Ustunli, tomi bor</small></span></label><label class="check"><input type="checkbox" data-key="podval"><span><b>Podval (yerto'la)</b><small>Uy ostida</small></span></label><label class="check"><input type="checkbox" data-key="sauna"><span><b>Sauna</b><small>Bug' hammomi</small></span></label></div><div class="field" style="margin-top:6px"><span class="flabel" style="font-size:15px">Garaj qanday bo'lsin?</span><div class="seg optseg" data-key="garType"><button type="button" data-v="naves">🚗 Ochiq garaj (naves): uy tomi ostida, ustunli</button><button type="button" data-v="yopiq">🚪 Yopiq garaj, darvozali</button></div></div></div>
           <div class="field" id="qCourt"><span class="flabel">Hovli qanday tuzilsin?</span><p class="note" style="margin:0">O'zbekcha hovli: asosiy uy orqada, yon tomonlarda bir qavatli bino (mehmonxona, yozgi oshxona, ustunli ayvon), o'rtada favvorali, gulzorli hovli.</p>
             <div class="seg optseg courtseg" data-key="court"><button type="button" data-v="0"><b>🏠 Faqat uy</b><small>Hovli ochiq</small></button><button type="button" data-v="1"><b>🏘 Bir yon bino</b><small>L shakl: bir tomonda mehmonxona-ayvon</small></button><button type="button" data-v="2"><b>🏛 Ikki yon bino</b><small>U shakl: o'rtada favvorali hovli</small></button><button type="button" data-v="3"><b>🕌 Yopiq hovli</b><small>To'rt tomoni bino, ko'chada darvozaxona</small></button></div></div>
           <div class="field" id="qHovli"><span class="flabel">Hovlida nima bo'lsin?</span><p class="note" style="margin:0">Belgilasangiz, zabor oldi va orqa tomonga shunga yetadigan qilib suriladi.</p>
@@ -1128,7 +1128,7 @@ main.wrap{min-height:calc(100vh - var(--hdrH,104px) - 84px)} /* "Fikrlarni o'qis
           <small class="note">Hashamatli: kattaroq xonalar, shaxsiy hammom va garderob, tosh fasad, qandil, balyasinali balkon.</small></div>
         <div class="checks">
           <label class="check"><input type="checkbox" data-key="darvoza"><span><b>Darvozaxona</b><small>Mashina uy ostidan o'tadi (2 qavat, eni 17 m+)</small></span></label>
-          <label class="check"><input type="checkbox" data-key="garage"><span><b>Garaj</b><small>Yopiq garaj</small></span></label>
+          <label class="check"><input type="checkbox" data-key="garage"><span><b>Garaj</b><small>Yopiq garaj</small></span></label><label class="check"><input type="checkbox" data-key="erker"><span><b>Yumaloq erker</b><small>Burchakda dumaloq minora-xona, konus tomli</small></span></label>
           <label class="check"><input type="checkbox" data-key="ayvon"><span><b>Ayvon</b><small>Tomli ochiq ayvon, ustunlar bilan</small></span></label>
           <label class="check"><input type="checkbox" data-key="podval"><span><b>Podval (yerto'la)</b><small>Uy ostida 2,8 m chuqur qavat, bo'sh xonalar bilan</small></span></label>
           <label class="check"><input type="checkbox" data-key="sauna"><span><b>Sauna-hammom</b><small>Uy ichida bug' xona</small></span></label>
@@ -1383,7 +1383,7 @@ main.wrap{min-height:calc(100vh - var(--hdrH,104px) - 84px)} /* "Fikrlarni o'qis
 /* ================== CORE: plan generator (pure) ================== */
 const FH = 3.3, WT = 0.38, SB = 3; let PL = 0.45;
 const cpPL=A=>{ PL=(A&&A.layout==='custom'&&A.custom&&+A.custom.bh>0)?Math.max(0.3,Math.min(1.5,+A.custom.bh)):0.45; return PL; };
-const DEF = {catGrp:'auto', court:'0', plotShape:'rect', plotW:18, plotL:30, plotBackW:12, houseW:0, houseL:0, floors:2, family:5, beds:4, targetArea:0,
+const DEF = {catGrp:'auto', court:'0', erker:false, garType:'naves', plotShape:'rect', plotW:18, plotL:30, plotBackW:12, houseW:0, houseL:0, floors:2, family:5, beds:4, targetArea:0,
   bigZal:true, darvoza:true, garage:false, ayvon:true, sauna:false, lux:'auto',
   pool:false, trees:6, gulzor:true, gazebo:false, tandir:true, playground:false, fountain:false, supa:true,
   style:'klassik', sub:'', fence:'gisht', gatePat:'oddiy', gateCol:'qora', wall:'oq', roofShape:'auto', roofMat:'auto', roofCol:'auto', seed:0, layout:'auto', massing:'auto', plan:'auto', styleFixed:false, wallFixed:false, winSize:'auto', winCount:'orta', winFrame:'auto', doorType:'bir', doorMat:'auto', intDoorH:2.1, gateW:4, gateH:2.4, gateType:'ochiladigan', kalitka:true, facade:'auto', intStyle:'auto', paint:'#E6D8C3', floorType:'auto', ceiling:'oddiy', furnZal:'tv,divan,stol', furnBed:'garderob,tv', furnKit:'orol,stol', street:'mahalla', neighbors:'ikki', view:'shahar', facing:'janub', budget:120000, rate:380, rateManual:false};
@@ -1918,10 +1918,12 @@ function computeOpenings(f,style,A){ A=A||DEF;
       const o0=Math.max(a0,r0), o1=Math.min(a1,r1), len=o1-o0; if(len<0.9) return;
       if(r.entry && !r._ent && r.entry.nx===s.nx && r.entry.ny===s.ny){
         r._ent=true;
-        if(r.t==='garage') f.openings.push({si,c:(o0+o1)/2,w:Math.min(3.0,len-0.6),h:2.4,sill:0,kind:'gdoor',room:r});
+        if(r.t==='garage') f.openings.push(A.garType==='naves'?{si,c:(o0+o1)/2,w:len-0.5,h:2.75,sill:0,kind:'gdoor',naves:true,room:r}:{si,c:(o0+o1)/2,w:Math.min(3.0,len-0.6),h:2.4,sill:0,kind:'gdoor',room:r});
         else { const dw={bir:1.0,ikki:1.6,katta:1.9}[A.doorType]||1.0, dh=A.doorType==='katta'?2.6:2.3; const ww=Math.min(dw,len-0.4); f.openings.push({si,c:r.entry.c!=null?Math.max(o0+ww/2+0.1,Math.min(o1-ww/2-0.1,r.entry.c)):(o0+o1)/2,w:ww,h:dh,sill:0,kind:'door',room:r}); }
         return;
       }
+      /* ochiq garaj (naves): ko'cha va yon tomoni ham ochiq, faqat ustunlar */
+      if(r.t==='garage'&&A.garType==='naves'&&!(hz&&s.ny>0)){ if(len>=2) f.openings.push({si,c:(o0+o1)/2,w:len-0.5,h:2.75,sill:0,kind:'gdoor',naves:true,room:r}); return; }
       const sp0=winSpec(r.t,style); if(!sp0) return; const sp=Object.assign({},sp0); const main=['zal','kitchen','bed'].includes(r.t);
       let ws=A.winSize||'auto'; if(ws==='panorama'&&r.t==='bed') ws='katta';
       if(main&&ws==='kichik'){ sp.w*=0.72; sp.h*=0.85; sp.sill+=0.15; }
@@ -2001,6 +2003,9 @@ function finalize(v,A){
   v.bedCount = v.floors.reduce((s,f)=>s+f.rooms.filter(r=>r.t==='bed'&&!r.part&&/Yotoq|Ota-ona|Mehmon yotoq/.test(r.n)).length,0);
   v.rate = A.rateManual ? A.rate : Math.round(RATE[v.style]*LUXK[v.lux]*(REGK[regOf(A)]||1)/10)*10; v.region=regOf(A);
   if(v.hshapeN) applyHShape(v,v.hshapeN);
+  /* yumaloq erker joyi: old devorning chap burchagi; u yerdagi ayvon/balkon erker kengligida qisqartiriladi */
+  v.erker=null; if(A.erker&&!v.hshapeN){ const B0=v.floors[0].blocks.slice().sort((a,b)=>a.y-b.y)[0]; if(B0&&B0.w>=9){ const Rr=Math.min(2.2,B0.w*0.16), xc=B0.x+Rr+0.9, a=xc-Rr-0.35, b=xc+Rr+0.35; v.erker={x:xc,y:B0.y,r:Rr};
+    v.floors.forEach(f=>{ f.open=f.open.flatMap(o=>{ if(o.y>=B0.y-0.01||o.x>=b||o.x+o.w<=a) return [o]; const out=[]; const cc=(x,w)=>o.cols&&o.cols.length?colsAlong(x,w,o.cols[0][1]):o.cols; if(o.x<a-1.2) out.push(Object.assign({},o,{w:a-o.x,cols:cc(o.x,a-o.x)})); if(o.x+o.w>b+1.2) out.push(Object.assign({},o,{x:b,w:o.x+o.w-b,cols:cc(b,o.x+o.w-b)})); return out; }); }); } }
   v.mat = materials(v,A);
   v.yard = placeYard(v,A);
   v.cost = v.area*v.rate;
@@ -2230,7 +2235,7 @@ function mebelPieces(v,k,A){
       else { for(let i=0;i<2;i++){ const L=Math.min(2.4,Math.max(r.w,r.h)-0.2); const sh=wall(L,0.5); if(sh) add(sh,'shelf',{dim:1}); } }
     }
     else if(r.t==='circ' && /dahliz|hol/.test(nm) && r.w*r.h>3){ const c=wall(1.2,0.4); if(c) add(c,'shoe',{dim:1}); }
-    else if(r.t==='garage'){ const c=free(r.w>r.h?4.6:1.9,r.w>r.h?1.9:4.6,0.2); if(c) add(c,'car',{dim:1}); }
+    else if(r.t==='garage'&&A.garType!=='naves'){ const c=free(r.w>r.h?4.6:1.9,r.w>r.h?1.9:4.6,0.2); if(c) add(c,'car',{dim:1}); }
   });
   return out;
 }
@@ -3391,7 +3396,8 @@ function buildHouse(v,A){
           at(c,-(WT/2+0.05),0.1,w+0.1,s0-0.03,s0,M.white,null,false);
           if(S==='klassik'){ const sw=0.16; at(p0-sw/2,WT/2+0.02,0.06,sw,s0,s1+sw,M.white); at(p1+sw/2,WT/2+0.02,0.06,sw,s0,s1+sw,M.white); at(c,WT/2+0.02,0.06,w+sw*2,s1,s1+sw,M.white); at(c,WT/2+0.04,0.08,0.28,s1+0.02,s1+0.24,M.white); }
           if(S==='milliy'){ at(c,WT/2+0.02,0.06,w+0.3,s1,s1+0.18,M.trim); }
-        } else if(o.kind==='gdoor'){ at(c,0.05,0.08,w,s0,s1,M.gdoor); }
+        } else if(o.kind==='gdoor'&&o.naves){ /* naves: eshiksiz, ikki chetida oq ustun va tepasida karniz */ [p0+0.2,p1-0.2].forEach(pp=>{ at(pp,WT/2-0.1,0.36,0.36,s0,s1,M.white); at(pp,WT/2-0.1,0.46,0.46,s0,s0+0.22,M.plinth||M.white); }); at(c,WT/2-0.05,0.3,w+0.1,s1-0.05,s1+0.25,M.white); }
+        else if(o.kind==='gdoor'){ at(c,0.05,0.08,w,s0,s1,M.gdoor); }
         else { // entry door shown open inward
           const lh=o.h-0.05, two=w>1.4, lw=two?w/2:w; const lv=(pp,sg)=>{ if(hz) box(shell,0.05,lh,lw,X(pp),s0+lh/2,Z(off-nn*(WT/2+lw/2)),M.edoor,false); else box(shell,lw,lh,0.05,X(off-nn*(WT/2+lw/2)),s0+lh/2,Z(pp),M.edoor,false); void sg; };
           lv(p0+0.03,1); if(two) lv(p1-0.03,-1);
@@ -3488,6 +3494,24 @@ function buildHouse(v,A){
   const plotPts=P.map(([a,b])=>PH(a,b));
   let basement=null; if(A.podval){ try{ basement=buildBasement(v,A,M); g.add(basement); }catch(e){ console.warn('podval',e); } }
   /* chizilgan bino shakli: uy qiyshiq devorlar bilan, ortiqchasi qirqiladi, chodir tom */
+  /* ochiq garaj (naves): mashina tashqaridan ko'rinib turadi */
+  if(A.garType==='naves') v.floors[0].rooms.filter(r=>r.t==='garage').forEach(r=>{ try{ carMesh(floors[0].shell,X(r.x+r.w/2),Z(r.y+r.h/2),r.h>=r.w,Math.round(r.x*7+r.y*3)); plane(floors[0].shell,r.w-0.1,r.h-0.1,X(r.x+r.w/2),PL+0.02,Z(r.y+r.h/2),M.pave); }catch(e){} });
+  /* yumaloq erker (minora-ayvon): old devorning bir burchagida, har qavatda kamar derazalar, tepasida konus tom */
+  if(v.erker&&!v.hpoly){ try{ { const y0=v.erker.y, Rr=v.erker.r, xc=v.erker.x;
+      { const tb=new THREE.Box3(); floors.forEach(F=>tb.expandByObject(F.shell)); const Ht=isFinite(tb.max.y)?tb.max.y:PL+v.floors.length*FH, nF=v.floors.length, zc=Z(y0), cx=X(xc);
+        const gl=new THREE.MeshStandardMaterial({color:0x6F92AD,metalness:0.4,roughness:0.08,emissive:0x1A2633}), wm=(k)=>(k===0?(M.ground||M.wall):M.wall)||M.white;
+        for(let k=0;k<nF;k++){ const yb=k===0?0:PL+k*FH, yt=k===nF-1?Ht:PL+(k+1)*FH, h=yt-yb, F=floors[k].shell;
+          const c=new THREE.Mesh(new THREE.CylinderGeometry(Rr,Rr,h,40,1,false,-Math.PI/2,Math.PI),wm(k)); c.position.set(cx,yb+h/2,zc); c.castShadow=true; c.receiveShadow=true; F.add(c);
+          const band=new THREE.Mesh(new THREE.CylinderGeometry(Rr+0.08,Rr+0.08,0.2,40,1,false,-Math.PI/2,Math.PI),M.white); band.position.set(cx,yt-0.1,zc); F.add(band);
+          [-0.95,-0.32,0.32,0.95].forEach(t=>{ const wy=(k===0?PL:yb)+1.5, ww=0.95, wh=1.7, px=cx+Math.sin(t)*(Rr+0.02), pz=zc+Math.cos(t)*(Rr+0.02);
+            const w=new THREE.Mesh(new THREE.BoxGeometry(ww,wh,0.05),gl); w.position.set(px,wy,pz); w.rotation.y=t; F.add(w);
+            const a=new THREE.Mesh(new THREE.CircleGeometry(ww/2,16,0,Math.PI),gl); a.position.set(px,wy+wh/2,pz); a.rotation.y=t; F.add(a);
+            const ar=new THREE.Mesh(new THREE.TorusGeometry(ww/2+0.04,0.05,6,16,Math.PI),M.white); ar.position.set(px+Math.sin(t)*0.03,wy+wh/2,pz+Math.cos(t)*0.03); ar.rotation.y=t; F.add(ar);
+            const sl=new THREE.Mesh(new THREE.BoxGeometry(ww+0.2,0.07,0.18),M.white); sl.position.set(px+Math.sin(t)*0.06,wy-wh/2-0.03,pz+Math.cos(t)*0.06); sl.rotation.y=t; F.add(sl); }); }
+        const pln=new THREE.Mesh(new THREE.CylinderGeometry(Rr+0.06,Rr+0.06,PL,40,1,false,-Math.PI/2,Math.PI),M.plinth||M.white); pln.position.set(cx,PL/2,zc); floors[0].shell.add(pln);
+        const cn=new THREE.Mesh(new THREE.CylinderGeometry(Rr+0.35,Rr+0.35,0.25,40),M.white); cn.position.set(cx,Ht+0.12,zc); roof.add(cn);
+        const cone=new THREE.Mesh(new THREE.ConeGeometry(Rr+0.4,Rr*1.25+1,40),M.roof||M.white); cone.position.set(cx,Ht+0.25+(Rr*1.25+1)/2,zc); cone.castShadow=true; roof.add(cone);
+        const fin=new THREE.Mesh(new THREE.SphereGeometry(0.14,12,10),M.white); fin.position.set(cx,Ht+0.25+Rr*1.25+1.05,zc); roof.add(fin); } } }catch(e){ console.error('erker',e); } }
   if(v.hpoly&&v.hpoly.length>=3){ try{ const H=v.hpoly, [bx0,by0,bx1,by1]=v.hbox, OFF=0.01; const planes=[];
     const onB=(p,q)=>Math.abs(p-q)<0.02, axE=(a,b)=>(onB(a[0],b[0])&&(onB(a[0],bx0)||onB(a[0],bx1)))||(onB(a[1],b[1])&&(onB(a[1],by0)||onB(a[1],by1)));
     /* faqat qiyshiq qirralar qirqadi: to'g'ri devorlardagi ayvon, zinapoya, kozirek saqlanadi */
@@ -3645,7 +3669,7 @@ function openSchedule(v){
   const rows=new Map();
   v.floors.forEach((f,k)=>{ f.openings.forEach(o=>{ const key=o.kind+'|'+Math.round(o.w*1000)+'|'+Math.round(o.h*1000); if(!rows.has(key)) rows.set(key,{kind:o.kind,w:o.w,h:o.h,c:[0,0]}); rows.get(key).c[k]++; }); });
   const list=[...rows.values()].sort((a,b)=>(a.kind===b.kind?b.w*b.h-a.w*a.h:(a.kind==='win'?-1:1)));
-  let wi=0,di=0; const out=list.map(r=>{ const mark=r.kind==='win'?'D-'+(++wi):'E-'+(++di); const type=r.kind==='win'?'Deraza':(r.kind==='gdoor'?'Garaj darvozasi':'Kirish eshigi'); return [mark,type,fmt(r.w*1000)+' × '+fmt(r.h*1000),String(r.c[0]),v.floors.length>1?String(r.c[1]):'–',String(r.c[0]+r.c[1])]; });
+  let wi=0,di=0; const out=list.map(r=>{ const mark=r.kind==='win'?'D-'+(++wi):'E-'+(++di); const type=r.kind==='win'?'Deraza':(r.kind==='gdoor'?(r.naves?'Naves (ochiq)':'Garaj darvozasi'):'Kirish eshigi'); return [mark,type,fmt(r.w*1000)+' × '+fmt(r.h*1000),String(r.c[0]),v.floors.length>1?String(r.c[1]):'–',String(r.c[0]+r.c[1])]; });
   const inn=v.floors.map(f=>f.doors.length), dh=Math.round((v.floors[0].doorH||2.1)*1000); out.push(['E-'+(++di),'Ichki eshik','900 × '+fmt(dh),String(inn[0]),v.floors.length>1?String(inn[1]):'–',String(inn.reduce((a,b)=>a+b,0))]);
   const A=S.A||DEF, gw=+A.gateW||4, gh=+A.gateH||2.4; out.push(['DV-1',`Hovli darvozasi (${({ochiladigan:'2 tabaqali',surma:'surma',naqshli:"naqshli yog'och"}[A.gateType]||'')})`,fmt(gw*1000)+' × '+fmt(gh*1000),'1','–','1']);
   if(A.kalitka) out.push(['DV-2','Kalitka (piyodalar eshigi)','1 000 × '+fmt((gh-0.2)*1000),'1','–','1']);
@@ -4754,10 +4778,12 @@ function qSummary(){ const A=S.A, r=[];
   r.push(['Uy o\'lchami',+A.houseW?`${fmt1(A.houseW)} × ${fmt1(A.houseL)} m`:'—']);
   r.push(['Qavat',(A.floors||2)+' qavat']); r.push(['Yotoqxona',(A.beds||3)+' ta']);
   const c=A.cnt||{}; const cn=Object.keys(c).filter(k=>c[k]!=null&&CNT[k]).map(k=>CNT[k].lb.split(' (')[0]+': '+c[k]); r.push(['Boshqa xonalar',cn.length?cn.join(', '):'Sayt o\'zi tanlaydi']);
-  const ex=['garage','ayvon','podval','sauna'].filter(k=>A[k]).map(k=>({garage:'Garaj',ayvon:'Ayvon',podval:'Podval',sauna:'Sauna'})[k]); r.push(['Qo\'shimcha',ex.join(', ')||'Yo\'q']);
+  const ex=['garage','ayvon','podval','sauna','erker'].filter(k=>A[k]).map(k=>({garage:'Garaj',ayvon:'Ayvon',podval:'Podval',sauna:'Sauna',erker:'Yumaloq erker'})[k]); r.push(['Qo\'shimcha',ex.join(', ')||'Yo\'q']);
   r.push(['Hovli tuzilishi',({'1':'Bir yon bino (L)','2':'Ikki yon bino, o\'rtada hovli (U)','3':'Yopiq hovli, darvozaxonali'})[String(A.court||0)]||'Faqat uy']);
   { const yq=[['parking','Mashina joyi'],['gazebo','Dam olish burchagi'],['supa',"So'ri"],['playground','Bolalar maydonchasi'],['tandir','Tandir'],['pool','Basseyn'],['trees','Daraxtlar'],['gulzor','Gulzor'],['fountain','Favvora']].filter(([k])=>A.yardQ&&(k==='parking'||k==='trees'?+A[k]>0:A[k])).map(x=>x[1]); r.push(['Hovlida',yq.join(', ')||"Faqat maysa"]); }
   r.push(['Uslub',(SUBS[A.sub]&&SUBS[A.sub].n)||STYLE_NAME[A.style]||A.style||'Avto']);
+  { const d=[]; if(A.facade&&A.facade!=='auto') d.push('fasad: '+A.facade); if(A.wallFixed&&A.wall) d.push('devor: '+(A.wall[0]==='#'?A.wall:A.wall)); if(A.roofShape&&A.roofShape!=='auto') d.push(ROOFSH[A.roofShape]||A.roofShape); if(A.roofMat&&A.roofMat!=='auto') d.push((ROOFM[A.roofMat]||{}).n||A.roofMat); if(A.roofCol&&A.roofCol!=='auto') d.push('tom: '+(ROOFCN[A.roofCol]||A.roofCol)); if(A.winSize&&A.winSize!=='auto') d.push('deraza: '+A.winSize); if(A.lux&&A.lux!=='auto') d.push(A.lux); if(d.length) r.push(['Dizayn',d.join(', ')]); }
+  if(A._aiNo&&A._aiNo.length) r.push(['Hozircha chiza olmaydi',A._aiNo.join(', ')]);
   $('#qSum').innerHTML=r.map(([a,b])=>`<div><span>${esc(a)}</span><b>${esc(String(b))}</b></div>`).join(''); }
 /* butun oq varaqni kitob varag'idek aylantirish (Oson va To'liq rejimlar uchun bitta) */
 function turnBegin(pan,dir){ if(!pan||!dir||matchMedia('(prefers-reduced-motion: reduce)').matches) return null; if(dir<0) return {back:true};
@@ -4821,10 +4847,21 @@ houseW, houseL: uyning (binoning o'zi) eni va uzunligi, metr.
 shape: uy shakli tepadan: "rect" | "tri" (uchburchak) | "tri2" (teskari uchburchak) | "trap" (trapetsiya) | "qiy" (bir tomoni qiyshiq) | "olti" (burchaklari kesik).
 floors: 1 yoki 2. beds: yotoqxonalar soni 2..6.
 cnt: xona soni obyekti, faqat aytilganlari: hoj (hojatxona 1-5), van (vanna/hammom 0-4), osh (oshxona 1-2), zal (zal/mehmonxona 1-3), ish (ish xonasi 0-2), kir (kir yuvish 0-2), omb (omborxona 0-3), gar (garderob 0-4), esh (tashqi eshik 1-3).
-garage, ayvon, podval, sauna, bigZal: true/false.
+garType: "naves" (ochiq garaj, navesli, ustunli, tom ostida) | "yopiq" (yopiq garaj, darvozali). garage, ayvon, podval, sauna, bigZal, erker (yumaloq erker, dumaloq minora-xona, bashnya): true/false.
 yard: hovli, faqat aytilganlari true: parking (mashina joyi), gazebo (shiypon, dam olish burchagi), supa (so'ri), playground (bolalar maydonchasi), tandir, pool (basseyn), trees (mevali daraxtlar), gulzor (gul, gulzor), fountain (favvora).
 style: "zamonaviy" | "klassik" | "milliy" (yevro, hi-tech, minimalizm = zamonaviy).
 winCount: "kam" | "orta" | "kop" (derazalar).
+Dizayn (odam dizaynerga aytgandek nima desa, shuni yoz):
+sub: aniq uslub turi: "haytek" (hi-tech) | "minimal" (minimalizm, oq kub) | "loft" (qizil g'isht, qora metall) | "barnhaus" | "skandi" (skandinav) | "shale" (alp, pastda tosh tepada yog'och) | "provans" | "amerika" (amerikacha, ayvonli) | "ingliz" (inglizcha g'isht) | "saroy" (neoklassik, saroydek, ustunli, hashamatli) | "sharq" (arabcha, sharqona) | "buxoro" (buxorocha, milliy naqshli).
+wall: devor rangi: "oq" | "bej" | "qum" | "gisht" yoki "#RRGGBB" (boshqa rang aytilsa hex qilib yoz, masalan kulrang "#9AA0A6", sariq "#E8C872", krem "#EFE3CC").
+facade: fasad qoplamasi: "suvoq" | "gisht" | "tosh" | "travertin" | "yogoch" | "metall" | "kombi" (tosh + suvoq) | "shale" | "zamtosh".
+roofShape: "tekis" | "ikki" (2 qiyalik) | "tort" (4 qiyalik) | "mansard". roofMat: "metall" (metallocherepitsa) | "keramik" (cherepitsa) | "yumshoq" | "profnastil". roofCol: "grafit" (kulrang) | "jigar" (jigarrang) | "qizil" | "yashil" | "kok" (ko'k).
+winSize: "kichik" | "orta" | "katta" | "panorama". winFrame: "oq" | "antrasit" (qora, to'q kulrang) | "yogoch".
+doorType: "bir" | "ikki" (ikki tabaqali) | "katta". doorMat: "yogoch" | "metall" | "shisha".
+gateType: "ochiladigan" | "surma" (suriladigan, avtomat) | "naqshli" (o'ymakor yog'och). gatePat: "oddiy" | "yaxlit" | "panjara" | "kvadrat" | "shamol" | "arka" | "naqsh". gateCol: "qora" | "grafit" | "jigar" | "oq" | "yashil" | "kok" | "oltin" | "qizil". fence: "gisht" | "panjara" | "yaxlit" | "yoq". kalitka: true/false.
+lux: "oddiy" | "orta" | "hashamatli". family: oila a'zolari soni. targetArea: uy maydoni m2. budget: byudjet dollarda (so'mda aytilsa 12100 ga bo'l).
+intStyle: ichki uslub "zamonaviy" | "klassik" | "neoklassik" | "milliy" | "loft" | "skandinav". floorType: "laminat" | "parket" | "kafel" | "marmar". ceiling: "oddiy" | "gips" | "ganch".
+qilolmaydi: odam so'ragan, lekin yuqoridagi maydonlarga to'g'ri kelmaydigan narsalar ro'yxati (qisqa, o'zbekcha), masalan ["lift", "tomda basseyn"]. Hech narsani tashlab ketma: yoki maydonga yoz, yoki shu ro'yxatga.
 court: hovli tuzilishi: 0 = faqat uy; 1 = bir tomonda yon bino (yozgi oshxona, mehmonxona, L shakl); 2 = ikki yon bino, o'rtada favvorali hovli (U shakl, ichki hovli); 3 = to'rt tomoni yopiq hovli, ko'chada darvozaxona.
 izoh: o'zbekcha 1 gap, nimani tushunding.`;
 const AI_NUM={bir:1,ikki:2,uch:3,"to'rt":4,tort:4,besh:5,olti:6,yetti:7,sakkiz:8,"to'qqiz":9,"o'n":10,"один":1,"два":2,"две":2,"три":3,"четыре":4,"пять":5,"шесть":6};
@@ -4837,11 +4874,21 @@ function aiLocal(t){ let x=' '+String(t||'').toLowerCase().replace(/[‘’ʻʼ`
   const fl=num(/(\d)\s*(?:-?\s*)(?:qavat|этаж)/); if(fl) o.floors=Math.max(1,Math.min(2,fl));
   const bd=num(/(\d)\s*(?:ta\s*)?(?:yotoq|спал)/)||num(/(\d)\s*(?:ta\s*)?xona(?:li)?/)||num(/(\d)\s*(?:-?\s*)комнат/); if(bd) o.beds=Math.max(2,Math.min(6,bd));
   const c={}; const h=num(/(\d)\s*(?:ta\s*)?(?:hojatxona|tualet|туалет|санузл)/); if(h) c.hoj=h; const v=num(/(\d)\s*(?:ta\s*)?(?:vanna|hammom|ванн)/); if(v) c.van=v; const z=num(/(\d)\s*(?:ta\s*)?(?:zal|mehmonxona|гостин)/); if(z) c.zal=z; if(Object.keys(c).length) o.cnt=c;
-  if(has(/garaj|гараж/)) o.garage=true; if(has(/ayvon|веранд|террас/)) o.ayvon=true; if(has(/podval|yerto'la|подвал/)) o.podval=true; if(has(/sauna|сауна|баня/)) o.sauna=true; if(has(/katta zal|to'y|большой зал/)) o.bigZal=true;
+  if(has(/garaj|гараж|naves|навес/)) o.garage=true; if(has(/naves|навес|ochiq garaj|ustunli garaj/)) o.garType='naves'; else if(has(/yopiq garaj|darvozali garaj|закрыт[^ ]* гараж/)) o.garType='yopiq'; if(has(/ayvon|веранд|террас/)) o.ayvon=true; if(has(/podval|yerto'la|подвал/)) o.podval=true; if(has(/sauna|сауна|баня/)) o.sauna=true; if(has(/katta zal|to'y|большой зал/)) o.bigZal=true;
   const y={}; if(has(/mashina|parkovka|avto ?turargoh|парков|машин/)) y.parking=true; if(has(/shiypon|dam olish|беседк/)) y.gazebo=true; if(has(/so'ri|сури|топчан/)) y.supa=true; if(has(/bolalar|o'yin maydon|детск/)) y.playground=true; if(has(/tandir|тандыр/)) y.tandir=true; if(has(/basseyn|бассейн/)) y.pool=true; if(has(/daraxt|bog'|дерев|сад/)) y.trees=true; if(has(/gul|цвет|клумб/)) y.gulzor=true; if(has(/favvora|фонтан/)) y.fountain=true; if(Object.keys(y).length) o.yard=y;
   if(has(/uchburchak|треугол/)) o.shape=has(/teskari|перевер/)?'tri2':'tri'; else if(has(/trapets|трапец/)) o.shape='trap'; else if(has(/qiyshiq|кос/)) o.shape='qiy'; else if(has(/kesik|olti burchak|шестиуг/)) o.shape='olti';
   if(has(/milliy|o'zbekcha|национ|узбекск/)) o.style='milliy'; else if(has(/klassik|класс/)) o.style='klassik'; else if(has(/zamonaviy|yevro|evro|modern|hi-?tech|minimal|соврем|евро/)) o.style='zamonaviy';
   if(has(/deraza[^.]{0,20}(ko'p|katta)|oynasi ko'p|много окон/)) o.winCount='kop';
+  { const tc=x.match(/(ko'k|qizil|yashil|jigar ?rang|kulrang|grafit|qora)\s*(rangli\s*)?(tom|cherepitsa)/)||x.match(/(tom|kryisha|крыш[аи])[^.]{0,15}(ko'k|qizil|yashil|jigar|kulrang|синяя|синей|красн|зелен|коричн|сер)/); if(tc){ const w=(tc[1]+' '+(tc[2]||'')); o.roofCol=/ko'k|син/.test(w)?'kok':/qizil|красн/.test(w)?'qizil':/yashil|зелен/.test(w)?'yashil':/jigar|коричн/.test(w)?'jigar':'grafit'; } }
+  if(has(/tekis tom|плоск/)) o.roofShape='tekis'; else if(has(/mansard|мансард/)) o.roofShape='mansard'; else if(has(/(4|to'rt) ?qiyali|четырехскат|вальм/)) o.roofShape='tort'; else if(has(/(2|ikki) ?qiyali|двускат/)) o.roofShape='ikki';
+  if(has(/cherepitsa|черепиц/)) o.roofMat=has(/metall/)?'metall':'keramik';
+  { const wc=x.match(/(oq|bej|krem|kulrang|sariq|g'isht|qizil g'isht)\s*(rangli\s*)?(devor|uy|fasad)/); if(wc){ o.wall={oq:'oq',bej:'bej',krem:'#EFE3CC',kulrang:'#9AA0A6',sariq:'#E8C872',"g'isht":'gisht',"qizil g'isht":'gisht'}[wc[1]]; } }
+  if(has(/travertin/)) o.facade='travertin'; else if(has(/tosh (bilan|fasad|qoplam)|tosh qoplangan|камен/)) o.facade='tosh'; else if(has(/yog'och (fasad|qoplam)|дерев[^ ]* фасад/)) o.facade='yogoch';
+  if(has(/panorama|katta oyna|katta deraza|панорам/)) o.winSize=has(/panorama|панорам/)?'panorama':'katta';
+  if(has(/hashamatli|saroydek|dabdabali|роскош|элит/)) o.lux='hashamatli'; else if(has(/arzon|oddiy uy|эконом/)) o.lux='oddiy';
+  if(has(/hi-?tech|haytek/)) o.sub='haytek'; else if(has(/minimal/)) o.sub='minimal'; else if(has(/loft/)) o.sub='loft'; else if(has(/skandinav/)) o.sub='skandi'; else if(has(/provans/)) o.sub='provans'; else if(has(/saroy|neoklass/)) o.sub='saroy'; else if(has(/buxoro/)) o.sub='buxoro'; else if(has(/arabcha|sharqona/)) o.sub='sharq'; else if(has(/amerikacha/)) o.sub='amerika'; else if(has(/inglizcha/)) o.sub='ingliz';
+  if(has(/surma|suriladigan|avtomat darvoza|откатн/)) o.gateType='surma'; else if(has(/naqshli darvoza|o'ymakor/)) o.gateType='naqshli';
+  if(has(/erker|эркер|башн|(yumaloq|dumaloq) (xona|bino|burchak|minora)|minora/)) o.erker=true;
   if(has(/yopiq hovli|darvozaxona|to'rt tomon|4 tomon|закрыт[^ ]* двор/)) o.court=3; else if(has(/(2|ikki)\s*(ta\s*)?(yon|tomon)[^.]{0,25}bino|u[ -]?shakl|o'rtada hovli|ichki hovli|п-образ|внутренн[^ ]* двор/)) o.court=2; else if(has(/yon bino|yozgi oshxona|l[ -]?shakl|летн[^ ]* кухн/)) o.court=1;
   return o; }
 async function aiAsk(t){ const body=JSON.stringify({mode:'text',system:AI_SYS,text:t});
@@ -4851,6 +4898,18 @@ async function aiAsk(t){ const body=JSON.stringify({mode:'text',system:AI_SYS,te
   return null; }
 /* AI javobini loyiha sozlamalariga o'tkazish. AI aytmaganini matndan o'qilgani to'ldiradi, keyin yerga sig'ishi tekshiriladi */
 function aiApply(J,L){ const A=S.A, n=(v,a,b)=>{ v=parseFloat(v); return isNaN(v)?null:Math.max(a,Math.min(b,v)); }, got=[];
+  /* AI ba'zan aytilmagan narsani o'zidan qo'shadi: har maydon faqat matnda unga oid so'z bo'lsa olinadi */
+  if(J&&S._aiText){ J=Object.assign({},J); const T=String(S._aiText).toLowerCase().replace(/[‘’ʻʼ`]/g,"'");
+    const G={plotW:/yer|uchastka|sotix|участ|сотк|земл/,plotL:/yer|uchastka|sotix|участ|сотк|земл/,houseW:/uy|bino|дом|\d\s*(x|х|×|ga|на)\s*\d/,houseL:/uy|bino|дом|\d\s*(x|х|×|ga|на)\s*\d/,shape:/uchburchak|trapets|qiyshiq|kesik|olti|треуг|трапец|кос/,floors:/qavat|этаж/,beds:/yotoq|xona|спал|комнат/,
+      garage:/garaj|гараж/,ayvon:/ayvon|веранд|террас|ustun/,podval:/podval|yerto'la|подвал/,sauna:/sauna|баня|сауна/,bigZal:/katta zal|to'y|большой зал|keng zal/,erker:/erker|эркер|башн|minora|yumaloq|dumaloq/,
+      style:/zamonaviy|klassik|milliy|yevro|evro|modern|hi-?tech|minimal|соврем|класс|национ|узбек|o'zbek/,sub:/hi-?tech|haytek|minimal|loft|barn|skandinav|shale|alp|provans|amerika|ingliz|saroy|neoklass|arab|sharq|buxoro|лофт|прованс|шале/,
+      wall:/devor|rang|fasad|oq uy|стен|цвет/,facade:/fasad|tosh|travertin|yog'och|g'isht|metall|фасад|камен|кирпич|дерев/,roofShape:/tom|krish|крыш|mansard/,roofMat:/tom|cherepitsa|profnastil|крыш|черепиц/,roofCol:/tom|krish|крыш|cherepitsa/,
+      winSize:/oyna|deraza|panorama|окн|витраж/,winFrame:/rom|ramka|рам|profil/,winCount:/oyna|deraza|окн/,doorType:/eshik|двер/,garType:/garaj|naves|гараж|навес/,doorMat:/eshik|двер/,
+      gateType:/darvoza|ворот/,gatePat:/darvoza|ворот/,gateCol:/darvoza|ворот/,fence:/zabor|panjara|ograda|забор|devor bilan o'ral/,kalitka:/kalitka|калитк/,
+      lux:/hashamat|oddiy|arzon|o'rta|saroy|dabdab|роскош|эконом|элит|премиум/,family:/oila|kishi|odam|jon|семь|человек/,targetArea:/m2|m²|kv|kvadrat|maydon|площад/,budget:/\$|dollar|so'm|byudjet|mln|бюджет|доллар|сум/,
+      intStyle:/ichki|interyer|интерьер|xonalar uslub/,floorType:/pol|parket|laminat|kafel|marmar|пол|паркет|ламинат|мрамор/,ceiling:/shift|potolok|gips|ganch|потол/,court:/hovli|yon bino|yozgi oshxona|darvozaxona|shakl|двор|кухн/};
+    Object.keys(G).forEach(k=>{ if(J[k]!=null&&!G[k].test(T)) delete J[k]; });
+    if(J.yard&&typeof J.yard==='object'){ const Y={parking:/mashina|parkovka|avto|машин|парков/,gazebo:/shiypon|dam olish|беседк/,supa:/so'ri|сури|топчан|tapchan/,playground:/bolalar|o'yin|детск/,tandir:/tandir|тандыр/,pool:/basseyn|бассейн/,trees:/daraxt|bog'|дерев|сад/,gulzor:/gul|цвет|клумб/,fountain:/favvora|фонтан/}; const y={}; Object.keys(J.yard).forEach(k=>{ if(Y[k]&&Y[k].test(T)&&J.yard[k]) y[k]=true; }); J.yard=Object.keys(y).length?y:undefined; } }
   J=Object.assign({},L||{},J||{}); if(L&&L.yard&&J.yard!==L.yard) J.yard=Object.assign({},L.yard,J.yard||{}); if(L&&L.cnt&&J.cnt!==L.cnt) J.cnt=Object.assign({},L.cnt,J.cnt||{});
   let pw=n(J.plotW,9,60), pl=n(J.plotL,12,80), hw=n(J.houseW,6,40), hl=n(J.houseL,6,40);
   if(pw&&pl&&pw>pl&&pw>30){ const t=pw; pw=pl; pl=t; }
@@ -4862,10 +4921,15 @@ function aiApply(J,L){ const A=S.A, n=(v,a,b)=>{ v=parseFloat(v); return isNaN(v
   /* AI ba'zan aytilmagan xonalarga ham 0 yoki 1 yozadi: faqat matnda tilga olingan xonalar olinadi */
   const KW={hoj:/hojat|tualet|туалет|санузл|wc/,van:/vanna|hammom|душ|ванн/,osh:/oshxona|кухн/,zal:/zal|mehmonxona|гостин/,ish:/ish xona|kabinet|кабинет/,kir:/kir yuv|прачеч|стирал/,omb:/ombor|кладов/,gar:/garderob|гардероб/,esh:/eshik|kirish|двер|вход/}, TX=String(S._aiText||'').toLowerCase();
   if(J.cnt&&typeof J.cnt==='object'){ A.cnt={}; Object.keys(J.cnt).forEach(k=>{ const T=CNT[k], v=n(J.cnt[k],0,9); if(T&&v!=null&&(!KW[k]||KW[k].test(TX))) A.cnt[k]=Math.max(T.min,Math.min(T.max,Math.round(v))); }); if(Object.keys(A.cnt).length) got.push('xonalar'); }
-  ['garage','ayvon','podval','sauna','bigZal'].forEach(k=>{ if(J[k]!=null) A[k]=!!J[k]; });
+  ['garage','ayvon','podval','sauna','bigZal','erker'].forEach(k=>{ if(J[k]!=null) A[k]=!!J[k]; });
   if(J.yard&&typeof J.yard==='object'){ const y=J.yard; Object.assign(A,{yardQ:1,parking:y.parking?1:0,gazebo:!!y.gazebo,supa:!!y.supa,playground:!!y.playground,tandir:!!y.tandir,pool:!!y.pool,trees:y.trees?6:0,gulzor:!!y.gulzor,fountain:!!y.fountain}); got.push('hovli'); }
   if(STYLE_NAME[J.style]){ A.style=J.style; A.sub=''; A.rateManual=false; got.push('uslub'); }
   if(['kam','orta','kop'].includes(J.winCount)) A.winCount=J.winCount;
+  { const OK={wall:null,facade:['suvoq','gisht','tosh','travertin','yogoch','metall','kombi','shale','zamtosh'],roofShape:Object.keys(ROOFSH),roofMat:Object.keys(ROOFM),roofCol:Object.keys(ROOFC),winSize:['kichik','orta','katta','panorama'],winFrame:['oq','antrasit','yogoch'],garType:['naves','yopiq'],doorType:['bir','ikki','katta'],doorMat:['yogoch','metall','shisha'],gateType:['ochiladigan','surma','naqshli'],gatePat:['oddiy','yaxlit','panjara','kvadrat','shamol','arka','naqsh'],gateCol:Object.keys(GATE_COLN),fence:['gisht','panjara','yaxlit','yoq'],lux:['oddiy','orta','hashamatli'],intStyle:['zamonaviy','klassik','neoklassik','milliy','loft','skandinav'],floorType:['laminat','parket','kafel','marmar'],ceiling:['oddiy','gips','ganch']}, dz=[];
+    if(J.sub&&SUBS[J.sub]){ A.sub=J.sub; A.style=SUBS[J.sub].b; A.styleFixed=true; A.rateManual=false; dz.push('uslub'); }
+    Object.keys(OK).forEach(k=>{ let x=J[k]; if(x==null||x==='') return; x=String(x).trim(); if(k==='wall'){ x=x.toLowerCase(); if(WALLC[x]||/^#[0-9a-f]{6}$/.test(x)){ A.wall=x; A.wallFixed=true; dz.push('devor rangi'); } return; } if(OK[k].includes(x)){ A[k]=x; dz.push(k); } });
+    if(J.kalitka!=null) A.kalitka=!!J.kalitka; const fm=n(J.family,1,15); if(fm) A.family=Math.round(fm); const ta=n(J.targetArea,40,1500); if(ta) A.targetArea=Math.round(ta); const bu=n(J.budget,5000,5000000); if(bu) A.budget=Math.round(bu);
+    if(dz.length) got.push('dizayn ('+dz.length+')'); A._aiNo=Array.isArray(J.qilolmaydi)?J.qilolmaydi.map(x=>String(x).slice(0,60)).filter(Boolean).slice(0,6):[]; }
   if([0,1,2,3].includes(+J.court)&&J.court!=null){ A.court=String(+J.court); if(+J.court) got.push('hovli tuzilishi'); }
   try{ if(YSH[J.shape]&&J.shape!=='rect'){ $$('#yShapes button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===J.shape))); yNorm=YSH[J.shape].map(p=>p.slice()); yApply(); got.push('shakl'); } else { yNorm=null; yPts=[]; $$('#yShapes button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s==='rect'))); yApply(); } }catch(_){ }
   return got; }
